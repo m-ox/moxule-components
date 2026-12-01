@@ -1,3 +1,4 @@
+import { PopoverExample, AccordionExample, DropdownMenuExample } from "../examples/DisclosureExamples";
 import { Section } from "../../../../index";
 import { ButtonExample } from "../examples/ButtonExample";
 import { DropdownExample } from "../examples/DropdownExample";
@@ -28,6 +29,9 @@ export function GeneralComponents() {
         <NudgeExample />
         <DrawerExample />
         <ModalExample />
+        <PopoverExample />
+        <AccordionExample />
+        <DropdownMenuExample />
       </div>
       <BannerExamples />
     </Section>

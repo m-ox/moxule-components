@@ -1,0 +1,16 @@
+Accordion Props
+
+- items (required): readonly list of { id, title, content, disabled? }, with unique IDs.
+- value / onValueChange(value): optional controlled list of expanded item IDs.
+- defaultValue: initial uncontrolled expanded IDs (default []).
+- multiple: allow several panels to remain expanded (default false).
+  When false, provide no more than one initial/controlled ID.
+- headingLevel: h2 through h6 (default h3); match the surrounding document hierarchy.
+- Native div attributes, className, and style are forwarded to the root.
+
+Native header buttons connect to named regions with aria-expanded/aria-controls.
+Enter/Space toggles; ArrowUp/ArrowDown wrap between enabled headers; Home/End
+jump to ends. Tab remains normal. Disabled items cannot be toggled.
+Collapsed content remains mounted to preserve local form state, is inert and
+hidden from assistive technology. Expansion/collapse gently animates the grid
+height for 180ms; reduced motion skips transitions. No borders or shadows.

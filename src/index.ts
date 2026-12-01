@@ -1,3 +1,9 @@
+export { Popover } from "./components/Popover/Popover";
+export type { PopoverProps } from "./components/Popover/Popover";
+export { Accordion } from "./components/Accordion/Accordion";
+export type { AccordionProps, AccordionItem } from "./components/Accordion/Accordion";
+export { DropdownMenu } from "./components/DropdownMenu/DropdownMenu";
+export type { DropdownMenuProps, DropdownMenuItem } from "./components/DropdownMenu/DropdownMenu";
 import "./styles.css";
 
 export { TextArea } from "./components/TextArea/TextArea";

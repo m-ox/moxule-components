@@ -84,7 +84,7 @@ it("places working general controls below the theme previews and preserves selec
   fireEvent.change(size, { target: { value: "medium" } });
   expect(fontScale()).toBe(1);
   fireEvent.click(controls.getByRole("button", { name: "Try button" }));
-  expect(controls.getByRole("status")).toHaveTextContent("Button pressed 1 time.");
+  expect(within(controls.getByRole("button", { name: "Try button" }).closest("article")!).getByRole("status")).toHaveTextContent("Button pressed 1 time.");
   fireEvent.change(controls.getByRole("combobox", { name: "Size" }), { target: { value: "large" } });
   const largeScale = fontScale();
   expect(largeScale).toBeGreaterThan(1);
@@ -315,4 +315,20 @@ it("opens the menu with Ctrl/Command K without interfering with writing shortcut
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   fireEvent.keyDown(document.body, { key: "k", metaKey: true });
   expect(screen.getByRole("dialog", { name: "Menu" })).toBeInTheDocument();
+});
+
+
+it("demonstrates popovers, accordions and action menus on the Components page", () => {
+  renderApp(["/components"]);
+  const popover = within(screen.getByRole("article", { name: "Popover" }));
+  fireEvent.click(popover.getByRole("button", { name: "Show details" }));
+  expect(screen.getByRole("dialog", { name: "A little extra context" })).toBeInTheDocument();
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  const accordion = within(screen.getByRole("article", { name: "Accordion" }));
+  fireEvent.click(accordion.getByRole("button", { name: "Does it follow my theme?" }));
+  expect(accordion.getByRole("region", { name: "Does it follow my theme?" })).toBeInTheDocument();
+  const menu = within(screen.getByRole("article", { name: "Dropdown menu" }));
+  fireEvent.click(menu.getByRole("button", { name: "Actions" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Save a copy" }));
+  expect(menu.getByRole("status")).toHaveTextContent("A copy was saved (example).");
 });

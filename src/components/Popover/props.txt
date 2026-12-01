@@ -1,0 +1,18 @@
+Popover Props
+
+- trigger (required): a native button or component forwarding button ARIA and event props.
+- label (required): accessible name for the nonmodal dialog.
+- children (required): details or interactive controls.
+- open / onOpenChange: optional controlled visibility.
+- defaultOpen: initial uncontrolled visibility (false by default).
+- align: start (default) or end relative to the trigger.
+- className / style: panel overrides.
+
+Opening focuses the first control, or the dialog when there are no controls.
+Escape closes and returns focus. Clicking or focusing outside closes without
+stealing focus. Tab follows normal document order; this is not a modal trap.
+Preserves trigger handlers and honors preventDefault. Trigger must remain mounted.
+Uses a viewport-clamped fixed panel, flips above when needed, and repositions on
+scroll, resize, or panel size changes. A transformed ancestor may establish a
+fixed-position containing block; avoid placing the trigger inside one.
+Exit fades for 160ms; reduced motion removes immediately. Closing panels are inert.

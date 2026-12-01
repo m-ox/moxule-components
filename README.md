@@ -650,3 +650,27 @@ export function ExamplePage() {
   );
 }
 ```
+
+## Popover, Accordion, and DropdownMenu
+
+Reusable exports are demonstrated on `/components` and in the dashboard's
+General Components section. They use theme colors, soft corners, borderless
+surfaces, keyboard focus indicators, and reduced-motion-aware transitions.
+
+```tsx
+<Popover label="More details" trigger={<Button>Details</Button>}>
+  <Text>A little extra context.</Text>
+</Popover>
+<Accordion items={[
+  { id: "details", title: "More information", content: <Text>The details.</Text> }
+]} />
+<DropdownMenu label="Document actions" trigger={<Button>Actions</Button>}
+  items={[{ id: "save", label: "Save", onSelect: saveDocument }]} />
+```
+
+Popover and DropdownMenu support `open`/`onOpenChange` or `defaultOpen`, plus
+`align="start" | "end"`. Triggers must forward native button props. Popovers
+focus their first control without trapping Tab; menus include arrow navigation,
+Home/End, typeahead, disabled actions, and focus restoration. Both close on
+Escape or outside interaction. Accordion supports `multiple`, controlled `value`
+and `onValueChange`, and a configurable `headingLevel`.
