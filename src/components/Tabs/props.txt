@@ -1,0 +1,15 @@
+Tabs Props
+
+- label (required): accessible name for the horizontal tablist.
+- items (required): readonly list of { id, label, content, disabled? }; use unique IDs.
+- value / onValueChange(value): controlled selection and callback.
+- defaultValue: initial selection; defaults to the first enabled tab.
+- activation: automatic (default) or manual. Manual arrows move focus only;
+  Enter/Space activates the focused tab through native button behavior.
+- Native div attributes, className and style apply to the root.
+
+Left/Right wrap between enabled tabs (respecting RTL). Home/End jump to ends.
+Selected tab is the tablist's Tab stop; each panel is focusable and named by its
+associated tab. Inactive panels remain mounted and hidden, preserving form state.
+Keep controlled/default selections valid and enabled when changing the item list.
+Themed fills, rounded focus rings, soft transitions; reduced motion skips motion.

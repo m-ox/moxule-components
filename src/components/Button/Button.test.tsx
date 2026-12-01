@@ -2,6 +2,16 @@ import { render, screen } from "@testing-library/react";
 import { Button } from "./Button";
 
 describe("Button", () => {
+  it("accepts an icon on either side while keeping its text name and native behavior", () => {
+    const onClick = vi.fn();
+    const { rerender } = render(<Button icon={<svg data-testid="icon" />} onClick={onClick}>Save</Button>);
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    button.click(); expect(onClick).toHaveBeenCalledOnce();
+    rerender(<Button icon={<svg data-testid="icon" />} iconPosition="end" disabled>Save</Button>);
+    expect(button.lastElementChild).toContainElement(screen.getByTestId("icon"));
+    button.click(); expect(onClick).toHaveBeenCalledOnce();
+  });
   it("renders children", () => {
     render(<Button>Press me</Button>);
     expect(screen.getByRole("button", { name: "Press me" })).toBeInTheDocument();

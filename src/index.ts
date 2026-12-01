@@ -1,3 +1,7 @@
+export { Tabs } from "./components/Tabs/Tabs";
+export type { TabsProps, TabItem } from "./components/Tabs/Tabs";
+export { LoadingIndicator } from "./components/LoadingIndicator/LoadingIndicator";
+export type { LoadingIndicatorProps } from "./components/LoadingIndicator/LoadingIndicator";
 export { Popover } from "./components/Popover/Popover";
 export type { PopoverProps } from "./components/Popover/Popover";
 export { Accordion } from "./components/Accordion/Accordion";

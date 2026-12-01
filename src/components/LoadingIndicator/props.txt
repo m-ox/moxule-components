@@ -1,0 +1,11 @@
+LoadingIndicator Props
+
+- label: screen-reader status message, default "Loading…".
+- size: sm | md (default) | lg.
+- Native div attributes, className, style apply to the root. Override color using
+  style or your own class; the default follows the theme primary color.
+
+Three decorative dots grow and hop in an arc, staggered from left to right.
+A single role=status message announces loading; animated dots are aria-hidden.
+Reduced motion displays static dots. Render while work is pending and remove
+when complete. Set aria-busy on the region being loaded in the consuming app.

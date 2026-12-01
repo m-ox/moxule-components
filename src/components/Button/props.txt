@@ -19,3 +19,9 @@ Inherited props:
 Notes:
 - If no `type` is provided, the component sets type="button" by default.
 - Colors are theme-aware and use CSS variables from ThemeProvider when present.
+
+- icon (optional): ReactNode, typically an SVG or icon-library element. Rendered
+  inside this Button; no separate icon-button component is needed.
+- iconPosition (optional): start (default) | end.
+  Icons inherit text color, scale with the button, and are decorative/aria-hidden.
+  Keep the action name in children; icons should not contain interactive content.

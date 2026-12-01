@@ -28,7 +28,7 @@ export function DropdownMenuExample() {
   return <Card className="mx-demo-card" aria-labelledby="dropdown-menu-demo-title">
     <Header id="dropdown-menu-demo-title" variant="h3" className="mx-demo-control-title">Dropdown menu</Header>
     <Text variant="sm">A compact home for related actions.</Text>
-    <DropdownMenu label="Example actions" trigger={<Button className="mx-demo-spaced">Actions <ChevronDown /></Button>} items={[
+    <DropdownMenu label="Example actions" trigger={<Button className="mx-demo-spaced" icon={<ChevronDown />} iconPosition="end">Actions</Button>} items={[
       { id: "save", label: "Save a copy" }, { id: "share", label: "Share" }, { id: "archive", label: "Archive", disabled: true }
     ]} onSelect={(id) => setSelected(id === "save" ? "A copy was saved (example)." : "Ready to share (example).")} />
     <Text variant="sm" role="status">{selected}</Text>

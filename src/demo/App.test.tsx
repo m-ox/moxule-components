@@ -332,3 +332,16 @@ it("demonstrates popovers, accordions and action menus on the Components page", 
   fireEvent.click(screen.getByRole("menuitem", { name: "Save a copy" }));
   expect(menu.getByRole("status")).toHaveTextContent("A copy was saved (example).");
 });
+
+it("demonstrates tabs and a loading indicator on the Components page", () => {
+  renderApp(["/components"]);
+  const tabs = within(screen.getByRole("article", { name: "Tabs" }));
+  fireEvent.click(tabs.getByRole("tab", { name: "Details" }));
+  expect(tabs.getByRole("tabpanel", { name: "Details" })).toHaveTextContent("Use the arrow keys");
+  const loading = within(screen.getByRole("article", { name: "Loading indicator" }));
+  expect(loading.getByRole("status")).toHaveTextContent("Getting things ready…");
+  fireEvent.click(loading.getByRole("button", { name: "Finish loading" }));
+  expect(loading.queryByRole("status")).not.toBeInTheDocument();
+  fireEvent.click(loading.getByRole("button", { name: "Show loading" }));
+  expect(loading.getByRole("status")).toBeInTheDocument();
+});

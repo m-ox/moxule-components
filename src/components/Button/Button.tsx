@@ -8,6 +8,8 @@ type ButtonSize = SizeScale;
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
+  icon?: ReactNode;
+  iconPosition?: "start" | "end";
   variant?: ButtonVariant;
   size?: ButtonSize;
   color?: ThemeName;
@@ -17,6 +19,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Button({
   children,
+  icon,
+  iconPosition = "start",
   variant = "primary",
   size = "md",
   color,
@@ -40,6 +44,6 @@ export function Button({
       data-mx-color-mode={color ? mode : undefined}
       style={{ ...sx, ...style }}
       {...props}
-    >{children}</button>
+    >{icon != null && iconPosition === "start" && <span className="mx-button-icon" aria-hidden="true">{icon}</span>}{children}{icon != null && iconPosition === "end" && <span className="mx-button-icon" aria-hidden="true">{icon}</span>}</button>
   );
 }

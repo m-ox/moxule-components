@@ -674,3 +674,24 @@ focus their first control without trapping Tab; menus include arrow navigation,
 Home/End, typeahead, disabled actions, and focus restoration. Both close on
 Escape or outside interaction. Accordion supports `multiple`, controlled `value`
 and `onValueChange`, and a configurable `headingLevel`.
+
+## Tabs, button icons, and loading
+
+`Tabs` accepts a named list of views and supports controlled selection, disabled
+items, arrow-key navigation, and automatic or manual activation. Inactive panels
+stay mounted to preserve their state. General Components includes a working demo.
+
+```tsx
+<Tabs label="Document views" items={[
+  { id: "draft", label: "Draft", content: <Text>Your draft.</Text> },
+  { id: "history", label: "History", content: <Text>Recent changes.</Text> }
+]} />
+<Button icon={<SaveIcon />} iconPosition="start">Save</Button>
+<LoadingIndicator label="Saving your draft…" size="md" />
+```
+
+Button accepts any decorative icon element directly. LoadingIndicator shows
+three dots growing and hopping in sequence, with a single accessible status
+message and a static reduced-motion version. Popovers and action menus use a
+crisp theme-colored shadow offset to the bottom right to distinguish them from
+underlying surfaces.
