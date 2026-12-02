@@ -5,12 +5,13 @@ export interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaE
   label: ReactNode;
   description?: ReactNode;
   error?: ReactNode;
+  reserveErrorSpace?: boolean;
   sx?: CSSProperties;
   class?: string;
 }
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea({
-  label, description, error, id, rows = 4, sx, class: classProp, className, style,
+  label, description, error, reserveErrorSpace = false, id, rows = 4, sx, class: classProp, className, style,
   "aria-describedby": describedBy, "aria-invalid": invalid, ...props
 }, ref) {
   const generated = useId();
@@ -24,7 +25,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         className={["mx-text-input", "mx-text-area", className, classProp].filter(Boolean).join(" ")}
         style={{ ...sx, ...style }} aria-invalid={hasError ? true : invalid}
         aria-describedby={[description != null ? `${inputId}-description` : undefined, hasError ? `${inputId}-error` : undefined, describedBy].filter(Boolean).join(" ") || undefined} />
-      {hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}
+      {reserveErrorSpace ? <div className="mx-field-feedback">{hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}</div> : hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}
     </div>
   );
 });

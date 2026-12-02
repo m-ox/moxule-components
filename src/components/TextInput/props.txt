@@ -11,3 +11,8 @@ scaling, with flat fills, diagonal corners, soft hover, and rounded focus.
 Resting fill uses the theme surface on pages and the inset page color inside
 cards, so the control stays distinct from its surrounding surface. Focus and
 hover retain the shared theme secondary fill, also used by TextArea.
+
+- reserveErrorSpace (optional, default false): keeps an empty feedback slot for
+  two lines of error text, so common validation messages do not shift content.
+  Longer errors can expand naturally. Invalid controls have a visible error tint
+  and use the error accent for their focused outline.

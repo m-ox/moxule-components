@@ -5,13 +5,14 @@ export interface FileUploadProps extends Omit<InputHTMLAttributes<HTMLInputEleme
   label: ReactNode;
   description?: ReactNode;
   error?: ReactNode;
+  reserveErrorSpace?: boolean;
   onFilesChange?: (files: File[]) => void;
   sx?: CSSProperties;
   class?: string;
 }
 
 export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(function FileUpload({
-  label, description, error, onFilesChange, onChange, id, sx, class: classProp, className, style,
+  label, description, error, reserveErrorSpace = false, onFilesChange, onChange, id, sx, class: classProp, className, style,
   "aria-describedby": describedBy, "aria-invalid": invalid, ...props
 }, ref) {
   const generated = useId();
@@ -25,6 +26,6 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(function
       style={{ ...sx, ...style }} aria-invalid={hasError ? true : invalid}
       aria-describedby={[description != null ? `${inputId}-description` : undefined, hasError ? `${inputId}-error` : undefined, describedBy].filter(Boolean).join(" ") || undefined}
       onChange={(event) => { onChange?.(event); if (!event.defaultPrevented) onFilesChange?.(Array.from(event.currentTarget.files ?? [])); }} />
-    {hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}
+    {reserveErrorSpace ? <div className="mx-field-feedback">{hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}</div> : hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}
   </div>;
 });

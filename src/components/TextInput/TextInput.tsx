@@ -5,12 +5,13 @@ export interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   label: ReactNode;
   description?: ReactNode;
   error?: ReactNode;
+  reserveErrorSpace?: boolean;
   sx?: CSSProperties;
   class?: string;
 }
 
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput({
-  label, description, error, id, type = "text", sx, class: classProp, className, style,
+  label, description, error, reserveErrorSpace = false, id, type = "text", sx, class: classProp, className, style,
   "aria-describedby": describedBy, "aria-invalid": invalid, ...props
 }, ref) {
   const generated = useId();
@@ -24,7 +25,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
         className={["mx-text-input", className, classProp].filter(Boolean).join(" ")}
         style={{ ...sx, ...style }} aria-invalid={hasError ? true : invalid}
         aria-describedby={[description != null ? `${inputId}-description` : undefined, hasError ? `${inputId}-error` : undefined, describedBy].filter(Boolean).join(" ") || undefined} />
-      {hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}
+      {reserveErrorSpace ? <div className="mx-field-feedback">{hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}</div> : hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}
     </div>
   );
 });

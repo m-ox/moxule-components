@@ -184,5 +184,9 @@ body,
 .mx-demo-spacer-row { display: flex; align-items: center; flex-wrap: wrap; row-gap: var(--mx-space-unit); }
 
 .mx-demo-card > .mx-demo-label { margin-bottom: 0; }
-.mx-demo-hex-input { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--mx-space-unit); width: fit-content; max-width: 100%; }
-.mx-demo-hex-input > .mx-text-input-field { flex: 0 1 12rem; width: 12rem; min-width: 0; }
+.mx-demo-hex-input { display: grid; grid-template-columns: minmax(0, 16rem) auto; column-gap: var(--mx-space-unit); row-gap: .5rem; width: fit-content; max-width: 100%; align-items: start; }
+.mx-demo-hex-input > .mx-text-input-field { display: contents; }
+.mx-demo-hex-input .mx-text-input-label { grid-column: 1 / -1; grid-row: 1; }
+.mx-demo-hex-input .mx-text-input { grid-column: 1; grid-row: 2; }
+.mx-demo-hex-input > .mx-button { grid-column: 2; grid-row: 2; align-self: center; white-space: nowrap; }
+.mx-demo-hex-input .mx-field-feedback { grid-column: 1 / -1; grid-row: 3; }

@@ -768,3 +768,9 @@ the form. The hex example validates on blur/submit, focuses the field after a
 failed submission, and keeps errors visible while the value remains invalid.
 Invalid `ThemeProvider.primaryColor` values fall back to the selected preset;
 the lower-level `deriveThemeFromColor` helper still rejects malformed input.
+
+Use `reserveErrorSpace` on TextInput, TextArea, or FileUpload when validation
+should not shift nearby content. It reserves two lines of feedback; longer errors
+can still grow naturally. Invalid fields receive a theme error tint and matching
+focus accent. The hex form aligns Apply with the input row and reserves feedback
+across the form width, keeping the button and following content steady.

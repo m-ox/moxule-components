@@ -1,0 +1,11 @@
+TextArea Props
+
+- label (required): visible accessible label.
+- description: optional hint.
+- error: optional message; renders FieldError and sets aria-invalid/aria-describedby.
+- Native textarea props, rows (default 4), forwarded ref, sx/style and class/className.
+
+- reserveErrorSpace (optional, default false): keeps an empty feedback slot for
+  two lines of error text, so common validation messages do not shift content.
+  Longer errors can expand naturally. Invalid controls have a visible error tint
+  and use the error accent for their focused outline.
