@@ -17,10 +17,21 @@ Component library for m-ox to use.
 Press Ctrl+K (Windows/Linux) or Command+K (Mac) to toggle the app menu.
 The shortcut leaves text fields and other modal dialogs alone; Escape closes the drawer.
 
-`/` is the bulk showcase. The menu opens focused `/fonts` (one typography
-specimen), `/themes` (one palette preview), and `/components` (interactive controls)
-pages. Writing uses one title-and-editor workspace, while Preferences stays a
-compact settings form.
+`/` is a lean directory of component groups:
+
+| Page | Examples |
+| --- | --- |
+| `/creative-components` | Fonts, theme palettes, custom hex colors, ColorPicker |
+| `/form-components` | Button, Dropdown, RadioGroup, CheckboxGroup, Toggle |
+| `/interaction-components` | Drawer, Modal, Popover, Accordion, DropdownMenu, Tabs |
+| `/feedback-components` | Nudge, Banner, LoadingIndicator |
+| `/layout-components` | Spacer and the linked app sitemap |
+| `/writing-components` | Title, TextArea, FileUpload, Markdown editor |
+
+Preferences stays a compact settings form. `/fonts` and `/themes` redirect to
+Creative's respective sections, `/components` redirects to Form Components,
+and legacy home section anchors route to the relevant group. Query strings and
+anchors are preserved. The menu and sitemap share the canonical route list.
 
 The demo uses React Router with `BrowserRouter` in `src/demo/main.tsx`.
 `App` composes `DemoProvider` and `NavRouter`. Dashboard is the home page at `/`.
@@ -36,20 +47,19 @@ Add new page routes and their breadcrumb labels in `NavRouter`.
 The trail follows matched route ancestry: Dashboard shows a single current-page
 marker, and nested pages add their actual parent steps.
 
-The full-width Writing features card below General Components opens
-`/writing-components`. This subpage has a Dashboard → Writing Components breadcrumb
-trail and is also linked from the navigation drawer.
+Each dashboard card opens its group, including Writing Components. Group pages
+have a Dashboard → group breadcrumb trail and are linked from the menu.
 
 The menu also opens `/preferences`: one compact card for font style, theme color,
 text size, and light/dark mode. Appearance choices are validated and stored in
 `sessionStorage`, surviving navigation and reloads for the current tab's session.
 The app continues working when browser storage is unavailable.
 
-`pages/Dashboard/DashboardPage.tsx` composes the font preview, theme preview,
-and General Components sections. Each section and control example lives in
-its own file. Shared theme, mode, font, size, and density preferences live in
-`DemoProvider` and survive page navigation; interactive example state stays
-with its example. Footer links navigate to actual dashboard sections.
+`pages/Dashboard/DashboardPage.tsx` renders the category links. Each group owns its
+page; creative preview sections live under `pages/CreativeComponents/sections`,
+and reusable demos live under `components/examples`. Shared theme, mode, font,
+size, and density preferences live in `DemoProvider` and survive navigation;
+local example state stays with its example. Footer links open group pages.
 
 ## Quick start
 
@@ -389,7 +399,7 @@ Buttons gain a subtle themed tint while pressed and fade back gently on release.
 This uses native pressed states, supports pointer and keyboard interaction,
 leaves disabled buttons unchanged, and respects reduced-motion preferences.
 
-The demo's General Components section follows Theme Color Preview and includes interactive examples of `Button`, `Dropdown`, `RadioGroup`, `Checkbox`, and `Toggle`. The Comfortable and Compact radio options change preview spacing and card padding. Controls inherit theme colors and fonts, with visible focus outlines and native keyboard behavior. `ThemeProvider` sets the browser color scheme for native controls. The select uses an inset SVG caret with `currentColor` so it can follow forced colors, and radio and checkbox inputs retain their native appearances.
+Form Components includes interactive examples of `Button`, `Dropdown`, `RadioGroup`, `Checkbox`, and `Toggle`. The Comfortable and Compact radio options change preview spacing and card padding. Controls inherit theme colors and fonts, with visible focus outlines and native keyboard behavior. `ThemeProvider` sets the browser color scheme for native controls. The select uses an inset SVG caret with `currentColor` so it can follow forced colors, and radio and checkbox inputs retain their native appearances.
 
 Provide a meaningful button name and a visible `<label htmlFor="...">` for each `Dropdown`. `RadioGroup` supplies a shared `name`, a `<fieldset>`, and a `<legend>`, following W3C guidance for [labels](https://www.w3.org/WAI/tutorials/forms/labels/) and [grouping controls](https://www.w3.org/WAI/tutorials/forms/grouping/). Do not put links or other interactive elements inside radio or checkbox labels.
 
@@ -489,7 +499,7 @@ Keep the component mounted while setting `open={false}` so its exit can finish.
 
 Cards and Modal use tighter top-left/bottom-right corners and softer opposite
 corners. Customize the default `4px 18px 4px 18px` with `--mx-panel-radius`.
-The Modal example card follows Drawer in General Components.
+The Modal example card follows Drawer in Interaction Components.
 
 ## Drawer and MenuButton
 
@@ -653,8 +663,7 @@ export function ExamplePage() {
 
 ## Popover, Accordion, and DropdownMenu
 
-Reusable exports are demonstrated on `/components` and in the dashboard's
-General Components section. They use theme colors, soft corners, borderless
+Reusable exports are demonstrated on `/interaction-components`. They use theme colors, soft corners, borderless
 surfaces, keyboard focus indicators, and reduced-motion-aware transitions.
 
 ```tsx
@@ -679,7 +688,7 @@ and `onValueChange`, and a configurable `headingLevel`.
 
 `Tabs` accepts a named list of views and supports controlled selection, disabled
 items, arrow-key navigation, and automatic or manual activation. Inactive panels
-stay mounted to preserve their state. General Components includes a working demo.
+stay mounted to preserve their state. Interaction Components includes the Tabs demo; Feedback Components shows LoadingIndicator.
 
 ```tsx
 <Tabs label="Document views" items={[
@@ -726,12 +735,12 @@ allow children to fit narrower widths, and keep buttons at their natural width.
 
 `gap` accepts fractional or whole unit multipliers. `freestyle` opts out of
 Card's column, gap, and child sizing entirely. Wrap related controls when they
-need a separate inner layout. General Components uses the default gap; the
+need a separate inner layout. Grouped demo cards use the default gap; the
 Spacer example explicitly uses freestyle to demonstrate manual spacing.
 
 ## Custom theme colors
 
-The dashboard's theme preview, Themes, and Preferences include a compact hex
+Creative Components and Preferences include a compact hex
 input built with TextInput. Enter three or six hex digits (with or without `#`)
 and click **Apply color** or press Enter. Invalid input shows an associated error
 and leaves the active theme intact. Custom colors persist for the tab's session;
@@ -781,7 +790,7 @@ when needed, keeping Apply steady without leaving an empty gap below.
 
 ColorPicker combines the existing TextInput with a native color swatch. Clicking
 or keyboard-activating the swatch opens the system color chooser. The custom
-hex theme form uses it, and General Components has a standalone example.
+hex theme form uses it, and Creative Components has a standalone example.
 
 ```tsx
 <ColorPicker label="Accent color" value={color} onChange={setColor}

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Button, Card, Header, LoadingIndicator, Tabs, Text } from "../../../../index";
+import { Button, Card, Header, LoadingIndicator, Tabs, Text } from "../../../index";
 
 export function TabsExample() {
   return <Card className="mx-demo-card" aria-labelledby="tabs-demo-title">
-    <Header id="tabs-demo-title" variant="h3" className="mx-demo-control-title">Tabs</Header>
+    <Header id="tabs-demo-title" variant="h2" className="mx-demo-control-title">Tabs</Header>
     <Text variant="sm">Switch between related views.</Text>
     <Tabs label="Example views" items={[
       { id: "overview", label: "Overview", content: <Text variant="sm">Everything you need, in a small space.</Text> },
@@ -15,7 +15,7 @@ export function TabsExample() {
 export function LoadingIndicatorExample() {
   const [loading, setLoading] = useState(true);
   return <Card className="mx-demo-card" aria-labelledby="loading-demo-title">
-    <Header id="loading-demo-title" variant="h3" className="mx-demo-control-title">Loading indicator</Header>
+    <Header id="loading-demo-title" variant="h2" className="mx-demo-control-title">Loading indicator</Header>
     <Text variant="sm">Three little dots take turns hopping in an arc.</Text>
     <div className="mx-demo-loading-state">
       {loading ? <LoadingIndicator label="Getting things ready…" /> : <Text variant="sm">All ready.</Text>}

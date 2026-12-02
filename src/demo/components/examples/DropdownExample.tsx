@@ -1,11 +1,11 @@
-import { Card, Dropdown, Header, Text } from "../../../../index";
-import { useDemoPreferences, type DemoSize } from "../../../DemoProvider";
+import { Card, Dropdown, Header, Text } from "../../../index";
+import { useDemoPreferences, type DemoSize } from "../../DemoProvider";
 
 export function DropdownExample() {
   const { size, setSize } = useDemoPreferences();
   return (
     <Card className="mx-demo-card">
-      <Header variant="h3" className="mx-demo-control-title">Dropdown Select</Header>
+      <Header variant="h2" className="mx-demo-control-title">Dropdown Select</Header>
       <label htmlFor="component-size" className="mx-demo-label">Size</label>
       <Text id="component-size-hint" variant="sm">Scale text across the preview.</Text>
       <Dropdown

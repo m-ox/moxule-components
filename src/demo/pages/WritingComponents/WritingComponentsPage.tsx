@@ -7,6 +7,7 @@ import { WritingFieldsExample } from "./sections/WritingFieldsExample";
 export function WritingComponentsPage() {
   return (
     <Section
+      id="writing-features"
       title="Writing Components"
       description="A quiet place to put an idea into words."
       headingLevel="h1"

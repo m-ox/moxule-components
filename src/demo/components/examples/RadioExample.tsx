@@ -1,11 +1,11 @@
-import { Card, Header, RadioGroup } from "../../../../index";
-import { useDemoPreferences, type DemoDensity } from "../../../DemoProvider";
+import { Card, Header, RadioGroup } from "../../../index";
+import { useDemoPreferences, type DemoDensity } from "../../DemoProvider";
 
 export function RadioExample() {
   const { density, setDensity } = useDemoPreferences();
   return (
     <Card className="mx-demo-card">
-      <Header variant="h3" className="mx-demo-control-title">Radio</Header>
+      <Header variant="h2" className="mx-demo-control-title">Radio</Header>
       <RadioGroup
         name="density"
         legend="Display density"

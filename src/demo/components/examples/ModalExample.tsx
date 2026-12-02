@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Button, Card, Header, Modal, Text } from "../../../../index";
+import { Button, Card, Header, Modal, Text } from "../../../index";
 
 export function ModalExample() {
   const [open, setOpen] = useState(false);
   return (
     <Card className="mx-demo-card" aria-labelledby="modal-demo-title">
-      <Header id="modal-demo-title" variant="h3" className="mx-demo-control-title">Modal</Header>
+      <Header id="modal-demo-title" variant="h2" className="mx-demo-control-title">Modal</Header>
       <Text variant="sm">A focused space for confirmations and extra details.</Text>
       <Button onClick={() => setOpen(true)}>Open modal</Button>
       <Modal

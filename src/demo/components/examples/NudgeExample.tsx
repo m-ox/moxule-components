@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, Dropdown, Header, Text, useNudges, type NudgeOptions } from "../../../../index";
+import { Button, Card, Dropdown, Header, Text, useNudges, type NudgeOptions } from "../../../index";
 
 const examples: Array<{ label: string; value: string; notification: NudgeOptions }> = [
   { label: "Success", value: "success", notification: { variant: "success", message: "Your changes have been saved." } },
@@ -17,7 +17,7 @@ export function NudgeExample() {
   const { nudge } = useNudges();
   return (
     <Card className="mx-demo-card" aria-labelledby="nudge-demo-title">
-      <Header id="nudge-demo-title" variant="h3" className="mx-demo-control-title">Notifications</Header>
+      <Header id="nudge-demo-title" variant="h2" className="mx-demo-control-title">Notifications</Header>
       <Text id="nudge-demo-hint" variant="sm">Send a little nudge to the bottom-right corner.</Text>
       <label htmlFor="nudge-type" className="mx-demo-label">Nudge type</label>
       <Dropdown id="nudge-type" aria-describedby="nudge-demo-hint" options={examples} value={type} onChange={setType} className="mx-demo-select" />
