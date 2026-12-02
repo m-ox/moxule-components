@@ -719,7 +719,7 @@
 .mx-text-input {
   width: 100%; box-sizing: border-box; min-height: 44px; padding: 0.65rem 0.85rem;
   border: 0; border-radius: var(--mx-panel-radius, 4px 18px 4px 18px); box-shadow: none;
-  color: var(--mx-color-text, #1d3558); background: var(--mx-page-shell-bg, #f7f7f7);
+  color: var(--mx-color-text, #1d3558); background: var(--mx-text-input-bg, var(--mx-color-surface, #ffffff));
   font: inherit; font-size: calc(1rem * var(--mx-font-scale, 1)); line-height: 1.5;
   transition: background-color 160ms ease;
 }
@@ -912,3 +912,5 @@
   padding: 0; margin: 0; border: 0; font-size: 0; line-height: 0;
 }
 .mx-spacer[data-mx-direction="horizontal"] { --mx-spacer-height: 0; display: inline-block; vertical-align: middle; }
+
+.mx-card .mx-text-input-field { --mx-text-input-bg: var(--mx-page-shell-bg, #f7f7f7); }

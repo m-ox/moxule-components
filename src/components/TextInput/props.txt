@@ -7,3 +7,7 @@ Supports native input props, controlled value/onChange or defaultValue, name,
 form, validation, disabled/readOnly, and an input ref. type defaults to text.
 class/className and sx/style apply to the input. Styles inherit themes and font
 scaling, with flat fills, diagonal corners, soft hover, and rounded focus.
+
+Resting fill uses the theme surface on pages and the inset page color inside
+cards, so the control stays distinct from its surrounding surface. Focus and
+hover retain the shared theme secondary fill, also used by TextArea.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { themeTokens, type ThemeMode, type ThemeName } from "./theme";
+import { deriveThemeFromColor, normalizeHexColor, themeTokens, type ThemeMode, type ThemeName } from "./theme";
 
 function parseHexColor(color: string): [number, number, number] {
   const normalized = color.trim().replace(/^#/, "");
@@ -95,4 +95,28 @@ describe("theme contrast compliance", () => {
 
     }
   }
+});
+
+
+describe("custom hex palettes", () => {
+  for (const mode of ["light", "dark"] as const) {
+    for (const color of ["#000000", "#ffffff", "#777777", "#5f4a89", "#dd9aaa", "#ff0000", "#00ff00", "#0000ff", "#00ffff", "#ffff00"]) {
+      it(`${color}/${mode} maintains readable surfaces and actions`, () => {
+        const tokens = deriveThemeFromColor(color, mode);
+        for (const [fg, bg] of [
+          [tokens.text, tokens.surface], [tokens.text, tokens.pageShellBg],
+          [tokens.chromeText, tokens.chromeBg],
+          [tokens.buttonPrimaryText, tokens.buttonPrimaryBg], [tokens.buttonPrimaryText, tokens.buttonPrimaryBgHover],
+          [tokens.buttonSecondaryText, tokens.buttonSecondaryBg], [tokens.buttonSecondaryText, tokens.buttonSecondaryBgHover],
+          [tokens.buttonGhostText, tokens.pageShellBg], [tokens.buttonGhostText, tokens.surface]
+        ]) expect(contrastRatio(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+  it("normalizes input and rejects malformed colors", () => {
+    expect(normalizeHexColor(" AbC ")).toBe("#aabbcc");
+    expect(normalizeHexColor("#5F4A89")).toBe("#5f4a89");
+    expect(normalizeHexColor("#abcd")).toBeUndefined();
+    expect(() => deriveThemeFromColor("red", "light")).toThrow();
+  });
 });

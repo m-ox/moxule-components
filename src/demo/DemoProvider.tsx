@@ -9,6 +9,8 @@ interface DemoPreferences {
   setMode: (mode: ThemeMode) => void;
   theme: ThemeName;
   setTheme: (theme: ThemeName) => void;
+  customColor?: string;
+  setCustomColor: (color: string | undefined) => void;
   fontStyle: FontStyleName;
   setFontStyle: (fontStyle: FontStyleName) => void;
   size: DemoSize;
@@ -22,15 +24,17 @@ const DemoContext = createContext<DemoPreferences | null>(null);
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [initial] = useState(loadSessionPreferences);
   const [mode, setMode] = useState<ThemeMode>(initial.mode);
-  const [theme, setTheme] = useState<ThemeName>(initial.theme);
+  const [theme, setPresetTheme] = useState<ThemeName>(initial.theme);
+  const [customColor, setCustomColor] = useState<string | undefined>(initial.customColor);
+  const setTheme = (next: ThemeName) => { setPresetTheme(next); setCustomColor(undefined); };
   const [fontStyle, setFontStyle] = useState<FontStyleName>(initial.fontStyle);
   const [size, setSize] = useState<DemoSize>(initial.size);
   const [density, setDensity] = useState<DemoDensity>(initial.density);
-  useEffect(() => { saveSessionPreferences({ mode, theme, fontStyle, size, density }); }, [mode, theme, fontStyle, size, density]);
+  useEffect(() => { saveSessionPreferences({ mode, theme, customColor, fontStyle, size, density }); }, [mode, theme, customColor, fontStyle, size, density]);
 
   return (
-    <DemoContext.Provider value={{ mode, setMode, theme, setTheme, fontStyle, setFontStyle, size, setSize, density, setDensity }}>
-      <ThemeProvider mode={mode} theme={theme} fontStyle={fontStyle} data-demo-size={size} data-demo-density={density} className="mx-demo">
+    <DemoContext.Provider value={{ mode, setMode, theme, setTheme, customColor, setCustomColor, fontStyle, setFontStyle, size, setSize, density, setDensity }}>
+      <ThemeProvider mode={mode} theme={theme} primaryColor={customColor} fontStyle={fontStyle} data-demo-size={size} data-demo-density={density} className="mx-demo">
         {children}
       </ThemeProvider>
     </DemoContext.Provider>

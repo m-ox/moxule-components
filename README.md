@@ -728,3 +728,25 @@ allow children to fit narrower widths, and keep buttons at their natural width.
 Card's column, gap, and child sizing entirely. Wrap related controls when they
 need a separate inner layout. General Components uses the default gap; the
 Spacer example explicitly uses freestyle to demonstrate manual spacing.
+
+## Custom theme colors
+
+The dashboard's theme preview, Themes, and Preferences include a compact hex
+input built with TextInput. Enter three or six hex digits (with or without `#`)
+and click **Apply color** or press Enter. Invalid input shows an associated error
+and leaves the active theme intact. Custom colors persist for the tab's session;
+choosing a named preset restores that preset.
+
+Library consumers can generate the same palette directly:
+
+```tsx
+<ThemeProvider primaryColor="#5f4a89" mode="light">
+  <App />
+</ThemeProvider>
+```
+
+`primaryColor` derives surfaces, text, chrome, hover states, and the page
+background in either mode. `customTokens` can override individual derived tokens.
+`normalizeHexColor(value)` validates/expands input; `deriveThemeFromColor(hex, mode)`
+returns the generated tokens and rejects invalid colors. Preset themes continue
+to use generated CSS; custom colors apply runtime CSS variables.

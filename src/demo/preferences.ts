@@ -1,4 +1,4 @@
-import { isThemeName, type ThemeMode, type ThemeName } from "../theme/theme";
+import { normalizeHexColor, isThemeName, type ThemeMode, type ThemeName } from "../theme/theme";
 import type { FontStyleName } from "../system/fonts";
 
 export type DemoSize = "small" | "medium" | "large";
@@ -6,6 +6,7 @@ export type DemoDensity = "comfortable" | "compact";
 export interface DemoPreferenceValues {
   mode: ThemeMode;
   theme: ThemeName;
+  customColor?: string;
   fontStyle: FontStyleName;
   size: DemoSize;
   density: DemoDensity;
@@ -20,6 +21,7 @@ export function loadSessionPreferences(): DemoPreferenceValues {
     if (!stored || typeof stored !== "object" || Array.isArray(stored)) return { ...defaults };
     const values = stored as Record<string, unknown>;
     return {
+      ...(typeof values.customColor === "string" && normalizeHexColor(values.customColor) ? { customColor: normalizeHexColor(values.customColor) } : {}),
       mode: values.mode === "light" || values.mode === "dark" ? values.mode : defaults.mode,
       theme: typeof values.theme === "string" && isThemeName(values.theme) ? values.theme : defaults.theme,
       fontStyle: ["clear", "playful", "stark", "bizarre"].includes(values.fontStyle as string) ? values.fontStyle as FontStyleName : defaults.fontStyle,

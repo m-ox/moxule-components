@@ -349,3 +349,26 @@ it("demonstrates tabs and a loading indicator on the Components page", () => {
   fireEvent.click(loading.getByRole("button", { name: "Show loading" }));
   expect(loading.getByRole("status")).toBeInTheDocument();
 });
+
+it("applies valid custom hex palettes, preserves them through reload and clears them for presets", () => {
+  const first = renderApp();
+  const input = screen.getByRole("textbox", { name: "Custom theme hex" });
+  fireEvent.change(input, { target: { value: "nope" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply color" }));
+  expect(input).toHaveAttribute("aria-invalid", "true");
+  expect(first.container.querySelector(".mx-demo")?.getAttribute("style")).toBeNull();
+  fireEvent.change(input, { target: { value: "#5F4A89" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply color" }));
+  expect(first.container.querySelector(".mx-demo")).toHaveStyle("--mx-button-primary-bg: #5f4a89");
+  expect(input).toHaveValue("#5f4a89");
+  expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).toMatchObject({ customColor: "#5f4a89" });
+  fireEvent.click(screen.getByRole("switch", { name: "Toggle dark mode" }));
+  expect(first.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-mode", "dark");
+  first.unmount();
+  const second = renderApp(["/themes"]);
+  expect(screen.getByRole("textbox", { name: "Custom theme hex" })).toHaveValue("#5f4a89");
+  expect(second.container.querySelector(".mx-demo")).toHaveStyle("--mx-button-primary-bg: #5f4a89");
+  fireEvent.change(screen.getByRole("combobox", { name: "Color palette" }), { target: { value: "green" } });
+  expect((second.container.querySelector(".mx-demo") as HTMLElement).style.length).toBe(0);
+  expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).not.toHaveProperty("customColor");
+});

@@ -80,3 +80,6 @@ export type { FontStyleName } from "./system/fonts";
 export type { SizeScale } from "./system/scale";
 export { Spacer } from "./components/Spacer/Spacer";
 export type { SpacerProps } from "./components/Spacer/Spacer";
+
+export { deriveThemeFromColor, normalizeHexColor } from "./theme/theme";
+export type { ThemeProviderProps } from "./theme/ThemeProvider";

@@ -3,6 +3,7 @@ import type { CSSProperties, SelectHTMLAttributes } from "react";
 export interface DropdownOption {
   label: string;
   value: string;
+  disabled?: boolean;
 }
 
 export interface DropdownProps
@@ -38,7 +39,7 @@ export function Dropdown({
         style={{ ...sx, ...style }}
         {...props}
       >
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        {options.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
       </select>
       {!props.multiple && (!props.size || props.size <= 1) ? (
         <svg

@@ -18,3 +18,10 @@ it("falls back safely for malformed or unavailable session storage", () => {
   expect(loadSessionPreferences().mode).toBe("light");
   expect(() => saveSessionPreferences(loadSessionPreferences())).not.toThrow();
 });
+
+it("restores only valid custom hex colors", () => {
+  sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ customColor: "#AbC" }));
+  expect(loadSessionPreferences().customColor).toBe("#aabbcc");
+  sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ customColor: "invalid" }));
+  expect(loadSessionPreferences().customColor).toBeUndefined();
+});

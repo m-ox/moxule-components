@@ -7,7 +7,7 @@ import {
 } from "react";
 import { toCssVariables } from "./cssVariables";
 import { fontStyleTokens, type FontStyleName } from "../system/fonts";
-import { derivePageShellBackground, getThemeTokens, type ThemeMode, type ThemeName, type ThemeTokens } from "./theme";
+import { derivePageShellBackground, deriveThemeFromColor, getThemeTokens, type ThemeMode, type ThemeName, type ThemeTokens } from "./theme";
 
 interface ThemeContextValue {
   mode: ThemeMode;
@@ -23,6 +23,7 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   theme?: ThemeName;
   fontStyle?: FontStyleName;
   customTokens?: Partial<ThemeTokens>;
+  primaryColor?: string;
 }
 
 export function ThemeProvider({
@@ -31,6 +32,7 @@ export function ThemeProvider({
   theme = "primary",
   fontStyle = "clear",
   customTokens,
+  primaryColor,
   style,
   className,
   ...props
@@ -39,7 +41,7 @@ export function ThemeProvider({
     ? derivePageShellBackground(customTokens.buttonPrimaryBg, mode)
     : undefined;
   const tokens = useMemo(() => {
-    const baseTokens = getThemeTokens(theme, mode);
+    const baseTokens = primaryColor ? deriveThemeFromColor(primaryColor, mode) : getThemeTokens(theme, mode);
     const fontTokens = fontStyleTokens[fontStyle];
     return {
       ...baseTokens,
@@ -47,7 +49,7 @@ export function ThemeProvider({
       ...(derivedPageShellBg ? { pageShellBg: derivedPageShellBg } : null),
       ...customTokens
     };
-  }, [theme, mode, fontStyle, customTokens, derivedPageShellBg]);
+  }, [theme, mode, fontStyle, customTokens, derivedPageShellBg, primaryColor]);
 
   const value = useMemo(
     () => ({
@@ -66,7 +68,8 @@ export function ThemeProvider({
         data-mx-mode={mode}
         data-mx-theme={theme}
         style={{
-          ...(customTokens ? toCssVariables({
+          ...(customTokens || primaryColor ? toCssVariables({
+            ...(primaryColor ? tokens : null),
             ...customTokens,
             ...(derivedPageShellBg ? { pageShellBg: derivedPageShellBg } : null)
           }) : null),

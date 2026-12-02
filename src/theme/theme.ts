@@ -515,3 +515,33 @@ export const themeTokens: Record<ThemeName, Record<ThemeMode, ThemeTokens>> = {
 export function getThemeTokens(theme: ThemeName, mode: ThemeMode): ThemeTokens {
   return themeTokens[theme][mode];
 }
+
+export function normalizeHexColor(value: string): string | undefined {
+  const hex = value.trim().replace(/^#/, "");
+  if (/^[0-9a-f]{3}$/i.test(hex)) return `#${hex.split("").map((digit) => digit + digit).join("").toLowerCase()}`;
+  if (/^[0-9a-f]{6}$/i.test(hex)) return `#${hex.toLowerCase()}`;
+  return undefined;
+}
+
+/** Generate a complete palette from a base hex color, preserving semantic status colors. */
+export function deriveThemeFromColor(color: string, mode: ThemeMode): ThemeTokens {
+  const hex = normalizeHexColor(color);
+  if (!hex) throw new Error("Expected a three- or six-digit hex color.");
+  const channels = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
+  const mix = (target: number, amount: number) => `#${channels.map((channel) => Math.round(channel * (1 - amount) + target * amount).toString(16).padStart(2, "0")).join("")}`;
+  const linear = channels.map((channel) => { const value = channel / 255; return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; });
+  const luminance = linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+  const darkText = luminance > .179;
+  const text = mode === "light" ? mix(0, .82) : mix(255, .88);
+  return buildTheme({
+    surface: mode === "light" ? "#ffffff" : mix(0, .94), text,
+    border: mode === "light" ? mix(255, .55) : mix(255, .2),
+    chromeBg: hex, chromeText: darkText ? "#000000" : "#ffffff",
+    accent: hex, accentHover: mix(darkText ? 255 : 0, .12), accentText: darkText ? "#000000" : "#ffffff",
+    accentSoft: mode === "light" ? mix(255, .88) : mix(0, .78),
+    accentSoftHover: mode === "light" ? mix(255, .78) : mix(0, .65), accentSoftText: text,
+    accentGhost: mode === "light" ? mix(0, .6) : mix(255, .65),
+    accentGhostBorder: mode === "light" ? mix(255, .5) : mix(255, .25),
+    accentGhostHover: `rgba(${channels.join(", ")}, ${mode === "light" ? .14 : .2})`
+  }, mode);
+}
