@@ -863,12 +863,15 @@
 .mx-button-icon > svg { width: 100%; height: 100%; }
 .mx-anchored-panel { box-shadow: 6px 6px 0 var(--mx-button-primary-bg, #3f618f); }
 .mx-tabs { display: grid; gap: .85rem; min-width: 0; }
-.mx-tab-list { display: flex; flex-wrap: wrap; gap: .4rem; padding: .4rem; border-radius: var(--mx-panel-radius, 4px 18px 4px 18px); background: var(--mx-button-secondary-bg); }
-.mx-tab { flex: 1 1 auto; padding: .55rem .75rem; border: 0; border-radius: 10px; background: transparent; color: var(--mx-color-text); font: inherit; font-weight: 600; cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out; }
+.mx-tab-list { display: flex; flex-wrap: wrap; gap: 0; padding: 0; overflow: hidden; border-radius: var(--mx-panel-radius, 4px 18px 4px 18px); background: var(--mx-button-secondary-bg); }
+.mx-tab { position: relative; flex: 1 1 auto; padding: .7rem .85rem; border: 0; border-radius: 0; background: transparent; color: var(--mx-color-text); font: inherit; font-weight: 600; cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out; }
 .mx-tab:hover:not(:disabled) { background: var(--mx-button-secondary-bg-hover); }
 .mx-tab[aria-selected="true"] { background: var(--mx-button-primary-bg); color: var(--mx-button-primary-text); }
+.mx-tab[aria-selected="true"]:hover:not(:disabled) { background: var(--mx-button-primary-bg-hover); }
 .mx-tab:disabled { opacity: .5; cursor: not-allowed; }
-.mx-tab:focus-visible, .mx-tab-panel:focus-visible { outline: 2px solid var(--mx-color-text); outline-offset: 2px; }
+.mx-tab:focus-visible { outline: none; }
+.mx-tab:focus-visible::after { content: ""; position: absolute; inset: 4px; border-radius: 6px; outline: 2px solid currentColor; pointer-events: none; }
+.mx-tab-panel:focus-visible { outline: 2px solid var(--mx-color-text); outline-offset: 2px; }
 .mx-tab-panel { border-radius: 10px; }
 .mx-tab-panel[hidden] { display: none; }
 .mx-loading-indicator { display: inline-flex; align-items: center; color: var(--mx-button-primary-bg, currentColor); font-size: calc(1rem * var(--mx-font-scale, 1)); }

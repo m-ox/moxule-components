@@ -13,3 +13,7 @@ Selected tab is the tablist's Tab stop; each panel is focusable and named by its
 associated tab. Inactive panels remain mounted and hidden, preserving form state.
 Keep controlled/default selections valid and enabled when changing the item list.
 Themed fills, rounded focus rings, soft transitions; reduced motion skips motion.
+
+The tab strip is one continuous asymmetric rounded shape, using --mx-panel-radius.
+Segments meet without gaps or separate pill corners. Focus uses an inset rounded
+ring so it remains visible inside the outer silhouette, including when wrapped.
