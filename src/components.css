@@ -932,3 +932,19 @@
   border: 2px solid var(--mx-validation-color, #a12f39);
   padding: calc(.65rem - 2px);
 }
+
+.mx-color-picker { display: grid; grid-template-columns: minmax(0, 1fr) 2.75rem; gap: .5rem; min-width: 0; --mx-color-picker-input-row: 2; }
+.mx-color-picker[data-mx-description="true"] { --mx-color-picker-input-row: 3; }
+.mx-color-picker > .mx-text-input-field { display: contents; }
+.mx-color-picker .mx-text-input-label, .mx-color-picker .mx-text-input-description, .mx-color-picker .mx-field-error, .mx-color-picker .mx-field-feedback { grid-column: 1 / -1; }
+.mx-color-picker .mx-text-input { grid-column: 1; grid-row: var(--mx-color-picker-input-row); }
+.mx-color-picker-swatch {
+  grid-column: 2; grid-row: var(--mx-color-picker-input-row); align-self: stretch;
+  width: 2.75rem; min-height: 44px; padding: 0; box-sizing: border-box;
+  border: 0; border-radius: var(--mx-panel-radius, 4px 18px 4px 18px); overflow: hidden; background: transparent; cursor: pointer;
+}
+.mx-color-picker-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+.mx-color-picker-swatch::-webkit-color-swatch { border: 0; border-radius: inherit; }
+.mx-color-picker-swatch::-moz-color-swatch { border: 0; border-radius: inherit; }
+.mx-color-picker-swatch:focus-visible { outline: 2px solid var(--mx-color-text); outline-offset: 2px; }
+.mx-color-picker-swatch:disabled { opacity: .5; cursor: not-allowed; }

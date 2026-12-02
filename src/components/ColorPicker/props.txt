@@ -1,0 +1,23 @@
+ColorPicker Props
+
+- label (required): visible accessible label for the hex input.
+- value / onChange(value): controlled hex draft and string callback.
+- defaultValue: uncontrolled initial draft (default #3f618f).
+- pickerLabel: accessible name for the native color picker, default "{label} picker"
+  for text labels, otherwise "Choose color".
+- description, error, reserveErrorSpace: shared TextInput field feedback behavior.
+- disabled / readOnly: disable the picker; hex field follows its native state.
+- Native text input props including name, id, onBlur, required, aria-* are forwarded
+  to the hex input. The forwarded ref targets that input too.
+- class/className and sx/style apply to the composite root.
+
+The swatch opens the system's native color chooser. Hex and swatch stay in sync;
+incomplete/invalid text remains editable while the swatch keeps its last valid
+color. onChange emits text drafts as typed, and normalized six-digit hex strings
+from the native picker. Validate with normalizeHexColor before applying a theme.
+Validation remains with the consuming form and uses the shared error prop.
+Only the hex input uses name, preventing duplicate form values.
+
+A three- or six-digit value is supported, with optional #. This is an opaque RGB
+picker; alpha is not supported. Native picker appearance varies by browser/OS.
+Includes a theme-aware hex field, asymmetric swatch corners, and keyboard focus.

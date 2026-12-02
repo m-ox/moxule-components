@@ -377,4 +377,7 @@ it("applies valid custom hex palettes, preserves them through reload and clears 
   fireEvent.change(screen.getByRole("combobox", { name: "Color palette" }), { target: { value: "green" } });
   expect((second.container.querySelector(".mx-demo") as HTMLElement).style.length).toBe(0);
   expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).not.toHaveProperty("customColor");
+  fireEvent.change(screen.getByLabelText("Custom theme hex picker"), { target: { value: "#123456" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply color" }));
+  expect(second.container.querySelector(".mx-demo")).toHaveStyle("--mx-button-primary-bg: #123456");
 });

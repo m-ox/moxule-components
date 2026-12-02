@@ -1,3 +1,5 @@
+export { ColorPicker } from "./components/ColorPicker/ColorPicker";
+export type { ColorPickerProps } from "./components/ColorPicker/ColorPicker";
 export { Tabs } from "./components/Tabs/Tabs";
 export type { TabsProps, TabItem } from "./components/Tabs/Tabs";
 export { LoadingIndicator } from "./components/LoadingIndicator/LoadingIndicator";

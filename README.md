@@ -776,3 +776,20 @@ their normal fill and keyboard focus ring. Error messages are plain text using
 `--mx-validation-color` with light/dark defaults, separate from notification colors.
 The hex form aligns Apply with the input row. Feedback spans the form width only
 when needed, keeping Apply steady without leaving an empty gap below.
+
+## ColorPicker
+
+ColorPicker combines the existing TextInput with a native color swatch. Clicking
+or keyboard-activating the swatch opens the system color chooser. The custom
+hex theme form uses it, and General Components has a standalone example.
+
+```tsx
+<ColorPicker label="Accent color" value={color} onChange={setColor}
+  error={error} />
+```
+
+Use `defaultValue` for uncontrolled selection. `onChange` receives raw text drafts
+or six-digit hex values from the picker; validate with `normalizeHexColor` before
+applying them. Incomplete drafts preserve the last valid swatch. Supports shared
+field hints/errors, disabled/read-only states, native form names, and a ref to
+the hex input. The picker selects opaque RGB colors; OS dialog styling varies.

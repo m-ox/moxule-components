@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, TextInput, normalizeHexColor } from "../../index";
+import { Button, ColorPicker, normalizeHexColor } from "../../index";
 import { getThemeTokens } from "../../theme/theme";
 import { useDemoPreferences } from "../DemoProvider";
 
@@ -17,7 +17,7 @@ export function ThemeHexInput() {
     if (!color) { setError(validate(draft)); input.current?.focus(); return; }
     setDraft(color); setError(""); setCustomColor(color);
   }}>
-    <TextInput ref={input} label="Custom theme hex" placeholder="#5f4a89" value={draft} onChange={(event) => { setDraft(event.target.value); if (error) setError(validate(event.target.value)); }} error={error} onBlur={() => setError(validate(draft))} autoCapitalize="none" autoComplete="off" spellCheck={false} />
+    <ColorPicker ref={input} label="Custom theme hex" placeholder="#5f4a89" value={draft} onChange={(value) => { setDraft(value); if (error) setError(validate(value)); }} error={error} onBlur={() => setError(validate(draft))} autoCapitalize="none" autoComplete="off" spellCheck={false} />
     <Button type="submit">Apply color</Button>
   </form>;
 }
