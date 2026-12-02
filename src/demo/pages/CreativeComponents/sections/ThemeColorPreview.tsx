@@ -8,5 +8,6 @@ export function ThemeColorPreview() {
     descriptionProps={{ variant: "sm", className: "mx-demo-description" }}>
     <ThemePaletteControl />
     <ThemePaletteControl target="backdrop" />
+    <ThemePaletteControl target="accent" />
   </Section>;
 }

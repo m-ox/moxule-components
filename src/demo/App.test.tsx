@@ -24,7 +24,7 @@ function applyPreset(name: string, value: string) {
 }
 function applyColor(name: string, value: string) {
   const form = within(screen.getByRole("form", { name }));
-  fireEvent.change(form.getByLabelText(name === "Component theme" ? "Component color picker" : "Backdrop color picker"), { target: { value } });
+  fireEvent.change(form.getByLabelText(name === "Component theme" ? "Component color picker" : name === "Accent theme" ? "Accent color picker" : "Backdrop color picker"), { target: { value } });
   fireEvent.click(form.getByRole("button", { name: "Apply" }));
 }
 
@@ -64,8 +64,8 @@ it("uses one preset, swatch and Apply row per palette without duplicate theme ca
   const preview = within(screen.getByRole("region", { name: "Theme Color Preview" }));
   expect(preview.queryByRole("article")).not.toBeInTheDocument();
   expect(preview.queryByRole("textbox")).not.toBeInTheDocument();
-  expect(preview.getAllByRole("combobox")).toHaveLength(2);
-  expect(preview.getAllByRole("button", { name: "Apply" })).toHaveLength(2);
+  expect(preview.getAllByRole("combobox")).toHaveLength(3);
+  expect(preview.getAllByRole("button", { name: "Apply" })).toHaveLength(3);
   expect(within(preview.getByRole("combobox", { name: "Component theme" })).getAllByRole("option")).toHaveLength(9);
   expect(screen.getByRole("heading", { name: "Font Style Preview" })).toBeInTheDocument();
 });
@@ -339,4 +339,29 @@ it("migrates existing single-color sessions without changing their initial appea
   expect(screen.getByLabelText("Component color picker")).toHaveValue("#5f4a89");
   expect(screen.getByLabelText("Backdrop color picker")).toHaveValue("#5f4a89");
   expect(container.querySelector(".mx-demo")).toHaveStyle("--mx-color-chrome-bg: #5f4a89");
+});
+
+it("defaults Accent to Tertiary and persists independent accent choices", () => {
+  const first = renderApp(["/creative-components"]);
+  const root = first.container.querySelector(".mx-demo") as HTMLElement;
+  const form = within(screen.getByRole("form", { name: "Accent theme" }));
+  expect(form.getByRole("combobox")).toHaveValue("tertiary");
+  expect(root).toHaveAttribute("data-mx-accent-theme", "tertiary");
+  applyPreset("Component theme", "purple");
+  applyPreset("Backdrop & navbar", "green");
+  const foreground = root.style.getPropertyValue("--mx-button-primary-bg");
+  const navbar = root.style.getPropertyValue("--mx-color-chrome-bg");
+  applyPreset("Accent theme", "pink");
+  expect(root.style.getPropertyValue("--mx-button-primary-bg")).toBe(foreground);
+  expect(root.style.getPropertyValue("--mx-color-chrome-bg")).toBe(navbar);
+  expect(root).toHaveAttribute("data-mx-accent-theme", "pink");
+  applyColor("Accent theme", "#cc88aa");
+  expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).toMatchObject({ accentTheme: "pink", accentColor: "#cc88aa" });
+  first.unmount();
+  const second = renderApp(["/preferences"]);
+  expect(screen.getByLabelText("Accent color picker")).toHaveValue("#cc88aa");
+  expect(second.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-accent-custom", "true");
+  fireEvent.click(screen.getByRole("switch", { name: "Dark mode" }));
+  expect(second.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-mode", "dark");
+  expect(screen.getByLabelText("Accent color picker")).toHaveValue("#cc88aa");
 });

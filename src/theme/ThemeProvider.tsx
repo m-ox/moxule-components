@@ -1,3 +1,4 @@
+import { deriveAccentTokens, toAccentCssVariables, type AccentTokens } from "./accent";
 import {
   createContext,
   type HTMLAttributes,
@@ -13,6 +14,7 @@ interface ThemeContextValue {
   mode: ThemeMode;
   theme: ThemeName;
   tokens: ThemeTokens;
+  accents: AccentTokens;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -27,6 +29,8 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   /** Optional independent palette for the page backdrop, navbar and footer. */
   backdropTheme?: ThemeName;
   backdropColor?: string;
+  accentTheme?: ThemeName;
+  accentColor?: string;
 }
 
 export function ThemeProvider({
@@ -38,12 +42,15 @@ export function ThemeProvider({
   primaryColor,
   backdropTheme,
   backdropColor,
+  accentTheme = "tertiary",
+  accentColor,
   style,
   className,
   ...props
 }: ThemeProviderProps) {
   const resolvedPrimaryColor = primaryColor ? normalizeHexColor(primaryColor) : undefined;
   const resolvedBackdropColor = backdropColor ? normalizeHexColor(backdropColor) : undefined;
+  const resolvedAccentColor = accentColor ? normalizeHexColor(accentColor) : undefined;
   const separateBackdrop = Boolean(resolvedBackdropColor || backdropTheme);
   const derivedPageShellBg = !separateBackdrop && customTokens?.buttonPrimaryBg && customTokens.pageShellBg === undefined
     ? derivePageShellBackground(customTokens.buttonPrimaryBg, mode)
@@ -62,14 +69,17 @@ export function ThemeProvider({
     };
   }, [theme, mode, fontStyle, customTokens, derivedPageShellBg, resolvedPrimaryColor, resolvedBackdropColor, backdropTheme]);
 
+  const accents = useMemo(() => deriveAccentTokens(resolvedAccentColor ? deriveThemeFromColor(resolvedAccentColor, mode) : getThemeTokens(accentTheme, mode), tokens, mode), [resolvedAccentColor, accentTheme, tokens, mode]);
   const needsBackdropVariables = Boolean(resolvedBackdropColor || (backdropTheme && (backdropTheme !== theme || resolvedPrimaryColor)));
+  const needsAccentVariables = Boolean(resolvedAccentColor || accentTheme !== "tertiary" || resolvedPrimaryColor || needsBackdropVariables || customTokens);
   const value = useMemo(
     () => ({
       mode,
       theme,
-      tokens
+      tokens,
+      accents
     }),
-    [mode, theme, tokens]
+    [mode, theme, tokens, accents]
   );
 
   return (
@@ -79,6 +89,8 @@ export function ThemeProvider({
         data-mx-font-style={fontStyle}
         data-mx-mode={mode}
         data-mx-theme={theme}
+        data-mx-accent-theme={accentTheme}
+        data-mx-accent-custom={resolvedAccentColor ? true : undefined}
         data-mx-backdrop-theme={backdropTheme}
         data-mx-backdrop-custom={resolvedBackdropColor ? true : undefined}
         style={{
@@ -87,6 +99,7 @@ export function ThemeProvider({
             ...customTokens,
             ...(derivedPageShellBg ? { pageShellBg: derivedPageShellBg } : null)
           }) : null),
+          ...(needsAccentVariables ? toAccentCssVariables(accents) : null),
           ...style
         }}
         {...props}
@@ -105,7 +118,8 @@ export function useTheme(): ThemeContextValue {
     return {
       theme: fallbackTheme,
       mode: fallbackMode,
-      tokens: getThemeTokens(fallbackTheme, fallbackMode)
+      tokens: getThemeTokens(fallbackTheme, fallbackMode),
+      accents: deriveAccentTokens(getThemeTokens("tertiary", fallbackMode), getThemeTokens(fallbackTheme, fallbackMode), fallbackMode)
     };
   }
 

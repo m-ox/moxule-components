@@ -33,3 +33,11 @@ it("validates independent backdrop preferences", () => {
   expect(loadSessionPreferences().backdropTheme).toBeUndefined();
   expect(loadSessionPreferences().backdropColor).toBeUndefined();
 });
+
+it("validates accent presets and custom hex values", () => {
+  sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ accentTheme: "pink", accentColor: "#AbC" }));
+  expect(loadSessionPreferences()).toMatchObject({ accentTheme: "pink", accentColor: "#aabbcc" });
+  sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ accentTheme: "unknown", accentColor: "wrong" }));
+  expect(loadSessionPreferences().accentTheme).toBeUndefined();
+  expect(loadSessionPreferences().accentColor).toBeUndefined();
+});

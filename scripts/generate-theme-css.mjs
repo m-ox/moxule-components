@@ -9,10 +9,11 @@ async function loadSource(relativePath) {
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 }
 
-const [{ themeTokens }, { fontStyleTokens }, { toCssVariables }] = await Promise.all([
+const [{ themeTokens }, { fontStyleTokens }, { toCssVariables }, { deriveAccentTokens, toAccentCssVariables }] = await Promise.all([
   loadSource("../src/theme/theme.ts"),
   loadSource("../src/system/fonts.ts"),
-  loadSource("../src/theme/cssVariables.ts")
+  loadSource("../src/theme/cssVariables.ts"),
+  loadSource("../src/theme/accent.ts")
 ]);
 
 function rule(selector, declarations) {
@@ -29,6 +30,7 @@ for (const [theme, modes] of Object.entries(themeTokens)) {
     const { fontDisplay, fontBody, fontDisplayLetterSpacing, ...colors } = tokens;
     rules.push(rule(`.mx-theme[data-mx-theme="${theme}"][data-mx-mode="${mode}"]`, {
       ...toCssVariables(colors),
+      ...toAccentCssVariables(deriveAccentTokens(themeTokens.tertiary[mode], tokens, mode)),
       "color-scheme": mode
     }));
     const scope = `[data-mx-color="${theme}"][data-mx-color-mode="${mode}"]`;

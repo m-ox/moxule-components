@@ -9,6 +9,8 @@ export interface DemoPreferenceValues {
   customColor?: string;
   backdropTheme?: ThemeName;
   backdropColor?: string;
+  accentTheme?: ThemeName;
+  accentColor?: string;
   fontStyle: FontStyleName;
   size: DemoSize;
   density: DemoDensity;
@@ -23,6 +25,8 @@ export function loadSessionPreferences(): DemoPreferenceValues {
     if (!stored || typeof stored !== "object" || Array.isArray(stored)) return { ...defaults };
     const values = stored as Record<string, unknown>;
     return {
+      ...(typeof values.accentTheme === "string" && isThemeName(values.accentTheme) ? { accentTheme: values.accentTheme } : {}),
+      ...(typeof values.accentColor === "string" && normalizeHexColor(values.accentColor) ? { accentColor: normalizeHexColor(values.accentColor) } : {}),
       ...(typeof values.backdropTheme === "string" && isThemeName(values.backdropTheme) ? { backdropTheme: values.backdropTheme } : {}),
       ...(typeof values.backdropColor === "string" && normalizeHexColor(values.backdropColor) ? { backdropColor: normalizeHexColor(values.backdropColor) } : {}),
       ...(typeof values.customColor === "string" && normalizeHexColor(values.customColor) ? { customColor: normalizeHexColor(values.customColor) } : {}),

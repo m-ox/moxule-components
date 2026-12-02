@@ -11,18 +11,19 @@ const themeOptions: Array<{ label: string; value: ThemeName | ""; disabled?: boo
   { label: "Custom color", value: "", disabled: true }
 ];
 
-export function ThemePaletteControl({ target = "components" }: { target?: "components" | "backdrop" }) {
+export function ThemePaletteControl({ target = "components" }: { target?: "components" | "backdrop" | "accent" }) {
   const preferences = useDemoPreferences();
+  const accent = target === "accent";
   const backdrop = target === "backdrop";
-  const theme = backdrop ? preferences.backdropTheme : preferences.theme;
-  const color = backdrop ? preferences.backdropColor : preferences.customColor;
-  const setTheme = backdrop ? preferences.setBackdropTheme : preferences.setTheme;
-  const setColor = backdrop ? preferences.setBackdropColor : preferences.setCustomColor;
+  const theme = accent ? preferences.accentTheme : backdrop ? preferences.backdropTheme : preferences.theme;
+  const color = accent ? preferences.accentColor : backdrop ? preferences.backdropColor : preferences.customColor;
+  const setTheme = accent ? preferences.setAccentTheme : backdrop ? preferences.setBackdropTheme : preferences.setTheme;
+  const setColor = accent ? preferences.setAccentColor : backdrop ? preferences.setBackdropColor : preferences.setCustomColor;
   const [preset, setPreset] = useState<ThemeName | "">(color ? "" : theme);
   const [draft, setDraft] = useState(color ?? getThemeTokens(theme, "light").buttonPrimaryBg);
   const [error, setError] = useState("");
   const id = useId();
-  const label = backdrop ? "Backdrop & navbar" : "Component theme";
+  const label = accent ? "Accent theme" : backdrop ? "Backdrop & navbar" : "Component theme";
   useEffect(() => {
     setPreset(color ? "" : theme);
     setDraft(color ?? getThemeTokens(theme, "light").buttonPrimaryBg);
@@ -43,7 +44,7 @@ export function ThemePaletteControl({ target = "components" }: { target?: "compo
         if (next) setDraft(getThemeTokens(next as ThemeName, "light").buttonPrimaryBg);
         setError("");
       }} />
-      <ColorPicker label={label} pickerLabel={backdrop ? "Backdrop color picker" : "Component color picker"} showHexInput={false} value={draft}
+      <ColorPicker label={label} pickerLabel={accent ? "Accent color picker" : backdrop ? "Backdrop color picker" : "Component color picker"} showHexInput={false} value={draft}
         onChange={(next) => { setDraft(next); setPreset(""); setError(""); }} />
       <Button type="submit">Apply</Button>
     </div>

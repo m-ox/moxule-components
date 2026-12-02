@@ -58,3 +58,17 @@ it("keeps explicit token overrides above both palettes", () => {
   expect(screen.getByTestId("split")).toHaveStyle("--mx-color-chrome-bg: #123456");
   expect(screen.getByTestId("split")).toHaveStyle("--mx-page-shell-bg: #ffffff");
 });
+
+it("defaults accents to Tertiary and keeps accent changes independent", () => {
+  const { rerender } = render(<ThemeProvider theme="purple" backdropTheme="green" data-testid="accent"><Button>Action</Button></ThemeProvider>);
+  const root = screen.getByTestId("accent");
+  expect(root).toHaveAttribute("data-mx-accent-theme", "tertiary");
+  const foreground = root.style.getPropertyValue("--mx-button-primary-bg");
+  const navbar = root.style.getPropertyValue("--mx-color-chrome-bg");
+  const oldAccent = root.style.getPropertyValue("--mx-accent-text");
+  rerender(<ThemeProvider theme="purple" backdropTheme="green" accentTheme="pink" data-testid="accent"><Button>Action</Button></ThemeProvider>);
+  expect(root).toHaveAttribute("data-mx-accent-theme", "pink");
+  expect(root.style.getPropertyValue("--mx-button-primary-bg")).toBe(foreground);
+  expect(root.style.getPropertyValue("--mx-color-chrome-bg")).toBe(navbar);
+  expect(root.style.getPropertyValue("--mx-accent-text")).not.toBe(oldAccent);
+});

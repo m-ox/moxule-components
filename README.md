@@ -21,7 +21,7 @@ The shortcut leaves text fields and other modal dialogs alone; Escape closes the
 
 | Page | Examples |
 | --- | --- |
-| `/creative-components` | Font styles and two compact theme selection rows |
+| `/creative-components` | Font styles and three compact theme selection rows |
 | `/form-components` | Button, Dropdown, RadioGroup, CheckboxGroup, Toggle, ColorPicker |
 | `/interaction-components` | Drawer, Modal, Popover, Accordion, DropdownMenu, Tabs |
 | `/feedback-components` | Nudge, Banner, LoadingIndicator |
@@ -742,7 +742,7 @@ Spacer example explicitly uses freestyle to demonstrate manual spacing.
 
 Creative Components and Preferences use one row per palette: a preset dropdown,
 a color swatch, and Apply. Selecting a preset or using the system color picker
-stages the choice; Apply commits it. The component and backdrop rows remain
+stages the choice; Apply commits it. The component, backdrop, and accent rows remain
 independent, and applied choices persist for the tab's session. There are no
 duplicate theme cards or standalone hex controls in these settings.
 
@@ -825,10 +825,36 @@ ThemeProvider can split the app backdrop from its foreground pieces:
   navbar, and footer. Custom hex values take precedence over the role's preset.
 - Without backdrop props, the provider retains its original single-palette
   behavior. `customTokens` remains the final override for individual tokens.
-- Both roles follow `mode`. This does not require a third palette.
+- Both roles follow `mode`. The Accent palette defaults to Tertiary and is independently configurable.
 
-Creative Components and Preferences expose both roles and remember them for the
+Creative Components and Preferences expose all three roles and remember them for the
 session. Each row stages its preset or custom color and commits it with Apply.
 Existing sessions initialize both roles from their previous single selection.
 `--mx-control-bg` / `controlBg` keep inset component fills independent from
 `--mx-page-shell-bg` / `pageShellBg`.
+
+
+## Accent palette
+
+`accentTheme` defaults to `"tertiary"`; `accentColor` optionally supplies a custom
+hex accent. Creative Components and Preferences expose the same preset/swatch/
+Apply row as the other roles, with session persistence.
+
+```tsx
+<ThemeProvider theme="purple" backdropTheme="green" accentTheme="pink">
+  <App />
+</ThemeProvider>
+```
+
+Accents cover default headings and links, checkbox/radio selections, Toggle
+thumbs, accordion interiors, active loading dots, breadcrumb/sitemap
+nodes, and the Markdown editor's writing/preview background. Explicit per-element
+color overrides still win. The day/night toggle retains its semantic sun/moon
+track colors, with accent-colored thumbs. Validation/status colors remain separate.
+
+The palette derives readable text and marker shades plus a soft surface tint.
+Toggle thumbs adjust separately against checked/unchecked tracks. Text targets
+4.5:1 contrast; selected markers and thumb boundaries target 3:1. Explicit CSS
+variable/named-color overrides remain consumer-controlled when they cannot be
+measured as hex colors. `useTheme().accents` exposes the resolved AccentTokens;
+`deriveAccentTokens` supports external palette composition.

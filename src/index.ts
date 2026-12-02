@@ -88,3 +88,6 @@ export type { ThemeProviderProps } from "./theme/ThemeProvider";
 
 export { FieldError } from "./components/FieldError/FieldError";
 export type { FieldErrorProps } from "./components/FieldError/FieldError";
+
+export { deriveAccentTokens } from "./theme/accent";
+export type { AccentTokens } from "./theme/accent";

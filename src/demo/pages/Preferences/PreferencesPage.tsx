@@ -23,6 +23,7 @@ export function PreferencesPage() {
         </div>
         <ThemePaletteControl />
         <ThemePaletteControl target="backdrop" />
+    <ThemePaletteControl target="accent" />
         <ThemeToggle label="Dark mode" onModeChange={setMode} />
         <Text variant="sm">Changes apply everywhere and are remembered for this tab's session.</Text>
       </Card>
