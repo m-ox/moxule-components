@@ -52,7 +52,7 @@ it("keeps three theme cards, every preset in the dropdown, font previews and the
   renderApp(["/creative-components"]);
   const preview = within(screen.getByRole("region", { name: "Theme Color Preview" }));
   expect(preview.getAllByRole("article")).toHaveLength(3);
-  expect(preview.getAllByRole("option")).toHaveLength(8);
+  expect(within(preview.getByRole("combobox", { name: "Theme selector" })).getAllByRole("option")).toHaveLength(8);
   expect(screen.getByRole("heading", { name: "Font Style Preview" })).toBeInTheDocument();
   expect(screen.getByRole("article", { name: "Color picker" })).toBeInTheDocument();
 });
@@ -294,9 +294,42 @@ it("validates, applies, reloads and resets custom colors on Creative", () => {
   expect(screen.getByRole("textbox", { name: "Custom theme hex" })).toHaveValue("#5f4a89");
   expect(second.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-mode", "dark");
   fireEvent.change(screen.getByRole("combobox", { name: "Theme selector" }), { target: { value: "green" } });
-  expect((second.container.querySelector(".mx-demo") as HTMLElement).style.length).toBe(0);
+  expect(second.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-theme", "green");
+  expect(second.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-backdrop-theme", "primary");
   expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).not.toHaveProperty("customColor");
   fireEvent.change(screen.getByLabelText("Custom theme hex picker"), { target: { value: "#123456" } });
   fireEvent.click(screen.getByRole("button", { name: "Apply color" }));
   expect(second.container.querySelector(".mx-demo")).toHaveStyle("--mx-button-primary-bg: #123456");
+});
+
+it("pairs independent component and backdrop palettes and remembers both", () => {
+  const first = renderApp(["/creative-components"]);
+  fireEvent.change(screen.getByRole("combobox", { name: "Backdrop theme" }), { target: { value: "green" } });
+  const root = first.container.querySelector(".mx-demo") as HTMLElement;
+  const navbar = root.style.getPropertyValue("--mx-color-chrome-bg");
+  const backdrop = root.style.getPropertyValue("--mx-page-shell-bg");
+  fireEvent.change(screen.getByRole("combobox", { name: "Theme selector" }), { target: { value: "purple" } });
+  expect(root.style.getPropertyValue("--mx-color-chrome-bg")).toBe(navbar);
+  expect(root.style.getPropertyValue("--mx-page-shell-bg")).toBe(backdrop);
+  fireEvent.change(screen.getByRole("textbox", { name: "Backdrop hex" }), { target: { value: "#dd9aaa" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply backdrop" }));
+  expect(root).toHaveStyle("--mx-color-chrome-bg: #dd9aaa");
+  expect(root).toHaveAttribute("data-mx-theme", "purple");
+  expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).toMatchObject({ theme: "purple", backdropTheme: "green", backdropColor: "#dd9aaa" });
+  first.unmount();
+  const second = renderApp(["/preferences"]);
+  expect(second.container.querySelector(".mx-demo")).toHaveStyle("--mx-color-chrome-bg: #dd9aaa");
+  expect(screen.getByRole("combobox", { name: "Theme color" })).toHaveValue("purple");
+  expect(screen.getByRole("textbox", { name: "Backdrop hex" })).toHaveValue("#dd9aaa");
+  fireEvent.click(screen.getByRole("switch", { name: "Dark mode" }));
+  expect(second.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-mode", "dark");
+  expect(second.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-theme", "purple");
+});
+
+it("migrates existing single-color sessions without changing their initial appearance", () => {
+  sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ theme: "purple", customColor: "#5f4a89" }));
+  const { container } = renderApp(["/creative-components"]);
+  expect(screen.getByRole("textbox", { name: "Custom theme hex" })).toHaveValue("#5f4a89");
+  expect(screen.getByRole("textbox", { name: "Backdrop hex" })).toHaveValue("#5f4a89");
+  expect(container.querySelector(".mx-demo")).toHaveStyle("--mx-color-chrome-bg: #5f4a89");
 });

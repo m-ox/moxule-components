@@ -1,3 +1,4 @@
+import { BackdropControls } from "../../components/BackdropControls";
 import { ThemeHexInput } from "../../components/ThemeHexInput";
 import { Card, Dropdown, Section, Text, ThemeToggle, type FontStyleName, type ThemeName } from "../../../index";
 import { useDemoPreferences, type DemoSize } from "../../DemoProvider";
@@ -27,6 +28,7 @@ export function PreferencesPage() {
           </div>
         </div>
         <ThemeHexInput />
+        <BackdropControls />
         <ThemeToggle label="Dark mode" onModeChange={setMode} />
         <Text variant="sm">Changes apply everywhere and are remembered for this tab's session.</Text>
       </Card>

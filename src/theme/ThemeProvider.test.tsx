@@ -35,3 +35,26 @@ it("falls back to the preset for a malformed custom base color", () => {
   rerender(<ThemeProvider theme="green" primaryColor="#abc" data-testid="provider"><Button>Action</Button></ThemeProvider>);
   expect(screen.getByTestId("provider")).toHaveStyle("--mx-button-primary-bg: #aabbcc");
 });
+
+it("keeps backdrop and navbar independent from foreground controls", () => {
+  const { rerender } = render(<ThemeProvider theme="purple" backdropTheme="green" data-testid="split"><Button>Action</Button></ThemeProvider>);
+  const root = screen.getByTestId("split");
+  const chrome = root.style.getPropertyValue("--mx-color-chrome-bg");
+  const backdrop = root.style.getPropertyValue("--mx-page-shell-bg");
+  expect(root).toHaveStyle("--mx-color-chrome-bg: #0f7d72");
+  rerender(<ThemeProvider theme="pink" backdropTheme="green" data-testid="split"><Button>Action</Button></ThemeProvider>);
+  expect(root.style.getPropertyValue("--mx-color-chrome-bg")).toBe(chrome);
+  expect(root.style.getPropertyValue("--mx-page-shell-bg")).toBe(backdrop);
+  const controls = root.style.getPropertyValue("--mx-button-secondary-bg");
+  const inset = root.style.getPropertyValue("--mx-control-bg");
+  rerender(<ThemeProvider theme="pink" backdropColor="#5f4a89" data-testid="split"><Button>Action</Button></ThemeProvider>);
+  expect(root).toHaveStyle("--mx-color-chrome-bg: #5f4a89");
+  expect(root.style.getPropertyValue("--mx-button-secondary-bg")).toBe(controls);
+  expect(root.style.getPropertyValue("--mx-control-bg")).toBe(inset);
+});
+
+it("keeps explicit token overrides above both palettes", () => {
+  render(<ThemeProvider theme="pink" backdropTheme="green" customTokens={{ chromeBg: "#123456", pageShellBg: "#ffffff" }} data-testid="split"><Button>Action</Button></ThemeProvider>);
+  expect(screen.getByTestId("split")).toHaveStyle("--mx-color-chrome-bg: #123456");
+  expect(screen.getByTestId("split")).toHaveStyle("--mx-page-shell-bg: #ffffff");
+});

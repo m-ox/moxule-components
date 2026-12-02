@@ -25,3 +25,11 @@ it("restores only valid custom hex colors", () => {
   sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ customColor: "invalid" }));
   expect(loadSessionPreferences().customColor).toBeUndefined();
 });
+
+it("validates independent backdrop preferences", () => {
+  sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ theme: "pink", customColor: "#ABC", backdropTheme: "green", backdropColor: "#5F4A89" }));
+  expect(loadSessionPreferences()).toMatchObject({ theme: "pink", customColor: "#aabbcc", backdropTheme: "green", backdropColor: "#5f4a89" });
+  sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ backdropTheme: "missing", backdropColor: "bad input" }));
+  expect(loadSessionPreferences().backdropTheme).toBeUndefined();
+  expect(loadSessionPreferences().backdropColor).toBeUndefined();
+});

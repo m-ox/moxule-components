@@ -3,6 +3,7 @@
 .mx-theme[data-mx-theme="primary"][data-mx-mode="light"] {
   --mx-color-surface: #ffffff;
   --mx-page-shell-bg: #effeff;
+  --mx-control-bg: #effeff;
   --mx-color-text: #1d3558;
   --mx-color-border: #8ea5c2;
   --mx-color-chrome-bg: #3f618f;
@@ -77,6 +78,7 @@
 .mx-theme[data-mx-theme="primary"][data-mx-mode="dark"] {
   --mx-color-surface: #111a28;
   --mx-page-shell-bg: #0a0e0e;
+  --mx-control-bg: #0a0e0e;
   --mx-color-text: #d7e2f2;
   --mx-color-border: #3f536f;
   --mx-color-chrome-bg: #2f4768;
@@ -151,6 +153,7 @@
 .mx-theme[data-mx-theme="secondary"][data-mx-mode="light"] {
   --mx-color-surface: #ffffff;
   --mx-page-shell-bg: #f7f7f7;
+  --mx-control-bg: #f7f7f7;
   --mx-color-text: #292929;
   --mx-color-border: #c9c9c9;
   --mx-color-chrome-bg: #666666;
@@ -225,6 +228,7 @@
 .mx-theme[data-mx-theme="secondary"][data-mx-mode="dark"] {
   --mx-color-surface: #141414;
   --mx-page-shell-bg: #0c0c0c;
+  --mx-control-bg: #0c0c0c;
   --mx-color-text: #eaeaea;
   --mx-color-border: #757575;
   --mx-color-chrome-bg: #4d4d4d;
@@ -299,6 +303,7 @@
 .mx-theme[data-mx-theme="tertiary"][data-mx-mode="light"] {
   --mx-color-surface: #ffffff;
   --mx-page-shell-bg: #effff4;
+  --mx-control-bg: #effff4;
   --mx-color-text: #0f3a33;
   --mx-color-border: #abd6cb;
   --mx-color-chrome-bg: #0f7f6d;
@@ -373,6 +378,7 @@
 .mx-theme[data-mx-theme="tertiary"][data-mx-mode="dark"] {
   --mx-color-surface: #07211c;
   --mx-page-shell-bg: #0a0e0b;
+  --mx-control-bg: #0a0e0b;
   --mx-color-text: #dffbf5;
   --mx-color-border: #2a5b52;
   --mx-color-chrome-bg: #0b5f58;
@@ -447,6 +453,7 @@
 .mx-theme[data-mx-theme="blue"][data-mx-mode="light"] {
   --mx-color-surface: #ffffff;
   --mx-page-shell-bg: #effdff;
+  --mx-control-bg: #effdff;
   --mx-color-text: #102a52;
   --mx-color-border: #9fb8ee;
   --mx-color-chrome-bg: #255fc7;
@@ -521,6 +528,7 @@
 .mx-theme[data-mx-theme="blue"][data-mx-mode="dark"] {
   --mx-color-surface: #0b172b;
   --mx-page-shell-bg: #0a0d0e;
+  --mx-control-bg: #0a0d0e;
   --mx-color-text: #d8e6ff;
   --mx-color-border: #345383;
   --mx-color-chrome-bg: #1a4fb4;
@@ -595,6 +603,7 @@
 .mx-theme[data-mx-theme="red"][data-mx-mode="light"] {
   --mx-color-surface: #ffffff;
   --mx-page-shell-bg: #ffeff9;
+  --mx-control-bg: #ffeff9;
   --mx-color-text: #422125;
   --mx-color-border: #e0c3c6;
   --mx-color-chrome-bg: #a6535c;
@@ -669,6 +678,7 @@
 .mx-theme[data-mx-theme="red"][data-mx-mode="dark"] {
   --mx-color-surface: #1b0d0f;
   --mx-page-shell-bg: #0e0a0c;
+  --mx-control-bg: #0e0a0c;
   --mx-color-text: #f3e9ea;
   --mx-color-border: #8d474e;
   --mx-color-chrome-bg: #8d474e;
@@ -743,6 +753,7 @@
 .mx-theme[data-mx-theme="green"][data-mx-mode="light"] {
   --mx-color-surface: #ffffff;
   --mx-page-shell-bg: #effff5;
+  --mx-control-bg: #effff5;
   --mx-color-text: #0d3a35;
   --mx-color-border: #a8d9d1;
   --mx-color-chrome-bg: #0f7d72;
@@ -817,6 +828,7 @@
 .mx-theme[data-mx-theme="green"][data-mx-mode="dark"] {
   --mx-color-surface: #071f1c;
   --mx-page-shell-bg: #0a0e0b;
+  --mx-control-bg: #0a0e0b;
   --mx-color-text: #dffaf3;
   --mx-color-border: #2e665f;
   --mx-color-chrome-bg: #0b5f58;
@@ -891,6 +903,7 @@
 .mx-theme[data-mx-theme="purple"][data-mx-mode="light"] {
   --mx-color-surface: #ffffff;
   --mx-page-shell-bg: #eff2ff;
+  --mx-control-bg: #eff2ff;
   --mx-color-text: #2b213e;
   --mx-color-border: #c7c0d6;
   --mx-color-chrome-bg: #5f4a89;
@@ -965,6 +978,7 @@
 .mx-theme[data-mx-theme="purple"][data-mx-mode="dark"] {
   --mx-color-surface: #130f1b;
   --mx-page-shell-bg: #0a0b0e;
+  --mx-control-bg: #0a0b0e;
   --mx-color-text: #e9e6ee;
   --mx-color-border: #6f5c95;
   --mx-color-chrome-bg: #5f4a89;
@@ -1039,6 +1053,7 @@
 .mx-theme[data-mx-theme="pink"][data-mx-mode="light"] {
   --mx-color-surface: #ffffff;
   --mx-page-shell-bg: #ffeffb;
+  --mx-control-bg: #ffeffb;
   --mx-color-text: #422e33;
   --mx-color-border: #e9bdc8;
   --mx-color-chrome-bg: #dd9aaa;
@@ -1113,6 +1128,7 @@
 .mx-theme[data-mx-theme="pink"][data-mx-mode="dark"] {
   --mx-color-surface: #1f1618;
   --mx-page-shell-bg: #0e0a0d;
+  --mx-control-bg: #0e0a0d;
   --mx-color-text: #faf0f2;
   --mx-color-border: #7a555e;
   --mx-color-chrome-bg: #7a555e;

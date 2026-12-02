@@ -169,3 +169,10 @@ body,
 .mx-demo-hex-input .mx-field-error { grid-column: 1 / -1; grid-row: 3; }
 
 .mx-demo-hex-input .mx-color-picker-swatch { grid-column: 2; grid-row: 2; }
+
+.mx-demo-palette-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: calc(2 * var(--mx-space-unit)); }
+.mx-demo-palette-controls { display: grid; align-content: start; gap: var(--mx-space-unit); min-width: 0; padding: 0; margin: 0; border: 0; }
+.mx-demo-palette-controls > legend { padding: 0; margin-bottom: var(--mx-space-unit); font-family: var(--mx-font-body, sans-serif); font-weight: 600; }
+.mx-demo-palette-controls > .mx-demo-label { margin: 0; }
+.mx-demo-palette-controls > .mx-dropdown-wrapper { width: 100%; }
+.mx-demo-palette-controls .mx-dropdown { width: 100%; }

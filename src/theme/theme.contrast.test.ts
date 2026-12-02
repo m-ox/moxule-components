@@ -126,3 +126,11 @@ it.each(["light", "dark"] as const)("keeps custom control tints consistent when 
   expect(deep.buttonPrimaryBg).toBe("#3c2f5c");
   expect(brighter.buttonPrimaryBg).toBe("#785eb8");
 });
+
+it.each(["light", "dark"] as const)("keeps foreground text readable on independently selected preset backdrops in %s mode", (mode) => {
+  for (const foreground of Object.values(themeTokens)) {
+    for (const backdrop of Object.values(themeTokens)) {
+      expect(contrastRatio(foreground[mode].text, backdrop[mode].pageShellBg)).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});

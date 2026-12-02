@@ -802,3 +802,33 @@ or six-digit hex values from the picker; validate with `normalizeHexColor` befor
 applying them. Incomplete drafts preserve the last valid swatch. Supports shared
 field hints/errors, disabled/read-only states, native form names, and a ref to
 the hex input. The picker selects opaque RGB colors; OS dialog styling varies.
+
+## Independent backdrop and component palettes
+
+ThemeProvider can split the app backdrop from its foreground pieces:
+
+```tsx
+<ThemeProvider
+  theme="purple"
+  primaryColor="#5f4a89"
+  backdropTheme="green"
+  backdropColor="#0f7d72"
+  mode="light"
+>
+  <App />
+</ThemeProvider>
+```
+
+- `theme` / `primaryColor` choose the component palette: cards, controls, body
+  text, and component inset surfaces.
+- `backdropTheme` / `backdropColor` independently choose the page background,
+  navbar, and footer. Custom hex values take precedence over the role's preset.
+- Without backdrop props, the provider retains its original single-palette
+  behavior. `customTokens` remains the final override for individual tokens.
+- Both roles follow `mode`. This does not require a third palette.
+
+Creative Components and Preferences expose both roles and remember them for the
+session. The three preset preview cards change only the component palette.
+Existing sessions initialize both roles from their previous single selection.
+`--mx-control-bg` / `controlBg` keep inset component fills independent from
+`--mx-page-shell-bg` / `pageShellBg`.

@@ -10,6 +10,10 @@ interface DemoPreferences {
   theme: ThemeName;
   setTheme: (theme: ThemeName) => void;
   customColor?: string;
+  backdropTheme: ThemeName;
+  setBackdropTheme: (theme: ThemeName) => void;
+  backdropColor?: string;
+  setBackdropColor: (color: string | undefined) => void;
   setCustomColor: (color: string | undefined) => void;
   fontStyle: FontStyleName;
   setFontStyle: (fontStyle: FontStyleName) => void;
@@ -26,15 +30,18 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>(initial.mode);
   const [theme, setPresetTheme] = useState<ThemeName>(initial.theme);
   const [customColor, setCustomColor] = useState<string | undefined>(initial.customColor);
+  const [backdropTheme, setBackdropPreset] = useState<ThemeName>(initial.backdropTheme ?? initial.theme);
+  const [backdropColor, setBackdropColor] = useState<string | undefined>(initial.backdropColor ?? (initial.backdropTheme ? undefined : initial.customColor));
+  const setBackdropTheme = (next: ThemeName) => { setBackdropPreset(next); setBackdropColor(undefined); };
   const setTheme = (next: ThemeName) => { setPresetTheme(next); setCustomColor(undefined); };
   const [fontStyle, setFontStyle] = useState<FontStyleName>(initial.fontStyle);
   const [size, setSize] = useState<DemoSize>(initial.size);
   const [density, setDensity] = useState<DemoDensity>(initial.density);
-  useEffect(() => { saveSessionPreferences({ mode, theme, customColor, fontStyle, size, density }); }, [mode, theme, customColor, fontStyle, size, density]);
+  useEffect(() => { saveSessionPreferences({ mode, theme, customColor, backdropTheme, backdropColor, fontStyle, size, density }); }, [mode, theme, customColor, backdropTheme, backdropColor, fontStyle, size, density]);
 
   return (
-    <DemoContext.Provider value={{ mode, setMode, theme, setTheme, customColor, setCustomColor, fontStyle, setFontStyle, size, setSize, density, setDensity }}>
-      <ThemeProvider mode={mode} theme={theme} primaryColor={customColor} fontStyle={fontStyle} data-demo-size={size} data-demo-density={density} className="mx-demo">
+    <DemoContext.Provider value={{ mode, setMode, theme, setTheme, customColor, setCustomColor, backdropTheme, setBackdropTheme, backdropColor, setBackdropColor, fontStyle, setFontStyle, size, setSize, density, setDensity }}>
+      <ThemeProvider mode={mode} theme={theme} primaryColor={customColor} backdropTheme={backdropTheme} backdropColor={backdropColor} fontStyle={fontStyle} data-demo-size={size} data-demo-density={density} className="mx-demo">
         {children}
       </ThemeProvider>
     </DemoContext.Provider>

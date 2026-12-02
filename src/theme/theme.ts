@@ -18,6 +18,7 @@ export function isThemeName(value: string): value is ThemeName {
 export interface ThemeTokens {
   surface: string;
   pageShellBg: string;
+  controlBg: string;
   text: string;
   border: string;
   chromeBg: string;
@@ -137,6 +138,7 @@ function buildTheme(seed: ThemeSeed, mode: ThemeMode): ThemeTokens {
   return {
     surface: seed.surface,
     pageShellBg: derivePageShellBackground(seed.accent, mode),
+    controlBg: derivePageShellBackground(seed.accent, mode),
     text: seed.text,
     border: seed.border,
     chromeBg: seed.chromeBg,

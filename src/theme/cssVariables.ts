@@ -5,6 +5,7 @@ export function toCssVariables(tokens: Partial<ThemeTokens>): CSSProperties {
   return {
     "--mx-color-surface": tokens.surface,
     "--mx-page-shell-bg": tokens.pageShellBg,
+    "--mx-control-bg": tokens.controlBg,
     "--mx-color-text": tokens.text,
     "--mx-color-border": tokens.border,
     "--mx-color-chrome-bg": tokens.chromeBg,

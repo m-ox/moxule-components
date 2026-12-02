@@ -717,7 +717,7 @@
 .mx-file-upload {
   width: 100%; min-width: 0; box-sizing: border-box; padding: 0.65rem;
   border: 0; border-radius: var(--mx-panel-radius, 4px 18px 4px 18px); box-shadow: none;
-  background: var(--mx-page-shell-bg, #f7f7f7); color: var(--mx-color-text, #1d3558);
+  background: var(--mx-control-bg, var(--mx-page-shell-bg, #f7f7f7)); color: var(--mx-color-text, #1d3558);
   font: inherit; font-size: calc(0.95rem * var(--mx-font-scale, 1)); line-height: 1.5;
 }
 .mx-file-upload::file-selector-button { border: 0; border-radius: 8px; padding: 0.5rem 0.75rem; margin-right: 0.75rem; background: var(--mx-button-primary-bg, #3f618f); color: var(--mx-button-primary-text, #ffffff); font: inherit; cursor: pointer; transition: background-color 160ms ease; }
@@ -756,7 +756,7 @@
 .mx-markdown input[type="checkbox"] { accent-color: var(--mx-button-ghost-text, #3f618f); }
 .mx-markdown-editor { display: grid; gap: 0.75rem; min-width: 0; color: var(--mx-color-text, #1d3558); font-family: var(--mx-font-body, sans-serif); }
 .mx-markdown-editor-label { font-size: calc(1rem * var(--mx-font-scale, 1)); font-weight: 600; }
-.mx-markdown-editor-surface { min-width: 0; border-radius: var(--mx-panel-radius, 4px 18px 4px 18px); background: var(--mx-page-shell-bg, #f7f7f7); }
+.mx-markdown-editor-surface { min-width: 0; border-radius: var(--mx-panel-radius, 4px 18px 4px 18px); background: var(--mx-control-bg, var(--mx-page-shell-bg, #f7f7f7)); }
 .mx-markdown-editor-topbar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; }
 .mx-markdown-toolbar, .mx-markdown-editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
 .mx-markdown-toolbar { flex: 1 1 auto; gap: 0.2rem; }
@@ -899,7 +899,7 @@
 }
 .mx-spacer[data-mx-direction="horizontal"] { --mx-spacer-height: 0; display: inline-block; vertical-align: middle; }
 
-.mx-card .mx-text-input-field { --mx-text-input-bg: var(--mx-page-shell-bg, #f7f7f7); }
+.mx-card .mx-text-input-field { --mx-text-input-bg: var(--mx-control-bg, var(--mx-page-shell-bg, #f7f7f7)); }
 
 /* Validation is distinct from the library's pink notification status color. */
 .mx-theme { --mx-validation-color: #a12f39; }

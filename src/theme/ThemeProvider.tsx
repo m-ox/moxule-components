@@ -24,6 +24,9 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   fontStyle?: FontStyleName;
   customTokens?: Partial<ThemeTokens>;
   primaryColor?: string;
+  /** Optional independent palette for the page backdrop, navbar and footer. */
+  backdropTheme?: ThemeName;
+  backdropColor?: string;
 }
 
 export function ThemeProvider({
@@ -33,25 +36,33 @@ export function ThemeProvider({
   fontStyle = "clear",
   customTokens,
   primaryColor,
+  backdropTheme,
+  backdropColor,
   style,
   className,
   ...props
 }: ThemeProviderProps) {
   const resolvedPrimaryColor = primaryColor ? normalizeHexColor(primaryColor) : undefined;
-  const derivedPageShellBg = customTokens?.buttonPrimaryBg && customTokens.pageShellBg === undefined
+  const resolvedBackdropColor = backdropColor ? normalizeHexColor(backdropColor) : undefined;
+  const separateBackdrop = Boolean(resolvedBackdropColor || backdropTheme);
+  const derivedPageShellBg = !separateBackdrop && customTokens?.buttonPrimaryBg && customTokens.pageShellBg === undefined
     ? derivePageShellBackground(customTokens.buttonPrimaryBg, mode)
     : undefined;
   const tokens = useMemo(() => {
     const baseTokens = resolvedPrimaryColor ? deriveThemeFromColor(resolvedPrimaryColor, mode) : getThemeTokens(theme, mode);
+    const backdrop = resolvedBackdropColor ? deriveThemeFromColor(resolvedBackdropColor, mode)
+      : backdropTheme ? getThemeTokens(backdropTheme, mode) : undefined;
     const fontTokens = fontStyleTokens[fontStyle];
     return {
       ...baseTokens,
       ...fontTokens,
+      ...(backdrop ? { pageShellBg: backdrop.pageShellBg, chromeBg: backdrop.chromeBg, chromeText: backdrop.chromeText } : null),
       ...(derivedPageShellBg ? { pageShellBg: derivedPageShellBg } : null),
       ...customTokens
     };
-  }, [theme, mode, fontStyle, customTokens, derivedPageShellBg, resolvedPrimaryColor]);
+  }, [theme, mode, fontStyle, customTokens, derivedPageShellBg, resolvedPrimaryColor, resolvedBackdropColor, backdropTheme]);
 
+  const needsBackdropVariables = Boolean(resolvedBackdropColor || (backdropTheme && (backdropTheme !== theme || resolvedPrimaryColor)));
   const value = useMemo(
     () => ({
       mode,
@@ -68,9 +79,11 @@ export function ThemeProvider({
         data-mx-font-style={fontStyle}
         data-mx-mode={mode}
         data-mx-theme={theme}
+        data-mx-backdrop-theme={backdropTheme}
+        data-mx-backdrop-custom={resolvedBackdropColor ? true : undefined}
         style={{
-          ...(customTokens || resolvedPrimaryColor ? toCssVariables({
-            ...(resolvedPrimaryColor ? tokens : null),
+          ...(customTokens || resolvedPrimaryColor || needsBackdropVariables ? toCssVariables({
+            ...((resolvedPrimaryColor || needsBackdropVariables) ? tokens : null),
             ...customTokens,
             ...(derivedPageShellBg ? { pageShellBg: derivedPageShellBg } : null)
           }) : null),

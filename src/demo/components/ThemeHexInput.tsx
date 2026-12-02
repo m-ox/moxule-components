@@ -3,8 +3,12 @@ import { Button, ColorPicker, normalizeHexColor } from "../../index";
 import { getThemeTokens } from "../../theme/theme";
 import { useDemoPreferences } from "../DemoProvider";
 
-export function ThemeHexInput() {
-  const { theme, customColor, setCustomColor } = useDemoPreferences();
+export function ThemeHexInput({ target = "components" }: { target?: "components" | "backdrop" }) {
+  const preferences = useDemoPreferences();
+  const isBackdrop = target === "backdrop";
+  const theme = isBackdrop ? preferences.backdropTheme : preferences.theme;
+  const customColor = isBackdrop ? preferences.backdropColor : preferences.customColor;
+  const setCustomColor = isBackdrop ? preferences.setBackdropColor : preferences.setCustomColor;
   const base = customColor ?? getThemeTokens(theme, "light").buttonPrimaryBg;
   const [draft, setDraft] = useState(base);
   const input = useRef<HTMLInputElement>(null);
@@ -17,7 +21,7 @@ export function ThemeHexInput() {
     if (!color) { setError(validate(draft)); input.current?.focus(); return; }
     setDraft(color); setError(""); setCustomColor(color);
   }}>
-    <ColorPicker ref={input} label="Custom theme hex" placeholder="#5f4a89" value={draft} onChange={(value) => { setDraft(value); if (error) setError(validate(value)); }} error={error} onBlur={() => setError(validate(draft))} autoCapitalize="none" autoComplete="off" spellCheck={false} />
-    <Button type="submit">Apply color</Button>
+    <ColorPicker ref={input} label={isBackdrop ? "Backdrop hex" : "Custom theme hex"} placeholder="#5f4a89" value={draft} onChange={(value) => { setDraft(value); if (error) setError(validate(value)); }} error={error} onBlur={() => setError(validate(draft))} autoCapitalize="none" autoComplete="off" spellCheck={false} />
+    <Button type="submit">{isBackdrop ? "Apply backdrop" : "Apply color"}</Button>
   </form>;
 }
