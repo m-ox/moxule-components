@@ -97,7 +97,6 @@ body,
 }
 
 .mx-demo-card-copy {
-  margin-top: 0.5rem;
   line-height: 1.45;
 }
 
@@ -122,7 +121,7 @@ body,
 
 .mx-demo-control-title {
   font-size: calc(1.2rem * var(--mx-font-scale, 1));
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 
 .mx-demo-actions {
@@ -133,7 +132,6 @@ body,
 }
 
 .mx-demo-button-status {
-  margin-top: 1rem;
   line-height: 1.5;
 }
 
@@ -184,3 +182,5 @@ body,
 
 .mx-demo-loading-state { display: flex; align-items: center; min-height: calc(2.25rem * var(--mx-font-scale, 1)); }
 .mx-demo-spacer-row { display: flex; align-items: center; flex-wrap: wrap; row-gap: var(--mx-space-unit); }
+
+.mx-demo-card > .mx-demo-label { margin-bottom: 0; }

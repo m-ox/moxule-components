@@ -19,7 +19,7 @@ export function FontStylePreview() {
           <Card key={font} className="mx-demo-card">
             <Header variant="h3" className="mx-demo-font" data-demo-font={font}>{font}</Header>
             <Text variant="sm" className="mx-demo-card-copy">The quick brown fox jumps over the lazy dog.</Text>
-            <Button size="sm" variant={fontStyle === font ? "primary" : "secondary"} className="mx-demo-spaced" onClick={() => setFontStyle(font)}>
+            <Button size="sm" variant={fontStyle === font ? "primary" : "secondary"} onClick={() => setFontStyle(font)}>
               {fontStyle === font ? "Selected" : `Use ${font}`}
             </Button>
           </Card>

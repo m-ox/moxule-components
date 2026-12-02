@@ -70,6 +70,9 @@ it("places working general controls below the theme previews and preserves selec
   }
   const heading = screen.getByRole("heading", { name: "General Components" });
   const themeHeading = screen.getByRole("heading", { name: "Theme Color Preview" });
+  const themePreview = within(screen.getByRole("region", { name: "Theme Color Preview" }));
+  expect(themePreview.getAllByRole("article")).toHaveLength(3);
+  expect(themePreview.getAllByRole("option")).toHaveLength(8);
   expect(themeHeading.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   const section = screen.getByRole("region", { name: "General Components" });
   const controls = within(section);

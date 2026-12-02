@@ -5,7 +5,7 @@ export function WritingFeatures() {
   const navigate = useNavigate();
   return (
     <Section id="writing-features" aria-label="Writing features">
-      <Card className="mx-demo-writing-cta">
+      <Card freestyle className="mx-demo-writing-cta">
         <Header variant="h2" className="mx-demo-writing-cta-copy">
           Want to see writing features? Check out the writing components!
         </Header>

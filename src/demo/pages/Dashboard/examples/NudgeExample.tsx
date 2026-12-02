@@ -19,9 +19,9 @@ export function NudgeExample() {
     <Card className="mx-demo-card" aria-labelledby="nudge-demo-title">
       <Header id="nudge-demo-title" variant="h3" className="mx-demo-control-title">Notifications</Header>
       <Text id="nudge-demo-hint" variant="sm">Send a little nudge to the bottom-right corner.</Text>
-      <label htmlFor="nudge-type" className="mx-demo-label mx-demo-spaced">Nudge type</label>
+      <label htmlFor="nudge-type" className="mx-demo-label">Nudge type</label>
       <Dropdown id="nudge-type" aria-describedby="nudge-demo-hint" options={examples} value={type} onChange={setType} className="mx-demo-select" />
-      <Button className="mx-demo-spaced" onClick={() => nudge(examples.find((item) => item.value === type)!.notification)}>Show nudge</Button>
+      <Button onClick={() => nudge(examples.find((item) => item.value === type)!.notification)}>Show nudge</Button>
     </Card>
   );
 }

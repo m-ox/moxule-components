@@ -7,7 +7,7 @@ export function ThemesPage() {
     <label htmlFor="theme-preview">Color palette</label>
     <Dropdown id="theme-preview" value={theme} onChange={(value) => setTheme(value as ThemeName)} options={["primary", "secondary", "tertiary", "blue", "red", "green", "purple", "pink"].map((value) => ({ value, label: value }))} />
     <div className="mx-demo-palette" aria-label="Palette colors"><span /><span /><span /><span /></div>
-    <Card className="mx-demo-theme-specimen">
+    <Card freestyle className="mx-demo-theme-specimen">
       <Header variant="h2">A change of mood.</Header>
       <Text>See how your palette brings surfaces, text, and actions together.</Text>
       <div className="mx-demo-actions"><Button>Primary action</Button><Button variant="secondary">Secondary action</Button></div>

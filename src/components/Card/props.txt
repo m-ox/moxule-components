@@ -22,3 +22,16 @@ Notes:
 - Uses theme surface and text tokens by default. All appearances are borderless and shadowless.
 - Opposite corners alternate between tighter and softer rounding: 4px 18px 4px 18px.
   Customize --mx-panel-radius in CSS to override.
+
+Layout:
+- gap (optional): nonnegative number of spacing units between direct children.
+  Defaults to 1 unit, matching Spacer and the demo card grid. Fractions work.
+- freestyle (optional, default false): disables Card's automatic column layout,
+  gap and child sizing, leaving layout entirely to your own CSS or content.
+  Use this for custom grids, rows, or deliberate Spacer placement.
+- Default cards stack direct children, naturally grow with content, and allow
+  children to fit narrower widths. Buttons/links keep their natural width.
+- One unit is --mx-space-unit (fallback 0.75rem). Gap adds no outer spacing.
+- Keep related controls together in a wrapper to give them their own inner layout.
+- style/sx can still override layout. Avoid adding margins or Spacer between
+  every direct child unless extra spacing beyond the default is intended.

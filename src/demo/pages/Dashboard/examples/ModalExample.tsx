@@ -7,7 +7,7 @@ export function ModalExample() {
     <Card className="mx-demo-card" aria-labelledby="modal-demo-title">
       <Header id="modal-demo-title" variant="h3" className="mx-demo-control-title">Modal</Header>
       <Text variant="sm">A focused space for confirmations and extra details.</Text>
-      <Button className="mx-demo-spaced" onClick={() => setOpen(true)}>Open modal</Button>
+      <Button onClick={() => setOpen(true)}>Open modal</Button>
       <Modal
         title="A little moment"
         description="Keep the important details in view."

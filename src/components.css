@@ -188,6 +188,16 @@
   transition: background-color 140ms ease;
 }
 
+/* Freestyle leaves layout to the consumer; the default stacks content naturally. */
+.mx-card:where(:not([data-mx-freestyle="true"])) {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mx-card-gap, 1) * var(--mx-space-unit, .75rem));
+  min-width: 0;
+}
+.mx-card:where(:not([data-mx-freestyle="true"])) > :where(:not(dialog)) { min-width: 0; max-width: 100%; }
+.mx-card:where(:not([data-mx-freestyle="true"])) > :where(.mx-button, .mx-link, .mx-anchored-root, .mx-loading-indicator) { align-self: flex-start; }
+
 .mx-card[data-mx-appearance="outline"] {
   background-color: transparent;
 }

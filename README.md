@@ -711,3 +711,20 @@ scale cards and spacers together. Compact demo density updates both.
 Spacers are decorative, hidden from assistive technology, and resist flex
 shrinking. The loading example uses spacers around a stable status area so the
 completed message and button have breathing room without shifting on completion.
+
+## Card spacing
+
+Cards automatically stack their direct children with a one-unit gap, using the
+same `--mx-space-unit` as Spacer and the demo card grids. They grow with content,
+allow children to fit narrower widths, and keep buttons at their natural width.
+
+```tsx
+<Card><Header>Actions</Header><DropdownMenu {...menuProps} /><Text>Feedback</Text></Card>
+<Card gap={2}>More breathing room between children.</Card>
+<Card freestyle className="my-custom-grid">Your layout, your spacing.</Card>
+```
+
+`gap` accepts fractional or whole unit multipliers. `freestyle` opts out of
+Card's column, gap, and child sizing entirely. Wrap related controls when they
+need a separate inner layout. General Components uses the default gap; the
+Spacer example explicitly uses freestyle to demonstrate manual spacing.

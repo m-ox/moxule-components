@@ -13,7 +13,7 @@ export function WritingComponentsPage() {
       headingProps={{ className: "mx-demo-title" }}
       className="mx-demo-stack"
     >
-      <Card className="mx-demo-writing-workspace">
+      <Card freestyle className="mx-demo-writing-workspace">
         <TitleInputExample />
         <WritingFieldsExample />
         <MarkdownEditorExample />
