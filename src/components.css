@@ -934,7 +934,7 @@
 .mx-color-picker-swatch::-moz-color-swatch { border: 0; border-radius: inherit; }
 .mx-color-picker-swatch:focus-visible { outline: 2px solid var(--mx-color-text); outline-offset: 2px; }
 .mx-color-picker-swatch:disabled { opacity: .5; cursor: not-allowed; }
-.mx-color-picker-brush { grid-column: 2; grid-row: var(--mx-color-picker-input-row); align-self: center; justify-self: center; z-index: 1; width: calc(1.2rem * var(--mx-font-scale, 1)); height: calc(1.2rem * var(--mx-font-scale, 1)); pointer-events: none; }
+.mx-color-picker-brush { grid-column: 2; grid-row: var(--mx-color-picker-input-row); align-self: center; justify-self: center; z-index: 1; width: calc(1.3rem * var(--mx-font-scale, 1)); height: calc(1.3rem * var(--mx-font-scale, 1)); pointer-events: none; }
 .mx-color-picker-brush[data-mx-tone="light"] { color: #fff; }
 .mx-color-picker-brush[data-mx-tone="dark"] { color: #000; }
 .mx-color-picker-brush[data-mx-disabled="true"] { opacity: .5; }
