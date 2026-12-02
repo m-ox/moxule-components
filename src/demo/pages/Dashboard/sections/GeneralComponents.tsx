@@ -1,4 +1,5 @@
 import { TabsExample, LoadingIndicatorExample } from "../examples/TabsAndLoadingExamples";
+import { SpacerExample } from "../examples/SpacerExample";
 import { PopoverExample, AccordionExample, DropdownMenuExample } from "../examples/DisclosureExamples";
 import { Section } from "../../../../index";
 import { ButtonExample } from "../examples/ButtonExample";
@@ -35,6 +36,7 @@ export function GeneralComponents() {
         <DropdownMenuExample />
         <TabsExample />
         <LoadingIndicatorExample />
+        <SpacerExample />
       </div>
       <BannerExamples />
     </Section>

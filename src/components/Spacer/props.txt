@@ -1,0 +1,15 @@
+Spacer Props
+
+- height: nonnegative number of spacing units. Defaults to 1 when width is omitted,
+  otherwise 0. Fractions such as 0.5 and multiples such as 2 are supported.
+- width: nonnegative number of spacing units, default 0. Width alone creates an
+  inline horizontal spacer; height alone creates a block vertical spacer.
+- Native span props, forwarded ref, sx/style, class/className are supported.
+- No children. Decorative and aria-hidden; do not add interactive attributes.
+
+One unit is --mx-space-unit, falling back to 0.75rem. Use the same token for the
+containing grid's gap. The demo does so for its card grids, including compact
+and comfortable density. Override the token on a layout to scale both together.
+Dimensions do not shrink inside flex layouts. Negative/nonfinite inputs become 0.
+Examples: <Spacer />, <Spacer height={2} />, <Spacer width={0.5} />,
+<Spacer height={1} width={2} />. CSS length strings belong in style overrides.

@@ -695,3 +695,20 @@ three dots growing and hopping in sequence, with a single accessible status
 message and a static reduced-motion version. Popovers and action menus use a
 crisp theme-colored shadow offset to the bottom right to distinguish them from
 underlying surfaces.
+
+## Spacer
+
+`Spacer` uses the same spacing unit as the demo's card grids. One unit defaults
+to `0.75rem`; set `--mx-space-unit` on a layout and use it as the grid `gap` to
+scale cards and spacers together. Compact demo density updates both.
+
+```tsx
+<Spacer />                  // one unit vertically
+<Spacer height={2} />        // two units vertically
+<Spacer width={0.5} />       // half a unit horizontally
+<Spacer height={1} width={2} />
+```
+
+Spacers are decorative, hidden from assistive technology, and resist flex
+shrinking. The loading example uses spacers around a stable status area so the
+completed message and button have breathing room without shifting on completion.

@@ -889,3 +889,11 @@
   .mx-loading-dots > span { animation: none; }
   .mx-tab { transition: none; }
 }
+
+.mx-spacer {
+  display: block; flex: none; pointer-events: none;
+  width: calc(var(--mx-spacer-width, 0) * var(--mx-space-unit, .75rem));
+  height: calc(var(--mx-spacer-height, 1) * var(--mx-space-unit, .75rem));
+  padding: 0; margin: 0; border: 0; font-size: 0; line-height: 0;
+}
+.mx-spacer[data-mx-direction="horizontal"] { --mx-spacer-height: 0; display: inline-block; vertical-align: middle; }

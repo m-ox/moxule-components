@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, Header, LoadingIndicator, Tabs, Text } from "../../../../index";
+import { Button, Card, Header, LoadingIndicator, Spacer, Tabs, Text } from "../../../../index";
 
 export function TabsExample() {
   return <Card className="mx-demo-card" aria-labelledby="tabs-demo-title">
@@ -17,7 +17,11 @@ export function LoadingIndicatorExample() {
   return <Card className="mx-demo-card" aria-labelledby="loading-demo-title">
     <Header id="loading-demo-title" variant="h3" className="mx-demo-control-title">Loading indicator</Header>
     <Text variant="sm">Three little dots take turns hopping in an arc.</Text>
-    {loading ? <LoadingIndicator className="mx-demo-spaced" label="Getting things ready…" /> : <Text variant="sm">All ready.</Text>}
+    <Spacer />
+    <div className="mx-demo-loading-state">
+      {loading ? <LoadingIndicator label="Getting things ready…" /> : <Text variant="sm">All ready.</Text>}
+    </div>
+    <Spacer />
     <Button variant="secondary" onClick={() => setLoading(!loading)}>{loading ? "Finish loading" : "Show loading"}</Button>
   </Card>;
 }
