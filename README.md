@@ -21,8 +21,8 @@ The shortcut leaves text fields and other modal dialogs alone; Escape closes the
 
 | Page | Examples |
 | --- | --- |
-| `/creative-components` | Fonts, theme palettes, custom hex colors, ColorPicker |
-| `/form-components` | Button, Dropdown, RadioGroup, CheckboxGroup, Toggle |
+| `/creative-components` | Font styles and two compact theme selection rows |
+| `/form-components` | Button, Dropdown, RadioGroup, CheckboxGroup, Toggle, ColorPicker |
 | `/interaction-components` | Drawer, Modal, Popover, Accordion, DropdownMenu, Tabs |
 | `/feedback-components` | Nudge, Banner, LoadingIndicator |
 | `/layout-components` | Spacer and the linked app sitemap |
@@ -740,11 +740,11 @@ Spacer example explicitly uses freestyle to demonstrate manual spacing.
 
 ## Custom theme colors
 
-Creative Components and Preferences include a compact hex
-input built with TextInput. Enter three or six hex digits (with or without `#`)
-and click **Apply color** or press Enter. Invalid input shows an associated error
-and leaves the active theme intact. Custom colors persist for the tab's session;
-choosing a named preset restores that preset.
+Creative Components and Preferences use one row per palette: a preset dropdown,
+a color swatch, and Apply. Selecting a preset or using the system color picker
+stages the choice; Apply commits it. The component and backdrop rows remain
+independent, and applied choices persist for the tab's session. There are no
+duplicate theme cards or standalone hex controls in these settings.
 
 Library consumers can generate the same palette directly:
 
@@ -773,8 +773,8 @@ through `aria-describedby`, preserving other hints. Clear `error` once resolved.
 
 `FieldError` is also exported for custom fields: give it an id and associate the
 field using `aria-describedby` and `aria-invalid`. Validation logic belongs to
-the form. The hex example validates on blur/submit, focuses the field after a
-failed submission, and keeps errors visible while the value remains invalid.
+the form. The standalone ColorPicker example in Form Components demonstrates
+hex validation without adding extra controls to theme settings.
 Invalid `ThemeProvider.primaryColor` values fall back to the selected preset;
 the lower-level `deriveThemeFromColor` helper still rejects malformed input.
 
@@ -783,14 +783,14 @@ should not shift nearby content. It reserves two lines of feedback; longer error
 can still grow naturally. Invalid fields receive a muted red border, preserving
 their normal fill and keyboard focus ring. Error messages are plain text using
 `--mx-validation-color` with light/dark defaults, separate from notification colors.
-The hex form aligns Apply with the input row. Feedback spans the form width only
-when needed, keeping Apply steady without leaving an empty gap below.
+Reserve feedback space only in forms that need it; theme settings use compact
+preset/swatch/Apply rows.
 
 ## ColorPicker
 
 ColorPicker combines the existing TextInput with a native color swatch. Clicking
 or keyboard-activating the swatch opens the system color chooser. The custom
-hex theme form uses it, and Creative Components has a standalone example.
+theme rows use its swatch-only mode; Form Components has a standalone example.
 
 ```tsx
 <ColorPicker label="Accent color" value={color} onChange={setColor}
@@ -828,7 +828,7 @@ ThemeProvider can split the app backdrop from its foreground pieces:
 - Both roles follow `mode`. This does not require a third palette.
 
 Creative Components and Preferences expose both roles and remember them for the
-session. The three preset preview cards change only the component palette.
+session. Each row stages its preset or custom color and commits it with Apply.
 Existing sessions initialize both roles from their previous single selection.
 `--mx-control-bg` / `controlBg` keep inset component fills independent from
 `--mx-page-shell-bg` / `pageShellBg`.

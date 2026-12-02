@@ -954,3 +954,6 @@
   content: ""; position: absolute; inset: .1em -.2em 0 .95em;
   border-radius: .3em; outline: 2px solid currentColor; pointer-events: none;
 }
+
+.mx-color-picker[data-mx-swatch-only="true"] { display: inline-grid; grid-template-columns: 2.75rem; --mx-color-picker-input-row: 1; }
+.mx-color-picker[data-mx-swatch-only="true"] > :is(.mx-color-picker-swatch, .mx-color-picker-brush) { grid-column: 1; grid-row: 1; }

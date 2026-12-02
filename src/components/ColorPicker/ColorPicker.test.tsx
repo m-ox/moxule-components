@@ -39,3 +39,17 @@ it.each([{ disabled: true }, { readOnly: true }])("prevents color selection when
   if (props.disabled) expect(screen.getByRole("textbox")).toBeDisabled();
   else expect(screen.getByRole("textbox")).toHaveAttribute("readonly");
 });
+
+it("supports a compact swatch-only control with a native form value and ref", () => {
+  const ref = createRef<HTMLInputElement>();
+  const onChange = vi.fn();
+  const { container } = render(<form><ColorPicker ref={ref} label="Accent" showHexInput={false} description="Pick an accent." error="Check this color." defaultValue="#abc" name="accent" onChange={onChange} /></form>);
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  const picker = screen.getByLabelText("Accent picker");
+  expect(ref.current).toBe(picker);
+  expect(picker).toHaveAccessibleDescription("Pick an accent. Check this color.");
+  expect(picker).toHaveAttribute("aria-invalid", "true");
+  fireEvent.change(picker, { target: { value: "#123456" } });
+  expect(onChange).toHaveBeenCalledWith("#123456");
+  expect(new FormData(container.querySelector("form")!).getAll("accent")).toEqual(["#123456"]);
+});
