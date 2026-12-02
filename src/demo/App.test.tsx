@@ -356,11 +356,17 @@ it("applies valid custom hex palettes, preserves them through reload and clears 
   fireEvent.change(input, { target: { value: "nope" } });
   fireEvent.click(screen.getByRole("button", { name: "Apply color" }));
   expect(input).toHaveAttribute("aria-invalid", "true");
+  expect(input).toHaveFocus();
+  expect(input).toHaveAccessibleDescription("Use 3 or 6 hex digits (0–9, A–F), like #5f4a89.");
+  fireEvent.change(input, { target: { value: "still wrong" } });
+  expect(screen.getByRole("alert")).toBeInTheDocument();
   expect(first.container.querySelector(".mx-demo")?.getAttribute("style")).toBeNull();
   fireEvent.change(input, { target: { value: "#5F4A89" } });
   fireEvent.click(screen.getByRole("button", { name: "Apply color" }));
   expect(first.container.querySelector(".mx-demo")).toHaveStyle("--mx-button-primary-bg: #5f4a89");
   expect(input).toHaveValue("#5f4a89");
+  expect(input).not.toHaveAttribute("aria-invalid", "true");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).toMatchObject({ customColor: "#5f4a89" });
   fireEvent.click(screen.getByRole("switch", { name: "Toggle dark mode" }));
   expect(first.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-mode", "dark");

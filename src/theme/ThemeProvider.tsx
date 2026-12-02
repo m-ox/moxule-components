@@ -7,7 +7,7 @@ import {
 } from "react";
 import { toCssVariables } from "./cssVariables";
 import { fontStyleTokens, type FontStyleName } from "../system/fonts";
-import { derivePageShellBackground, deriveThemeFromColor, getThemeTokens, type ThemeMode, type ThemeName, type ThemeTokens } from "./theme";
+import { derivePageShellBackground, deriveThemeFromColor, normalizeHexColor, getThemeTokens, type ThemeMode, type ThemeName, type ThemeTokens } from "./theme";
 
 interface ThemeContextValue {
   mode: ThemeMode;
@@ -37,11 +37,12 @@ export function ThemeProvider({
   className,
   ...props
 }: ThemeProviderProps) {
+  const resolvedPrimaryColor = primaryColor ? normalizeHexColor(primaryColor) : undefined;
   const derivedPageShellBg = customTokens?.buttonPrimaryBg && customTokens.pageShellBg === undefined
     ? derivePageShellBackground(customTokens.buttonPrimaryBg, mode)
     : undefined;
   const tokens = useMemo(() => {
-    const baseTokens = primaryColor ? deriveThemeFromColor(primaryColor, mode) : getThemeTokens(theme, mode);
+    const baseTokens = resolvedPrimaryColor ? deriveThemeFromColor(resolvedPrimaryColor, mode) : getThemeTokens(theme, mode);
     const fontTokens = fontStyleTokens[fontStyle];
     return {
       ...baseTokens,
@@ -49,7 +50,7 @@ export function ThemeProvider({
       ...(derivedPageShellBg ? { pageShellBg: derivedPageShellBg } : null),
       ...customTokens
     };
-  }, [theme, mode, fontStyle, customTokens, derivedPageShellBg, primaryColor]);
+  }, [theme, mode, fontStyle, customTokens, derivedPageShellBg, resolvedPrimaryColor]);
 
   const value = useMemo(
     () => ({
@@ -68,8 +69,8 @@ export function ThemeProvider({
         data-mx-mode={mode}
         data-mx-theme={theme}
         style={{
-          ...(customTokens || primaryColor ? toCssVariables({
-            ...(primaryColor ? tokens : null),
+          ...(customTokens || resolvedPrimaryColor ? toCssVariables({
+            ...(resolvedPrimaryColor ? tokens : null),
             ...customTokens,
             ...(derivedPageShellBg ? { pageShellBg: derivedPageShellBg } : null)
           }) : null),

@@ -1,0 +1,14 @@
+FieldError Props
+
+- children (required): concise actionable error text or content.
+- Native div attributes, id, className, and style are supported.
+
+Shared theme-tinted error surface with asymmetric corners, no border or shadow.
+Uses role=alert and aria-atomic=true. Associate its id using a field's
+aria-describedby and mark that field aria-invalid=true.
+
+TextInput, TextArea, and FileUpload integrate this through their error prop;
+prefer that prop to automatically maintain the associations and invalid state.
+Validation remains with the consuming form. Do not use this for loading/success
+messages. The custom hex form demonstrates blur/submit validation, error focus,
+and preserving the last valid value until a successful submission.

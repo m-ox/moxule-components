@@ -83,3 +83,6 @@ export type { SpacerProps } from "./components/Spacer/Spacer";
 
 export { deriveThemeFromColor, normalizeHexColor } from "./theme/theme";
 export type { ThemeProviderProps } from "./theme/ThemeProvider";
+
+export { FieldError } from "./components/FieldError/FieldError";
+export type { FieldErrorProps } from "./components/FieldError/FieldError";

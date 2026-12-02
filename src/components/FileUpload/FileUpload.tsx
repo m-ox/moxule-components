@@ -1,3 +1,4 @@
+import { FieldError } from "../FieldError/FieldError";
 import { forwardRef, useId, type CSSProperties, type InputHTMLAttributes, type ReactNode } from "react";
 
 export interface FileUploadProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "children"> {
@@ -24,6 +25,6 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(function
       style={{ ...sx, ...style }} aria-invalid={hasError ? true : invalid}
       aria-describedby={[description != null ? `${inputId}-description` : undefined, hasError ? `${inputId}-error` : undefined, describedBy].filter(Boolean).join(" ") || undefined}
       onChange={(event) => { onChange?.(event); if (!event.defaultPrevented) onFilesChange?.(Array.from(event.currentTarget.files ?? [])); }} />
-    {hasError ? <div id={`${inputId}-error`} className="mx-text-input-description" role="alert">{error}</div> : null}
+    {hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}
   </div>;
 });

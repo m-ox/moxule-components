@@ -914,3 +914,10 @@
 .mx-spacer[data-mx-direction="horizontal"] { --mx-spacer-height: 0; display: inline-block; vertical-align: middle; }
 
 .mx-card .mx-text-input-field { --mx-text-input-bg: var(--mx-page-shell-bg, #f7f7f7); }
+
+.mx-field-error {
+  padding: .55rem .75rem; border-radius: var(--mx-panel-radius, 4px 18px 4px 18px);
+  background: color-mix(in srgb, var(--mx-status-error-bg, #f12a83) 18%, var(--mx-color-surface, #fff));
+  color: var(--mx-color-text, #1d3558); font-family: var(--mx-font-body, sans-serif);
+  font-size: calc(.9rem * var(--mx-font-scale, 1)); line-height: 1.5; overflow-wrap: anywhere;
+}

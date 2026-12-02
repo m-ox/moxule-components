@@ -750,3 +750,21 @@ background in either mode. `customTokens` can override individual derived tokens
 `normalizeHexColor(value)` validates/expands input; `deriveThemeFromColor(hex, mode)`
 returns the generated tokens and rejects invalid colors. Preset themes continue
 to use generated CSS; custom colors apply runtime CSS variables.
+
+## Form errors
+
+TextInput, TextArea, and FileUpload accept an `error` prop and render a shared
+FieldError surface. They mark the control invalid and link the announced message
+through `aria-describedby`, preserving other hints. Clear `error` once resolved.
+
+```tsx
+<TextInput label="Theme hex" value={value} onChange={handleChange}
+  error={error} />
+```
+
+`FieldError` is also exported for custom fields: give it an id and associate the
+field using `aria-describedby` and `aria-invalid`. Validation logic belongs to
+the form. The hex example validates on blur/submit, focuses the field after a
+failed submission, and keeps errors visible while the value remains invalid.
+Invalid `ThemeProvider.primaryColor` values fall back to the selected preset;
+the lower-level `deriveThemeFromColor` helper still rejects malformed input.

@@ -27,3 +27,11 @@ describe("ThemeProvider", () => {
     expect(root).toHaveStyle("--mx-page-shell-bg: #ffeff7");
   });
 });
+
+it("falls back to the preset for a malformed custom base color", () => {
+  const { rerender } = render(<ThemeProvider theme="green" primaryColor="not a hex" data-testid="provider"><Button>Action</Button></ThemeProvider>);
+  expect(screen.getByTestId("provider")).toHaveAttribute("data-mx-theme", "green");
+  expect((screen.getByTestId("provider") as HTMLElement).style.length).toBe(0);
+  rerender(<ThemeProvider theme="green" primaryColor="#abc" data-testid="provider"><Button>Action</Button></ThemeProvider>);
+  expect(screen.getByTestId("provider")).toHaveStyle("--mx-button-primary-bg: #aabbcc");
+});

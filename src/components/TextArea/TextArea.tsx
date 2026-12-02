@@ -1,3 +1,4 @@
+import { FieldError } from "../FieldError/FieldError";
 import { forwardRef, useId, type CSSProperties, type TextareaHTMLAttributes, type ReactNode } from "react";
 
 export interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "children"> {
@@ -23,7 +24,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         className={["mx-text-input", "mx-text-area", className, classProp].filter(Boolean).join(" ")}
         style={{ ...sx, ...style }} aria-invalid={hasError ? true : invalid}
         aria-describedby={[description != null ? `${inputId}-description` : undefined, hasError ? `${inputId}-error` : undefined, describedBy].filter(Boolean).join(" ") || undefined} />
-      {hasError ? <div id={`${inputId}-error`} className="mx-text-input-description" role="alert">{error}</div> : null}
+      {hasError ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}
     </div>
   );
 });
