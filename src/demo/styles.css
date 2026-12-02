@@ -189,4 +189,4 @@ body,
 .mx-demo-hex-input .mx-text-input-label { grid-column: 1 / -1; grid-row: 1; }
 .mx-demo-hex-input .mx-text-input { grid-column: 1; grid-row: 2; }
 .mx-demo-hex-input > .mx-button { grid-column: 2; grid-row: 2; align-self: center; white-space: nowrap; }
-.mx-demo-hex-input .mx-field-feedback { grid-column: 1 / -1; grid-row: 3; }
+.mx-demo-hex-input .mx-field-error { grid-column: 1 / -1; grid-row: 3; }

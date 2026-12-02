@@ -771,7 +771,8 @@ the lower-level `deriveThemeFromColor` helper still rejects malformed input.
 
 Use `reserveErrorSpace` on TextInput, TextArea, or FileUpload when validation
 should not shift nearby content. It reserves two lines of feedback; longer errors
-can still grow naturally. Invalid fields receive a muted red border, preserving their normal fill
-and keyboard focus ring. Error messages are plain text using --mx-validation-color
-with light/dark defaults, separate from notification colors. The hex form aligns Apply with the input row and reserves feedback
-across the form width, keeping the button and following content steady.
+can still grow naturally. Invalid fields receive a muted red border, preserving
+their normal fill and keyboard focus ring. Error messages are plain text using
+`--mx-validation-color` with light/dark defaults, separate from notification colors.
+The hex form aligns Apply with the input row. Feedback spans the form width only
+when needed, keeping Apply steady without leaving an empty gap below.
