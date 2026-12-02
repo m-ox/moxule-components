@@ -938,3 +938,19 @@
 .mx-color-picker-brush[data-mx-tone="light"] { color: #fff; }
 .mx-color-picker-brush[data-mx-tone="dark"] { color: #000; }
 .mx-color-picker-brush[data-mx-disabled="true"] { opacity: .5; }
+
+/* Compact writing controls keep their keyboard ring inside their own shape. */
+.mx-markdown-toolbar, .mx-markdown-editor-actions { gap: .5rem; }
+.mx-markdown-view-switch { gap: .25rem; }
+.mx-markdown-editor-topbar { gap: .75rem; padding: .625rem; }
+.mx-markdown-editor-topbar :is(.mx-button, .mx-dropdown):focus { outline-offset: -3px; }
+.mx-markdown-editor-topbar :is(.mx-button, .mx-dropdown):focus:not(:focus-visible) { outline: none; }
+.mx-markdown-editor-topbar :is(.mx-button, .mx-dropdown):focus-visible { outline: 2px solid var(--mx-color-text, #1d3558); outline-offset: -3px; }
+
+/* Keep breadcrumb and sitemap focus around the text, clear of the node and rail. */
+:is(.mx-breadcrumbs, .mx-sitemap) a.mx-breadcrumbs-step { position: relative; }
+:is(.mx-breadcrumbs, .mx-sitemap) a.mx-breadcrumbs-step:focus { outline: none; }
+:is(.mx-breadcrumbs, .mx-sitemap) a.mx-breadcrumbs-step:focus-visible::after {
+  content: ""; position: absolute; inset: .1em -.2em 0 .95em;
+  border-radius: .3em; outline: 2px solid currentColor; pointer-events: none;
+}

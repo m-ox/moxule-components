@@ -35,3 +35,7 @@ Async saves show progress, prevent concurrent saves, retain content on failure,
 and preserve newer unsaved edits when an earlier snapshot finishes saving.
 Components inherit theme colors, typography, font scaling, flat fills, diagonal
 corners, rounded focus indications, and reduced-motion preferences.
+
+Compact editor toolbar controls use inset keyboard focus rings and comfortable
+control gaps, keeping the ring clear of neighboring controls. Pointer clicks
+retain normal interaction styling without a keyboard-only focus outline.

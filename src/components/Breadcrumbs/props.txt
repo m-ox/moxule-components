@@ -22,3 +22,6 @@ changes, and wrap onto separate rows without a horizontal scroller. A single
 page only shows its filled node. Explicit separators replace the rail design.
 Markers and lines are decorative and do not change accessible names. The trail
 has no background, container border, or shadow.
+
+Keyboard focus surrounds the label rather than the decorative circle/connector.
+Pointer clicks do not leave a keyboard-style ring over the graphic.
