@@ -28,9 +28,9 @@ export const ColorPicker = forwardRef<HTMLInputElement, ColorPickerProps>(functi
     <input type="color" className="mx-color-picker-swatch" value={swatch} disabled={disabled || readOnly}
       aria-label={pickerLabel ?? (typeof label === "string" ? `${label} picker` : "Choose color")}
       onChange={(event) => change(event.target.value)} />
-    <svg className="mx-color-picker-brush" data-mx-tone={brushTone} data-mx-disabled={disabled || readOnly || undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="m10 10 6.5-6.5a3 3 0 0 1 4.2 4.2L14.2 14.2Z" />
-      <path d="M11.5 13.5c-2-2-5.1-1.3-6 1.3-.7 1.9-.3 3.5-2.7 5.2 4.4 1.5 8.5.2 9.9-2.5.8-1.6.2-2.9-1.2-4Z" fill="currentColor" strokeWidth="1.2" />
+    <svg className="mx-color-picker-brush" data-mx-tone={brushTone} data-mx-disabled={disabled || readOnly || undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M10 10 16 4a3.4 3.4 0 0 1 4.8 4.8l-6 6a1 1 0 0 1-1.4 0L10 11.4a1 1 0 0 1 0-1.4Z" />
+      <path d="M11.6 13.2c-2.6-2-6.1-1.1-6.9 1.8-.6 2 .1 3.8-2.5 5.3 4.9 1.8 10 .3 11.3-2.8.7-1.7-.2-3.3-1.9-4.3Z" />
     </svg>
   </div>;
 });
