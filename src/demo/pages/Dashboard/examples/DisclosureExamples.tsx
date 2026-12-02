@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "../../../../components/icons/ChevronDown";
-import { Accordion, Button, Card, DropdownMenu, Header, Popover, Text } from "../../../../index";
+import { Accordion, Button, Card, DropdownMenu, Header, Popover, Spacer, Text } from "../../../../index";
 
 export function PopoverExample() {
   return <Card className="mx-demo-card" aria-labelledby="popover-demo-title">
@@ -31,6 +31,7 @@ export function DropdownMenuExample() {
     <DropdownMenu label="Example actions" trigger={<Button className="mx-demo-spaced" icon={<ChevronDown />} iconPosition="end">Actions</Button>} items={[
       { id: "save", label: "Save a copy" }, { id: "share", label: "Share" }, { id: "archive", label: "Archive", disabled: true }
     ]} onSelect={(id) => setSelected(id === "save" ? "A copy was saved (example)." : "Ready to share (example).")} />
+    <Spacer />
     <Text variant="sm" role="status">{selected}</Text>
   </Card>;
 }
