@@ -21,3 +21,7 @@ Only the hex input uses name, preventing duplicate form values.
 A three- or six-digit value is supported, with optional #. This is an opaque RGB
 picker; alpha is not supported. Native picker appearance varies by browser/OS.
 Includes a theme-aware hex field, asymmetric swatch corners, and keyboard focus.
+
+The swatch includes a small decorative paintbrush, automatically black or white
+for contrast with the selected color. It does not intercept pointer or keyboard
+interaction with the native picker and is hidden from assistive technology.
