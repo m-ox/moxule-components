@@ -14,5 +14,5 @@ hover retain the shared theme secondary fill, also used by TextArea.
 
 - reserveErrorSpace (optional, default false): keeps an empty feedback slot for
   two lines of error text, so common validation messages do not shift content.
-  Longer errors can expand naturally. Invalid controls have a visible error tint
-  and use the error accent for their focused outline.
+  Longer errors can expand naturally. Invalid controls use a muted red border
+  while retaining their normal fill and keyboard focus ring.
