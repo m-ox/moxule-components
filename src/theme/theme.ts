@@ -532,14 +532,24 @@ export function deriveThemeFromColor(color: string, mode: ThemeMode): ThemeToken
   const linear = channels.map((channel) => { const value = channel / 255; return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; });
   const luminance = linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
   const darkText = luminance > .179;
+  const minimum = Math.min(...channels);
+  const chroma = Math.max(...channels) - minimum;
+  // Remove the base color's black component before constructing soft controls.
+  // Fixed lightness/chroma keeps deep brand colors from producing dirty greys.
+  const soft = (hover: boolean) => {
+    if (!chroma) return mode === "light" ? (hover ? "#dedede" : "#ececec") : (hover ? "#383838" : "#292929");
+    const floor = mode === "light" ? (hover ? 207 : 221) : (hover ? 39 : 29);
+    const range = mode === "light" ? (hover ? 32 : 24) : (hover ? 36 : 26);
+    return `#${channels.map((channel) => Math.round(floor + (channel - minimum) / chroma * range).toString(16).padStart(2, "0")).join("")}`;
+  };
   const text = mode === "light" ? mix(0, .82) : mix(255, .88);
   return buildTheme({
     surface: mode === "light" ? "#ffffff" : mix(0, .94), text,
     border: mode === "light" ? mix(255, .55) : mix(255, .2),
     chromeBg: hex, chromeText: darkText ? "#000000" : "#ffffff",
     accent: hex, accentHover: mix(darkText ? 255 : 0, .12), accentText: darkText ? "#000000" : "#ffffff",
-    accentSoft: mode === "light" ? mix(255, .88) : mix(0, .78),
-    accentSoftHover: mode === "light" ? mix(255, .78) : mix(0, .65), accentSoftText: text,
+    accentSoft: soft(false),
+    accentSoftHover: soft(true), accentSoftText: text,
     accentGhost: mode === "light" ? mix(0, .6) : mix(255, .65),
     accentGhostBorder: mode === "light" ? mix(255, .5) : mix(255, .25),
     accentGhostHover: `rgba(${channels.join(", ")}, ${mode === "light" ? .14 : .2})`

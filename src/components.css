@@ -99,17 +99,10 @@
 }
 
 .mx-card[data-mx-appearance="solid"] .mx-dropdown {
-  background-image: linear-gradient(
-    var(--mx-card-control-shade, var(--mx-button-ghost-bg-hover, rgba(63, 97, 143, 0.14))),
-    var(--mx-card-control-shade, var(--mx-button-ghost-bg-hover, rgba(63, 97, 143, 0.14)))
-  );
+  background-color: var(--mx-button-secondary-bg, #d6deea);
 }
 .mx-card[data-mx-appearance="solid"] .mx-dropdown:hover:not(:disabled) {
-  background-color: var(--mx-color-surface, #ffffff);
-  background-image: linear-gradient(
-    var(--mx-card-control-shade-hover, var(--mx-button-secondary-bg-hover, #c7d2e2)),
-    var(--mx-card-control-shade-hover, var(--mx-button-secondary-bg-hover, #c7d2e2))
-  );
+  background-color: var(--mx-button-secondary-bg-hover, #c7d2e2);
 }
 
 .mx-toolbar {
@@ -314,17 +307,10 @@
 }
 
 .mx-theme {
-  --mx-card-control-shade: var(--mx-button-ghost-bg-hover, rgba(63, 97, 143, 0.14));
-  --mx-card-control-shade-hover: var(--mx-button-secondary-bg-hover, #c7d2e2);
   font-size: calc(1rem * var(--mx-font-scale, 1));
   color: var(--mx-color-text, #1d3558);
   background-color: var(--mx-color-surface, #ffffff);
   font-family: var(--mx-font-body, sans-serif);
-}
-
-.mx-theme[data-mx-mode="dark"] {
-  --mx-card-control-shade: rgba(0, 0, 0, 0.24);
-  --mx-card-control-shade-hover: rgba(0, 0, 0, 0.32);
 }
 
 .mx-page-shell { padding-bottom: 0; }

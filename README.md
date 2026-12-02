@@ -322,7 +322,7 @@ export function Logo() {
 
 Use `Dropdown` for selecting from a list of options. It has a borderless fill and a visible focus ring when focused.
 
-Dropdowns inside filled cards use a theme-colored inset tint in light mode, with a stronger tint on hover. Dark mode uses a darker inset fill. The overlay only changes the background, preserving the text, caret, and focus ring colors.
+Dropdowns inside filled cards use the palette’s secondary control fill directly, with its hover fill on interaction. Custom palettes preserve the base hue at a consistent lightness so deep colors produce clean tints rather than grey overlays. Text, carets, and focus rings keep their theme colors.
 
 ```tsx
 import { Dropdown } from "moxule-components";

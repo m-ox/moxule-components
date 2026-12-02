@@ -61,11 +61,8 @@ describe("theme contrast compliance", () => {
           ["surface text", tokens.text, tokens.surface],
           ["page text and focus ring", tokens.text, tokens.pageShellBg],
           ["focus ring on secondary controls", tokens.text, tokens.buttonSecondaryBg],
-          ["text on inset dropdown hover", tokens.text, mode === "light"
-            ? tokens.buttonSecondaryBgHover
-            : compositeHover("rgba(0, 0, 0, 0.32)", tokens.surface)],
-          ["text on inset dropdown", tokens.text, compositeHover(mode === "light"
-            ? tokens.buttonGhostBgHover : "rgba(0, 0, 0, 0.24)", tokens.surface)],
+          ["text on inset dropdown hover", tokens.text, tokens.buttonSecondaryBgHover],
+          ["text on inset dropdown", tokens.text, tokens.buttonSecondaryBg],
           ["chrome text", tokens.chromeText, tokens.chromeBg],
           ["primary button", tokens.buttonPrimaryText, tokens.buttonPrimaryBg],
           ["primary button hover", tokens.buttonPrimaryText, tokens.buttonPrimaryBgHover],
@@ -119,4 +116,13 @@ describe("custom hex palettes", () => {
     expect(normalizeHexColor("#abcd")).toBeUndefined();
     expect(() => deriveThemeFromColor("red", "light")).toThrow();
   });
+});
+
+it.each(["light", "dark"] as const)("keeps custom control tints consistent when the same hue gets darker in %s mode", (mode) => {
+  const deep = deriveThemeFromColor("#3c2f5c", mode);
+  const brighter = deriveThemeFromColor("#785eb8", mode);
+  expect(deep.buttonSecondaryBg).toBe(brighter.buttonSecondaryBg);
+  expect(deep.buttonSecondaryBgHover).toBe(brighter.buttonSecondaryBgHover);
+  expect(deep.buttonPrimaryBg).toBe("#3c2f5c");
+  expect(brighter.buttonPrimaryBg).toBe("#785eb8");
 });
