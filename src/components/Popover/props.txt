@@ -16,5 +16,5 @@ Uses a viewport-clamped fixed panel, flips above when needed, and repositions on
 scroll, resize, or panel size changes. A transformed ancestor may establish a
 fixed-position containing block; avoid placing the trigger inside one.
 Exit fades for 160ms; reduced motion removes immediately. Closing panels are inert.
-A solid, theme-colored shadow offsets 6px down and right (no blur) to distinguish
-floating content from the underlying surface. DropdownMenu shares this treatment.
+A soft shadow beneath the panel distinguishes floating content from the
+underlying surface. DropdownMenu shares this treatment.

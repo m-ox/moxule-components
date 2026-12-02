@@ -693,8 +693,7 @@ stay mounted to preserve their state. General Components includes a working demo
 Button accepts any decorative icon element directly. LoadingIndicator shows
 three dots growing and hopping in sequence, with a single accessible status
 message and a static reduced-motion version. Popovers and action menus use a
-crisp theme-colored shadow offset to the bottom right to distinguish them from
-underlying surfaces.
+soft shadow beneath the panel to distinguish them from underlying surfaces.
 
 ## Spacer
 
