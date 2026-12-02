@@ -25,3 +25,6 @@ useNudges() requires NudgeProvider and returns:
 The fixed viewport stacks messages, adapts to narrow screens and safe areas, and
 scrolls for long queues. It stays inside the provider to inherit themes and fonts.
 Only notifications receive pointer events; surrounding page controls remain usable.
+
+Uses the shared asymmetric --mx-panel-radius (4px 18px 4px 18px by default).
+The accent strip follows the outer silhouette.

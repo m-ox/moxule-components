@@ -667,7 +667,8 @@
 .mx-nudge-viewport[data-mx-position$="left"] { left: max(1rem, env(safe-area-inset-left)); }
 .mx-nudge-list { display: grid; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
 .mx-nudge-list > li { min-width: 0; pointer-events: auto; }
-.mx-nudge { animation: mx-nudge-enter 180ms ease-out both; }
+.mx-nudge { border-radius: var(--mx-panel-radius, 4px 18px 4px 18px); overflow: hidden; animation: mx-nudge-enter 180ms ease-out both; }
+.mx-nudge::before { border-radius: 0; }
 @keyframes mx-nudge-enter {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
