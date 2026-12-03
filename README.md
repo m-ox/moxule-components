@@ -14,31 +14,49 @@ Component library for m-ox to use.
 
 ## Demo routing and pages
 
-Press Ctrl+K (Windows/Linux) or Command+K (Mac) to toggle the app menu.
-The shortcut leaves text fields and other modal dialogs alone; Escape closes the drawer.
+The static demo is deployed with `.github/workflows/deploy-demo.yml` on pushes
+to `main` or manual workflow dispatch. Repository Settings → Pages must use
+**GitHub Actions** as its source. The workflow obtains the Pages base path,
+checks types/tests, builds, and deploys only `demo-dist`.
+
+The project URL is https://m-ox.github.io/moxule-components/.
+Production routes use hashes, for example `/#/form-components`, so direct links
+and refreshes work on static hosting. Local development retains browser routes.
+`npm run demo:build -- --base /moxule-components/` reproduces the project build;
+`npm run demo:preview` serves it locally. Library builds remain in `dist`, so
+building the demo no longer replaces the package's distributable files.
+
+The navbar has one avatar menu for component pages and Preferences. Dashboard
+remains the landing page and is accessible through the navbar logo.
+Light/dark mode is available in Preferences. Press Ctrl+K (Windows/Linux) or
+Command+K (Mac) to toggle the menu. The shortcut leaves text fields and modal
+dialogs alone; Escape closes the menu and returns focus to the avatar.
 
 `/` is a lean directory of component groups:
 
 | Page | Examples |
 | --- | --- |
-| `/creative-components` | Font styles and three compact theme selection rows |
-| `/form-components` | Button, Dropdown, RadioGroup, CheckboxGroup, Toggle, ColorPicker |
+| `/creative-components` | Font styles, three compact theme selection rows, Avatar, AvatarGroup, Badge |
+| `/form-components` | Text/password/currency inputs, TextArea, FileUpload, Combobox, multi-select, Slider, choices, and a complete form |
 | `/interaction-components` | Drawer, Modal, Popover, Accordion, DropdownMenu, Tabs |
 | `/feedback-components` | Nudge, Banner, LoadingIndicator |
 | `/layout-components` | Spacer and the linked app sitemap |
-| `/writing-components` | Title, TextArea, FileUpload, Markdown editor |
+| `/writing-components` | Markdown editor, preview, save, and download |
 
 Preferences stays a compact settings form. `/fonts` and `/themes` redirect to
 Creative's respective sections, `/components` redirects to Form Components,
 and legacy home section anchors route to the relevant group. Query strings and
 anchors are preserved. The menu and sitemap share the canonical route list.
 
-The demo uses React Router with `BrowserRouter` in `src/demo/main.tsx`.
+The demo selects React Router's `BrowserRouter` for local development and
+`HashRouter` for production in `src/demo/main.tsx`.
 `App` composes `DemoProvider` and `NavRouter`. Dashboard is the home page at `/`.
 Older `/dashboard` URLs redirect home, preserving query strings and section
 anchors; unknown URLs show a page with a link back to Dashboard.
 
-`NavRouter.tsx` owns route definitions and their `handle.breadcrumb` labels.
+`src/demo/navigation/NavRouter.tsx` owns route definitions and their
+`handle.breadcrumb` labels. `navigation/pages.ts` holds the canonical page list
+shared by the router, dashboard, menu, and sitemap.
 It supplies the matching breadcrumb trail to `AppLayout`, which displays it
 above the page content in the sticky header area, just below the navbar.
 Breadcrumbs span the header width and align with the navbar logo's left inset.
@@ -60,6 +78,8 @@ page; creative preview sections live under `pages/CreativeComponents/sections`,
 and reusable demos live under `components/examples`. Shared theme, mode, font,
 size, and density preferences live in `DemoProvider` and survive navigation;
 local example state stays with its example. Footer links open group pages.
+Demo images and favicons live in `src/demo/assets`, and demo styles live in
+`src/demo/styles/styles.css`.
 
 ## Quick start
 
@@ -91,12 +111,15 @@ Use `ThemeProvider` to control color mode (`light` or `dark`) and theme flavor (
 
 Font styling presets are also available:
 
-- `fontStyle="clear"` -> Cantarell display font
-- `fontStyle="playful"` -> DynaPuff display font
-- `fontStyle="stark"` -> Martel display font
-- `fontStyle="bizarre"` -> Loved by the King display font
+- `fontStyle="clear"` -> Gudea (default)
+- `fontStyle="playful"` -> Quicksand, a rounded sans serif
+- `fontStyle="stark"` -> IBM Plex Mono, a monospace
+- `fontStyle="bizarre"` -> Fraunces, a soft serif
 
-Body text defaults to Gudea. Header, toolbar logo, and footer use the display font.
+Each choice applies one family to headings, body text, and controls with normal
+letter spacing. Clear/Gudea is the default in both the library and demo. Saved
+font choices retain the Clear, Playful, Stark, and Bizarre names.
+Load the chosen font in your application; the demo loads all four through Google Fonts.
 
 Typography uses the CSS variable `--mx-font-scale` (default `1`). The demo's Size dropdown sets Small to `0.875`, Medium to `1`, and Large to `1.125`, scaling headings, body text, controls, labels, and footer text together. This leaves spacing under the separate density setting and preserves browser font preferences.
 
@@ -161,6 +184,16 @@ You can also override individual tokens for a custom brand theme:
     );
   }
   ```
+
+Dark-mode fields use separate `controlBg`, `controlBgHover`, and `controlText`
+theme tokens (`--mx-control-bg`, `--mx-control-bg-hover`, `--mx-control-text`).
+Generated dark palettes keep resting controls at least 3:1 against their card
+surface and control text at least 4.5:1 against resting/hover fills. Light-mode
+fields use the component palette's soft fill; dropdowns, text inputs and combobox
+shells share this treatment. Selected chips use primary button fill/text. Accent
+colors identify selection markers, focus-related emphasis and headings.
+Explicit custom token overrides are
+app-owned and can change those ratios.
 
 ## Footer
 
@@ -273,7 +306,15 @@ export function ExampleCard() {
 
 ## Link
 
-`Link` renders a themed anchor with an underline and a rounded, visible focus outline. Use `color="inherit"` on footer or toolbar backgrounds.
+`Link` renders a themed anchor with a shared animated underline and a rounded,
+visible focus outline. Use `color="inherit"` on footer or toolbar backgrounds.
+Text keeps its resting color on hover and keyboard focus; an accent underline
+provides emphasis. The default `underline="hover"` reveals a thin underline
+gently on hover or focus in dashboard cards, footers, and other containers.
+Use `underline="always"` for links inside sentences and Markdown.
+The underline shade adjusts to the chrome
+background. Motion respects reduced-motion preferences, and keyboard focus keeps
+its rounded ring. Custom surfaces can set `--mx-link-hover-color` for the underline.
 
 ```tsx
 import { Link } from "moxule-components";
@@ -318,11 +359,101 @@ export function Logo() {
 }
 ```
 
+## Calendar
+
+`Calendar` provides a themed month grid and responsive selected-day agenda.
+It supports local or controlled selection, month navigation, today highlighting,
+event previews, keyboard navigation and disabled state. Interaction Components
+includes a working example.
+
+```tsx
+<Calendar defaultValue="2026-12-02" events={[
+  { id: "review", date: "2026-12-02", title: "Design review", time: "10:00 AM", color: "purple" }
+]} onChange={setSelectedDate} onEventClick={openEvent} />
+```
+
+Use `value`/`onChange` for controlled dates and `month`/`onMonthChange` for
+controlled month navigation. Dates use local `YYYY-MM-DD` keys; months use
+`YYYY-MM`. `locale`, `weekStartsOn={1}` and `showAgenda={false}` customize display.
+The app supplies event data and handles provider authentication/synchronization,
+time-zone conversion, recurrence and editing. No Google connection is built in.
+
+## Checklist and LinkPreview
+
+`Checklist` builds on Checkbox with a native fieldset, completion progress,
+controlled `value` or local `defaultValue`, and `onChange(completedIds)`.
+`name`, `form`, native submission/reset, disabled items and disabled groups are
+supported. Items use unique `{ id, label, disabled? }` records. See Forms.
+
+```tsx
+<Checklist legend="Shopping" items={items} defaultValue={["eggs"]} />
+<LinkPreview href="https://maudlinoxalis.xyz/" title="m-ox | Home"
+  description="Portfolio of Maud Nordby" />
+```
+
+`LinkPreview` accepts `title`, `description`, `siteName`, `imageSrc` and `imageAlt`.
+It is one native HTTP(S) link, with hostname fallback and graceful image failure.
+The app supplies metadata, typically from a server-side preview service; this
+component does not fetch arbitrary websites in the browser. Creative includes
+the supplied portfolio URL with its public Open Graph title, description and image.
+
+## Badge
+
+`Badge` is a compact, informational label with a soft solid fill and the shared
+8px radius. `color` accepts any theme palette or a three/six-digit hex color.
+Colors follow light/dark mode, including custom hex colors. Omit `color` to use
+the surrounding palette. Invalid colors fall back to that palette.
+
+```tsx
+<Badge color="green">Published</Badge>
+<Badge color="purple">Design</Badge>
+<Badge color="#c97b98">Custom color</Badge>
+```
+
+Native span props, a span ref, `class`/`className`, and `sx`/`style` are supported.
+Use `--mx-badge-bg` and `--mx-badge-text` for explicit fill/text overrides. Badges
+inherit shared typography and font scaling. They have no implicit button or live
+region behavior; add native ARIA props when needed. Examples live in Creative.
+
+## Avatar and AvatarGroup
+
+`Avatar` shares the UserMenu's circular style, with photos, initials, and a person
+icon fallback. `name` supplies the accessible name and automatic initials; photo
+failures keep that name and fall back without changing the outer element.
+Explicit `initials` or `icon` customize the fallback. `imageProps` accepts native
+image events, loading, responsive sources, and crop styling. Changing the image
+source retries loading. Set `decorative` when an adjacent name or containing
+button/link already identifies the person.
+
+```tsx
+<Avatar name="Alex Brooks" src="/alex.png" size="lg" />
+<Avatar name="Jordan Diaz" color="purple" />
+<Avatar aria-label="Guest avatar" />
+
+<AvatarGroup aria-label="Project contributors" max={3} items={people} />
+<UserMenu label="Alex's menu" avatar={{ name: "Alex Brooks", src: "/alex.png" }} items={actions} />
+```
+
+Avatar sizes `xs`, `sm`, `md`, `lg`, and `xl` are 24, 32, 44, 56, and 72px before
+font scaling. The default is `md`, matching UserMenu. Theme-aware fills stay flat
+and borderless. `color` selects a palette; `sx`/`style` and `--mx-avatar-bg`,
+`--mx-avatar-text`, `--mx-avatar-bg-hover` provide explicit overrides.
+
+`AvatarGroup` takes items with unique `id`, `name`, and optional Avatar props.
+It shows up to `max` people (default 4), followed by a separate **+N** button.
+Open it to see the remaining names and photos in a keyboard-accessible popover;
+Escape closes and restores focus. Set `overlap={false}` for spaced circles.
+The first person stays in front of the overlap; put the primary person first.
+`size` and `color` apply to the group; item colors can override its default.
+Empty groups render nothing. Both components have examples in Creative Components.
+
 ## Dropdown
 
 Use `Dropdown` for selecting from a list of options. It has a borderless fill and a visible focus ring when focused.
 
-Dropdowns inside filled cards use the palette’s secondary control fill directly, with its hover fill on interaction. Custom palettes preserve the base hue at a consistent lightness so deep colors produce clean tints rather than grey overlays. Text, carets, and focus rings keep their theme colors.
+Dropdowns share the control fill, hover fill and text tokens used by text inputs
+and comboboxes, including when a dropdown has no FormField wrapper. Explicit
+styles and field CSS variable overrides remain available.
 
 ```tsx
 import { Dropdown } from "moxule-components";
@@ -399,9 +530,17 @@ Buttons gain a subtle themed tint while pressed and fade back gently on release.
 This uses native pressed states, supports pointer and keyboard interaction,
 leaves disabled buttons unchanged, and respects reduced-motion preferences.
 
-Form Components includes interactive examples of `Button`, `Dropdown`, `RadioGroup`, `Checkbox`, and `Toggle`. The Comfortable and Compact radio options change preview spacing and card padding. Controls inherit theme colors and fonts, with visible focus outlines and native keyboard behavior. `ThemeProvider` sets the browser color scheme for native controls. The select uses an inset SVG caret with `currentColor` so it can follow forced colors, and radio and checkbox inputs retain their native appearances.
+Form Components includes text/password/currency inputs, textareas, file queues,
+searchable single/multi-selects, sliders, buttons, choices, toggles, and a complete
+form. The Comfortable and Compact radio options change preview spacing and card
+padding. Controls inherit theme colors and fonts, with visible focus outlines
+and keyboard behavior. Native selects, radios, and checkboxes retain browser
+semantics and respect the provider's color scheme.
 
-Provide a meaningful button name and a visible `<label htmlFor="...">` for each `Dropdown`. `RadioGroup` supplies a shared `name`, a `<fieldset>`, and a `<legend>`, following W3C guidance for [labels](https://www.w3.org/WAI/tutorials/forms/labels/) and [grouping controls](https://www.w3.org/WAI/tutorials/forms/grouping/). Do not put links or other interactive elements inside radio or checkbox labels.
+Provide a meaningful button name and a visible label for each `Dropdown`, using
+its `label` prop or an external `<label htmlFor="...">`. `RadioGroup` supplies a
+shared `name`, a `<fieldset>`, and a `<legend>`. Keep interactive content outside
+radio and checkbox labels.
 
 Tests cover accessible names, descriptions, focus, disabled behavior, selection, form validation and submission, and default theme text contrast of at least 4.5:1. Custom token overrides and style overrides need their own contrast checks. These components support the [Section 508 WCAG AA requirements](https://www.section508.gov/test/websites/); full application conformance also requires manual keyboard, screen reader, and forced colors testing.
 
@@ -416,9 +555,90 @@ props, controlled or uncontrolled values, and an input ref.
 <TextInput label="Title" name="title" defaultValue="A little story" />
 ```
 
-The Writing Components page shows a standalone title example above the Markdown
-editor. The example title is independent of Markdown saving. Older
-`/blog-components` links redirect to `/writing-components`.
+Form Components includes the text, textarea, file, password, numeric, and currency
+examples. Writing Components contains the Markdown editor. Older `/blog-components`
+links redirect to `/writing-components`.
+
+```tsx
+<TextInput label="Password" type="password" passwordToggle />
+<TextInput label="Search" search clearable placeholder="Find something…" />
+<TextInput label="Budget" name="budget" dataType="currency" currency="USD"
+  locale="en-US" value={budget} onValueChange={setBudget} clearable />
+<TextInput label="Quantity" name="quantity" dataType="integer"
+  defaultValue={1} min={0} max={20} step={1} stepper suffix="items" />
+```
+
+`dataType="integer" | "decimal" | "currency"` preserves editable drafts while
+focused and formats on blur using `Intl.NumberFormat`. `onValueChange` receives
+a number or null; `onChange` retains its native display-text event. Named numeric
+inputs submit a canonical numeric string and honor native validity, min/max/step,
+disabled state, and form reset. Currency rounds to its displayed precision on blur.
+`prefix`, `suffix`, `clearable`, and `passwordToggle` are optional accessories.
+
+## Form fields and complete forms
+
+Use `Form compact` and `FormGrid` for compact layouts without per-demo CSS:
+
+```tsx
+<Form compact onSubmit={handleSubmit}>
+  <FormGrid columns={2}>
+    <TextInput label="Name" name="name" required />
+    <TextInput label="Email" name="email" type="email" required />
+  </FormGrid>
+  <Button type="submit">Save</Button>
+</Form>
+```
+
+Compact mode tightens label/row spacing without reserved error rows, while keeping
+normal control sizes and focus indicators. Invalid fields show a focusable circled
+exclamation inside the control; hover or focus reveals its validation message,
+and Escape dismisses it. Errors stay linked to inputs and announced to screen
+readers. Set `errorDisplay="inline"` on Form to show messages below fields instead.
+FormGrid uses a native fieldset, aligns controls at the top, and reduces columns
+based on its own available width. Native form submission, reset, and fieldset
+disabled behavior are preserved. The Complete form example uses this layout.
+
+`FormField` shares associated labels, required markers, descriptions, errors, and
+reserved feedback space across the input components. It can wrap custom controls:
+
+```tsx
+<FormField label="Reference" required error={error} reserveErrorSpace>
+  {(control) => <input {...control} name="reference" />}
+</FormField>
+```
+
+Dropdown now accepts `label`, `description`, `error`, and `reserveErrorSpace`.
+RadioGroup and CheckboxGroup retain native fieldsets/legends and share the error
+feedback. Named Toggle controls participate in FormData; unchecked/disabled
+switches are excluded. Uncontrolled switches restore `defaultChecked` on reset.
+`Button loading loadingLabel="Saving…"` disables repeated actions and marks the
+pending state without hiding its accessible name.
+
+The Complete form example demonstrates an error summary with focus links,
+first-error focus, required and numeric validation, pending submission, a simulated
+server error, canonical FormData values, and cancellation/reset. All data stays in
+the example; applications provide their own validation and submission services.
+
+## Searchable and multiple selection
+
+```tsx
+<Combobox label="Region" name="region" options={regions} required />
+<Combobox label="Topics" name="topics" options={topics} multiple
+  value={selectedTopics} onChange={setSelectedTopics} />
+<Slider label="Volume" name="volume" min={0} max={100} step={5}
+  defaultValue={40} formatValue={(value) => `${value}%`} />
+```
+
+Combobox filters labels, skips disabled choices, and keeps keyboard focus in the
+input while Arrow keys, Home/End, and Enter navigate/select options. Escape and
+outside focus/pointer dismiss the popup. Multi-select adds removable chips and
+submits repeated named values through `FormData.getAll`. Required validation
+checks committed choices rather than unselected search text. Slider uses a native
+range input and announces its formatted value.
+
+FileUpload supports `showFileList`, `maxFiles`, `maxFileSize`, `validateFile`,
+`onFilesReject`, and supplied `progress`. Removal keeps the native FileList in sync
+in browsers with DataTransfer support; uploading remains application-owned.
 
 ## Markdown editor
 
@@ -497,8 +717,21 @@ Sizes are `sm` (24rem), `md` (32rem), and `lg` (44rem), constrained to the viewp
 `initialFocusRef`, `onDismiss`, native dialog props, and style overrides are supported.
 Keep the component mounted while setting `open={false}` so its exit can finish.
 
-Cards and Modal use tighter top-left/bottom-right corners and softer opposite
-corners. Customize the default `4px 18px 4px 18px` with `--mx-panel-radius`.
+The shared corner scale is consistent across themes and light/dark modes:
+
+| Use | CSS variable | Default |
+| --- | --- | --- |
+| Checkbox markers, inline code, text focus | `--mx-detail-radius` | 4px |
+| Embedded actions, menu options, tooltips | `--mx-inset-radius` | 8px |
+| Buttons, text inputs, selects, file pickers, tab strips | `--mx-control-radius` | 12px |
+| Cards, dialogs, popovers, notifications | `--mx-panel-radius` | 20px |
+
+Corners are uniformly rounded. Circles, avatar buttons, slider thumbs, chips, and
+pill switches keep their circular or pill shapes. Joined surfaces share the
+outer silhouette; drawers keep the edge against the viewport square. Override
+these variables with CSS on your theme wrapper. Compound inputs show one focus
+ring on the active target: the field when editing, or its embedded action when
+that button has keyboard focus.
 The Modal example card follows Drawer in Interaction Components.
 
 ## Drawer and MenuButton
@@ -535,9 +768,8 @@ the exit finishes, restores focus to the opener, cancels pending exits when
 reopened, and cleans up on unmount. Reduced motion skips the animation.
 Set `--mx-drawer-width` in CSS to customize the default 22rem width.
 
-The demo's menu button sits in the navbar beside the light/dark toggle. Its
-right drawer links to the app's pages. The Drawer card in General
-Components lets you try either side.
+The Drawer card in Interaction Components lets you try either side.
+The demo navbar uses a single UserMenu dropdown for page navigation.
 
 ## Nudges and notifications
 
@@ -582,8 +814,8 @@ lets you trigger each status, the current theme color, and custom-color examples
 and thin, rounded connections. Pass `items` as `{ label, href, children? }`
 objects, `currentPath` to highlight the current page, and optional `renderLink`
 for router links. Every node remains clickable. The demo shares its canonical
-page list between router and sitemap, shows the tree in the menu drawer, and
-includes an App paths example on `/`.
+page list between router, user menu, and sitemap, and includes an App paths
+example on `/layout-components`.
 
 `Breadcrumbs` renders an accessible ordered navigation trail using themed
 `Link` components. Pass `items` from root to current page. The last item is
@@ -701,8 +933,14 @@ stay mounted to preserve their state. Interaction Components includes the Tabs d
 
 Button accepts any decorative icon element directly. LoadingIndicator shows
 three dots growing and hopping in sequence, with a single accessible status
-message and a static reduced-motion version. Popovers and action menus use a
-soft shadow beneath the panel to distinguish them from underlying surfaces.
+message and a static reduced-motion version. Floating surfaces share a soft
+shadow to distinguish them from underlying content: Popover, DropdownMenu,
+UserMenu, Tooltip, Modal, Drawer, and notifications in the Nudge viewport.
+Menus share the same rounded panel shape. The `--mx-overlay-shadow` token adapts
+to light/dark mode and can be customized through `ThemeProvider`'s
+`customTokens.overlayShadow` or a CSS variable override.
+Set `tail` on `UserMenu`, `DropdownMenu`, or `Popover` to try a small curved
+speech-bubble tail. It points toward the trigger and flips with the panel.
 
 ## Spacer
 
@@ -715,11 +953,17 @@ scale cards and spacers together. Compact demo density updates both.
 <Spacer height={2} />        // two units vertically
 <Spacer width={0.5} />       // half a unit horizontally
 <Spacer height={1} width={2} />
+<Spacer line height={1} />   // horizontal divider in one unit of space
+<Spacer line width={1} height={2} /> // vertical divider between controls
 ```
 
 Spacers are decorative, hidden from assistive technology, and resist flex
 shrinking. The loading example uses spacers around a stable status area so the
 completed message and button have breathing room without shifting on completion.
+`line` draws a thin divider using the theme border color; `lineColor` or
+`--mx-spacer-line-color` overrides its color. UserMenu and DropdownMenu items can
+set `separatorBefore: true` to use a Spacer line between groups, as shown above
+Preferences in the navbar user menu. Dividers do not enter the tab or arrow-key order.
 
 ## Card spacing
 
@@ -762,7 +1006,7 @@ to use generated CSS; custom colors apply runtime CSS variables.
 
 ## Form errors
 
-TextInput, TextArea, and FileUpload accept an `error` prop and render a shared
+Form controls accept an `error` prop and render a shared
 FieldError surface. They mark the control invalid and link the announced message
 through `aria-describedby`, preserving other hints. Clear `error` once resolved.
 
@@ -846,13 +1090,14 @@ Apply row as the other roles, with session persistence.
 </ThemeProvider>
 ```
 
-Accents cover default headings and links, checkbox/radio selections, Toggle
+Accents cover default headings and link interaction colors, checkbox/radio selections, Toggle
 thumbs, accordion interiors, active loading dots, breadcrumb/sitemap
-nodes, and the Markdown editor's writing/preview background. Explicit per-element
+nodes. Explicit per-element
 color overrides still win. The day/night toggle retains its semantic sun/moon
 track colors, with accent-colored thumbs. Validation/status colors remain separate.
 
 The palette derives readable text and marker shades plus a soft surface tint.
+Toolbar/footer link shades adjust separately against the chrome background.
 Toggle thumbs adjust separately against checked/unchecked tracks. Text targets
 4.5:1 contrast; selected markers and thumb boundaries target 3:1. Explicit CSS
 variable/named-color overrides remain consumer-controlled when they cannot be

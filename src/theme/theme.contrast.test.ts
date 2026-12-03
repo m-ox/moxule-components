@@ -102,6 +102,7 @@ describe("custom hex palettes", () => {
         const tokens = deriveThemeFromColor(color, mode);
         for (const [fg, bg] of [
           [tokens.text, tokens.surface], [tokens.text, tokens.pageShellBg],
+          [tokens.controlText, tokens.controlBg], [tokens.controlText, tokens.controlBgHover],
           [tokens.chromeText, tokens.chromeBg],
           [tokens.buttonPrimaryText, tokens.buttonPrimaryBg], [tokens.buttonPrimaryText, tokens.buttonPrimaryBgHover],
           [tokens.buttonSecondaryText, tokens.buttonSecondaryBg], [tokens.buttonSecondaryText, tokens.buttonSecondaryBgHover],
@@ -116,6 +117,33 @@ describe("custom hex palettes", () => {
     expect(normalizeHexColor("#abcd")).toBeUndefined();
     expect(() => deriveThemeFromColor("red", "light")).toThrow();
   });
+});
+
+it("keeps dark fields distinguishable from cards, including custom component colors", () => {
+  const palettes = [
+    ...Object.values(themeTokens).map((modes) => modes.dark),
+    ...["#797d94", "#22376f", "#b250b8", "#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff"].map((color) => deriveThemeFromColor(color, "dark"))
+  ];
+  for (const tokens of palettes) {
+    expect(contrastRatio(tokens.controlBg, tokens.surface)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(tokens.controlBgHover, tokens.surface)).toBeGreaterThanOrEqual(3.4);
+    for (const fill of [tokens.controlBg, tokens.controlBgHover]) {
+      expect(contrastRatio(tokens.controlText, fill)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio("#ffc4ba", fill)).toBeGreaterThanOrEqual(3);
+    }
+  }
+});
+
+it("keeps light field fills in the component palette instead of deriving them from the backdrop", () => {
+  for (const tokens of [
+    ...Object.values(themeTokens).map((modes) => modes.light),
+    deriveThemeFromColor("#797d94", "light")
+  ]) {
+    expect(tokens.controlBg).toBe(tokens.buttonSecondaryBg);
+    expect(tokens.controlBgHover).toBe(tokens.buttonSecondaryBgHover);
+    expect(tokens.controlText).toBe(tokens.buttonSecondaryText);
+    expect(contrastRatio(tokens.controlText, tokens.controlBg)).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 it.each(["light", "dark"] as const)("keeps custom control tints consistent when the same hue gets darker in %s mode", (mode) => {

@@ -10,9 +10,10 @@ function ratio(a: string, b: string) { const x = luminance(a); const y = luminan
 it.each(["light", "dark"] as const)("keeps accent text, selected marks, surfaces and toggle thumbs readable across mixed %s presets", (mode) => {
   for (const foreground of Object.values(themeTokens)) {
     for (const backdrop of Object.values(themeTokens)) {
-      const components = { ...foreground[mode], pageShellBg: backdrop[mode].pageShellBg };
+      const components = { ...foreground[mode], pageShellBg: backdrop[mode].pageShellBg, chromeBg: backdrop[mode].chromeBg };
       for (const palette of Object.values(themeTokens)) {
         const accent = deriveAccentTokens(palette[mode], components, mode);
+        expect(ratio(accent.chromeText, components.chromeBg), `${accent.chromeText} on chrome ${components.chromeBg}`).toBeGreaterThanOrEqual(4.5);
         for (const bg of [components.surface, components.pageShellBg, components.controlBg, components.buttonSecondaryBg, accent.softBg]) {
           expect(ratio(accent.text, bg), `${accent.text} on ${bg}`).toBeGreaterThanOrEqual(4.5);
           expect(ratio(accent.color, bg), `${accent.color} on ${bg}`).toBeGreaterThanOrEqual(3);
@@ -27,6 +28,16 @@ it.each(["light", "dark"] as const)("keeps accent text, selected marks, surfaces
         expect(ratio(accent.thumbText, accent.thumb)).toBeGreaterThanOrEqual(4.5);
         expect(ratio(accent.checkedThumbText, accent.checkedThumb)).toBeGreaterThanOrEqual(4.5);
       }
+    }
+  }
+});
+
+it.each(["light", "dark"] as const)("keeps link hover shades readable on custom chrome backgrounds in %s mode", (mode) => {
+  for (const background of ["#9482b3", "#000000", "#ffffff", "#777777", "#00ff00", "#0000ff"]) {
+    for (const color of ["#a6535c", "#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff"]) {
+      const components = { ...themeTokens.primary[mode], chromeBg: background };
+      const accent = deriveAccentTokens(deriveThemeFromColor(color, mode), components, mode);
+      expect(ratio(accent.chromeText, background), `${accent.chromeText} on ${background}`).toBeGreaterThanOrEqual(4.5);
     }
   }
 });

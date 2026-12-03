@@ -1,5 +1,5 @@
 import { normalizeHexColor, isThemeName, type ThemeMode, type ThemeName } from "../theme/theme";
-import type { FontStyleName } from "../system/fonts";
+import { isFontStyleName, type FontStyleName } from "../system/fonts";
 
 export type DemoSize = "small" | "medium" | "large";
 export type DemoDensity = "comfortable" | "compact";
@@ -17,7 +17,8 @@ export interface DemoPreferenceValues {
 }
 
 export const preferencesStorageKey = "moxule-components.demo.preferences";
-const defaults: DemoPreferenceValues = { mode: "light", theme: "primary", fontStyle: "playful", size: "medium", density: "comfortable" };
+const defaults: DemoPreferenceValues = { mode: "light", theme: "primary", fontStyle: "clear", size: "medium", density: "comfortable" };
+const fontAliases = new Map<string, FontStyleName>([["gudea", "clear"], ["nunito-sans", "playful"], ["dm-sans", "stark"], ["manrope", "bizarre"]]);
 
 export function loadSessionPreferences(): DemoPreferenceValues {
   try {
@@ -32,7 +33,9 @@ export function loadSessionPreferences(): DemoPreferenceValues {
       ...(typeof values.customColor === "string" && normalizeHexColor(values.customColor) ? { customColor: normalizeHexColor(values.customColor) } : {}),
       mode: values.mode === "light" || values.mode === "dark" ? values.mode : defaults.mode,
       theme: typeof values.theme === "string" && isThemeName(values.theme) ? values.theme : defaults.theme,
-      fontStyle: ["clear", "playful", "stark", "bizarre"].includes(values.fontStyle as string) ? values.fontStyle as FontStyleName : defaults.fontStyle,
+      fontStyle: typeof values.fontStyle === "string"
+        ? isFontStyleName(values.fontStyle) ? values.fontStyle : fontAliases.get(values.fontStyle) ?? defaults.fontStyle
+        : defaults.fontStyle,
       size: values.size === "small" || values.size === "medium" || values.size === "large" ? values.size : defaults.size,
       density: values.density === "comfortable" || values.density === "compact" ? values.density : defaults.density
     };

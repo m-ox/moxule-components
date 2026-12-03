@@ -9,6 +9,9 @@ Expected props:
 - onChange (required): callback receiving the selected value string.
 - sx (optional): style override object applied before style.
 - class (optional): additional class string merged with className.
+- label / description / error / reserveErrorSpace: optional shared FormField
+  wrapper, associated label/hint/error, and reserved feedback space.
+- ref targets the native select, including inside the optional field wrapper.
 
 Inherited props:
 - Standard select HTML attributes via SelectHTMLAttributes<HTMLSelectElement>.
@@ -17,5 +20,7 @@ Inherited props:
 Notes:
 - Dropdown renders as a `<select>` element.
 - The component has no decorative border, with theme-aware background/text colors and a visible focus ring.
+- When wrapped as a form field, its resting and hover backgrounds match the
+  shared text inputs and comboboxes, including inside cards.
 
 Options may include disabled: true to display an unavailable option.

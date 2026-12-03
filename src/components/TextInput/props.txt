@@ -6,7 +6,50 @@ error marks the input invalid and is announced as an alert.
 Supports native input props, controlled value/onChange or defaultValue, name,
 form, validation, disabled/readOnly, and an input ref. type defaults to text.
 class/className and sx/style apply to the input. Styles inherit themes and font
-scaling, with flat fills, diagonal corners, soft hover, and rounded focus.
+scaling, with flat fills, uniform 12px corners, soft hover, and rounded focus.
+Uses --mx-control-radius; embedded actions use --mx-inset-radius (8px).
+The field focus ring appears while the input is focused. Embedded actions show
+their own keyboard focus ring without also outlining the whole field.
+
+- passwordToggle: when type="password", adds an accessible Show/Hide button.
+  It changes visibility without changing the password or submitting the form.
+- clearable: adds a clear button when editable content is present. Clearing
+  triggers the native onChange path and returns focus to the input.
+- search: renders a native search input with a decorative magnifying-glass icon
+  and a search keyboard action hint. type="search" also supplies the icon.
+  An explicit prefix or enterKeyHint overrides its corresponding default.
+  Use clearable separately to add the shared clear button. Numeric dataType takes
+  precedence over search. Filtering/submission remain with the consuming form.
+- prefix / suffix: decorative, noninteractive content beside the input. These
+  are aria-hidden; put meaningful units/instructions in label or description too.
+- dataType: text (default), integer, decimal, or currency. Native type remains
+  available for email, password, search, date, etc. Numeric data types render a
+  text input with a numeric/decimal keyboard hint and locale-aware parsing.
+- currency: ISO currency code, default USD. Used by dataType="currency".
+- locale: Intl.NumberFormat locale, default en-US.
+- fractionDigits: optional Intl minimum/maximum fraction digits override.
+- value / defaultValue: string, number, or null. For numeric fields, use numeric
+  values and onValueChange(number | null). Empty input produces null. Values use
+  JavaScript numbers. Native onChange still receives the user's display draft.
+- onValueChange: numeric callback while editing and after normalization on blur.
+  Incomplete/invalid drafts stay visible and do not replace the last numeric value.
+- stepper: numeric fields gain Increase/Decrease buttons, ArrowUp/ArrowDown,
+  spinbutton semantics, and min/max limits. step defaults to 1 for these actions.
+
+Numeric formatting returns on blur, preserving decimal drafts while focused.
+Currency rounds using Intl's currency precision (or fractionDigits). A named
+numeric field submits one canonical number string, never the currency symbol or
+group separators. Blank/invalid drafts submit an empty string; native validity
+blocks invalid numeric formats and min/max/step violations. The error appears on
+blur; an explicit error prop takes precedence. Numeric fields honor disabled,
+readOnly, external form association, and native form reset.
+
+Examples:
+<TextInput label="Search" search clearable />
+<TextInput label="Password" type="password" passwordToggle />
+<TextInput label="Budget" dataType="currency" currency="USD"
+  value={budget} onValueChange={setBudget} name="budget" />
+<TextInput label="Quantity" dataType="integer" min={0} max={20} step={1} stepper />
 
 Resting fill uses the theme surface on pages and the inset page color inside
 cards, so the control stays distinct from its surrounding surface. Focus and

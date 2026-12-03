@@ -1,0 +1,22 @@
+Badge Props
+
+- children (required): badge label/content.
+- color: a theme palette (primary, secondary, tertiary, blue, red, green, purple,
+  pink) or a three/six-digit hex color, such as #abc or #5f4a89. Defaults to the
+  surrounding palette. Invalid colors fall back to that palette too.
+- Native span props, span ref, sx/style, class/className apply to the badge.
+
+A compact informational span with a flat tinted fill, paired readable text,
+no decorative border/shadow, and the shared --mx-inset-radius (8px).
+Inherits typography and --mx-font-scale. Colors follow light/dark mode; custom
+hex colors use the same palette derivation as ThemeProvider. Named palettes use
+generated stylesheet rules. Explicit custom colors use CSS variable overrides.
+--mx-badge-bg and --mx-badge-text allow direct fill/text overrides.
+
+Badges do not add a tab stop, button behavior or live announcement. Native props
+such as aria-label, role=status, or aria-live are available when needed. A rounded
+focus indicator is provided for explicit tabIndex use.
+
+<Badge color="green">Published</Badge>
+<Badge color="purple">Design</Badge>
+<Badge color="#c97b98">Custom color</Badge>

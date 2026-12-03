@@ -4,8 +4,15 @@ Component: Toggle
 Source: src/components/Toggle/Toggle.tsx
 
 Expected props:
-- checked (required): boolean state of the toggle.
-- onCheckedChange (required): callback receiving the next checked value.
+- checked: controlled boolean state. Omit for an uncontrolled switch.
+- defaultChecked: uncontrolled initial state, default false.
+- onCheckedChange: callback receiving the next checked value.
+- name / value / form: named switches submit value (default "on") only when
+  checked, through a visually hidden native checkbox. Disabled switches are
+  excluded. External forms and uncontrolled native form reset are supported.
+- required: native checked-state validation; invalid submission focuses the
+  visible switch. Controlled owners handle reset by updating checked themselves.
+- description / error / reserveErrorSpace: shared associated hint/error feedback.
 - ariaLabel (optional): accessible label announced by assistive technologies.
   Default: visible label text, or "Toggle" if no label is supplied.
 - label (optional): visible, clickable label associated with the switch.

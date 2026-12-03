@@ -25,5 +25,6 @@ function themeStyles(): Plugin {
 }
 
 export default defineConfig({
+  build: { outDir: "demo-dist" },
   plugins: [themeStyles(), react()]
 });

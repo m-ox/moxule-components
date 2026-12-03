@@ -6,6 +6,7 @@ import {
   type ReactNode
 } from "react";
 import { Checkbox } from "../Checkbox/Checkbox";
+import { FieldFeedback, RequiredMarker, fieldDescription, hasFieldError } from "../FormField/FormField";
 
 export interface CheckboxOption {
   label: ReactNode;
@@ -19,6 +20,8 @@ export interface CheckboxGroupProps
   legend: ReactNode;
   options: readonly CheckboxOption[];
   description?: ReactNode;
+  error?: ReactNode;
+  reserveErrorSpace?: boolean;
   value?: readonly string[];
   defaultValue?: readonly string[];
   onChange?: (value: string[]) => void;
@@ -30,6 +33,7 @@ export const CheckboxGroup = forwardRef<HTMLFieldSetElement, CheckboxGroupProps>
   legend,
   options,
   description,
+  error, reserveErrorSpace,
   name,
   value,
   defaultValue,
@@ -46,7 +50,7 @@ export const CheckboxGroup = forwardRef<HTMLFieldSetElement, CheckboxGroupProps>
   const generatedId = useId();
   const groupName = name ?? `mx-checkbox-group-${generatedId}`;
   const descriptionId = description != null ? `${generatedId}-description` : undefined;
-  const describedBy = [descriptionId, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  const describedBy = fieldDescription(generatedId, description, error, ariaDescribedBy);
 
   return (
     <fieldset
@@ -57,9 +61,10 @@ export const CheckboxGroup = forwardRef<HTMLFieldSetElement, CheckboxGroupProps>
       form={form}
       className={["mx-checkbox-group", className, classProp].filter(Boolean).join(" ")}
       aria-describedby={describedBy}
+      aria-invalid={hasFieldError(error) ? true : props["aria-invalid"]}
       style={{ ...sx, ...style }}
     >
-      <legend className="mx-checkbox-group-legend">{legend}</legend>
+      <legend className="mx-checkbox-group-legend">{legend}{options.some((option) => option.required) ? <RequiredMarker /> : null}</legend>
       {descriptionId ? <p id={descriptionId} className="mx-checkbox-group-description">{description}</p> : null}
       <div className="mx-checkbox-group-options">
         {options.map((option) => (
@@ -88,6 +93,7 @@ export const CheckboxGroup = forwardRef<HTMLFieldSetElement, CheckboxGroupProps>
           />
         ))}
       </div>
+      <FieldFeedback id={generatedId} label={legend} error={error} reserveErrorSpace={reserveErrorSpace} />
     </fieldset>
   );
 });

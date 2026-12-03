@@ -6,6 +6,8 @@ Popover Props
 - open / onOpenChange: optional controlled visibility.
 - defaultOpen: initial uncontrolled visibility (false by default).
 - align: start (default) or end relative to the trigger.
+- tail: optional curved speech-bubble pointer (default false). Points toward the trigger,
+  follows viewport clamping, and flips with the panel. Long content still scrolls.
 - className / style: panel overrides.
 
 Opening focuses the first control, or the dialog when there are no controls.
@@ -17,4 +19,6 @@ scroll, resize, or panel size changes. A transformed ancestor may establish a
 fixed-position containing block; avoid placing the trigger inside one.
 Exit fades for 160ms; reduced motion removes immediately. Closing panels are inert.
 A soft shadow beneath the panel distinguishes floating content from the
-underlying surface. DropdownMenu shares this treatment.
+underlying surface. DropdownMenu and UserMenu share this treatment, including
+the panel shape. --mx-overlay-shadow is shared with other floating surfaces and
+adapts to light/dark mode; override it or ThemeProvider's customTokens.overlayShadow.

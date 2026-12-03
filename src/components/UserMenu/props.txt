@@ -1,0 +1,39 @@
+UserMenu Props
+
+Component: UserMenu
+Source: src/components/UserMenu/UserMenu.tsx
+
+- items (required): readonly UserMenuItem[] with { id, label, icon?, disabled?,
+  onSelect?, separatorBefore? }. IDs must be unique. Shares DropdownMenuItem's
+  action API; separatorBefore inserts a decorative Spacer line between groups.
+- icon: decorative React content inside the circular trigger. Accepts an SVG,
+  an avatar image, or initials; defaults to a person icon. Do not pass buttons,
+  links, or other interactive content. Images should use an empty alt attribute.
+- avatar: Avatar props other than size/decorative, such as { src, name, initials,
+  imageProps }. Uses the shared Avatar component, including photo error fallback.
+  A photo takes precedence; icon supplies a custom fallback. Without a photo,
+  icon overrides avatar.icon. Avatar color defaults to triggerProps.color when
+  supplied. Avatar content stays decorative inside the named menu button.
+- label: accessible name for both trigger and menu; defaults to "User menu".
+- onSelect(id): called after an item's onSelect action.
+- align: "end" (default) or "start" relative to the trigger.
+- tail: optional curved speech-bubble pointer toward the avatar (default false). Follows
+  the trigger when clamped to the viewport, and flips when the menu opens above.
+- open / onOpenChange, defaultOpen: controlled or uncontrolled visibility.
+- triggerProps: native Button props and styling overrides, including disabled,
+  color, className/class, sx/style, and event handlers. The component supplies
+  children, icon, iconPosition, variant, and aria-label. size scales trigger text;
+  the circular control keeps a minimum 44px target and follows --mx-font-scale.
+- className / style: dropdown panel overrides, matching DropdownMenu.
+
+The trigger has a solid theme fill, rounded keyboard focus indicator, and no
+decorative border or shadow. Avatar images fill and crop within the circle;
+icons and initials are centered. Give label a useful name such as "Alex's menu".
+The dropdown panel shares Popover and DropdownMenu's rounded shape and soft
+overlay shadow, controlled by --mx-overlay-shadow.
+
+Uses DropdownMenu for opening, positioning, keyboard navigation, typeahead,
+disabled items, focus restoration, outside dismissal, and reduced-motion exits.
+Enter/Space or click opens. ArrowDown/ArrowUp opens at the first/last enabled
+item. Escape closes and restores trigger focus. Selection restores focus before
+calling actions so routing or dialog actions can choose the next focus target.

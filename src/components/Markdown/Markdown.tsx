@@ -17,7 +17,7 @@ export function Markdown({ children, sx, class: classProp, className, style, ...
         remarkPlugins={[remarkGfm]}
         skipHtml
         components={{
-          a: ({ node, children: content, ...linkProps }) => <Link {...linkProps} color={undefined}>{content}</Link>,
+          a: ({ node, children: content, ...linkProps }) => <Link {...linkProps} color={undefined} underline="always">{content}</Link>,
           img: ({ node, ...imageProps }) => <Image {...imageProps} alt={imageProps.alt ?? ""} loading="lazy" />
         }}
       >{children}</ReactMarkdown>

@@ -1,0 +1,38 @@
+Form / FormGrid
+
+Form is a native form with reusable layout defaults.
+- children (required): form content.
+- compact: tighter field/row spacing and no reserved feedback rows. Defaults to false.
+- errorDisplay: "tooltip" or "inline". Defaults to "tooltip" when compact,
+  otherwise "inline". Tooltip errors use a focusable circled exclamation inside
+  the control (beside the options for choice groups). Hover or focus reveals the
+  message; Escape dismisses it. Messages remain associated with their controls
+  and announced to screen readers. Inline errors appear below their fields.
+- All native form props, events, and form ref are preserved, including action,
+  method, noValidate, onSubmit, and onReset. Validation/submission stay app-owned.
+- sx/style and class/className apply to the form.
+
+FormGrid is a native fieldset inside a responsive container.
+- children (required): fields and control groups.
+- columns: 1 (default), 2, or 3. Three columns become two below 56rem; any grid
+  becomes one column below 38rem of its own container, including in narrow cards.
+- legend: optional native legend for a logical group.
+- disabled and all native fieldset props, events, and fieldset ref are preserved.
+- sx/style and class/className apply to the fieldset.
+
+Fields align at the top rather than stretching internal label/control gaps.
+Controls keep their normal font size and target height. In compact forms,
+reserveErrorSpace does not keep empty feedback rows. Tooltip errors never reserve
+rows. Use errorDisplay="inline" to show messages below fields instead.
+
+<Form compact onSubmit={handleSubmit}>
+  <FormGrid columns={2}>
+    <TextInput label="Name" name="name" required />
+    <TextInput label="Email" name="email" type="email" required />
+  </FormGrid>
+  <Button type="submit">Save</Button>
+</Form>
+
+Use --mx-form-gap, --mx-form-column-gap, --mx-field-gap and
+--mx-field-feedback-min-size for explicit spacing overrides. Native validation,
+FormData, keyboard focus, reset, theme typography and font scaling are preserved.

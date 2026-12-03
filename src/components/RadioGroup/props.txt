@@ -7,6 +7,8 @@ Source: src/components/RadioGroup/RadioGroup.tsx
 - options (required): readonly list of { label: ReactNode, value: string, disabled?: boolean }.
   Each option value must be unique within the group.
 - description (optional): group hint automatically associated via aria-describedby.
+- error / reserveErrorSpace: shared error feedback, aria-invalid and associated
+  error text; native fieldset/legend grouping remains intact.
 - name (optional): shared native radio name for form submission; generated when omitted.
 - value (optional): controlled selected option value.
 - defaultValue (optional): initial uncontrolled selection, with native form reset behavior.

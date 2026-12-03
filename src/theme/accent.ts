@@ -3,6 +3,7 @@ import type { ThemeMode, ThemeTokens } from "./theme";
 
 export interface AccentTokens {
   text: string;
+  chromeText: string;
   color: string;
   softBg: string;
   softText: string;
@@ -56,6 +57,7 @@ export function deriveAccentTokens(palette: ThemeTokens, components: ThemeTokens
   return {
     sunThumb, sunThumbText: ink(sunThumb), moonThumb, moonThumbText: ink(moonThumb),
     text: readable(palette.buttonGhostText, backgrounds, 4.5, target),
+    chromeText: readable(palette.buttonGhostText, [components.chromeBg], 4.5, ink(components.chromeBg) === "#ffffff" ? 255 : 0),
     color: readable(palette.buttonPrimaryBg, backgrounds, 3, target),
     softBg, softText: readable(components.text, [softBg], 4.5, target),
     thumb, thumbText: ink(thumb), checkedThumb, checkedThumbText: ink(checkedThumb)
@@ -69,6 +71,7 @@ export function toAccentCssVariables(tokens: AccentTokens): CSSProperties {
     "--mx-accent-moon-thumb": tokens.moonThumb,
     "--mx-accent-moon-thumb-text": tokens.moonThumbText,
     "--mx-accent-text": tokens.text,
+    "--mx-accent-chrome-text": tokens.chromeText,
     "--mx-accent-color": tokens.color,
     "--mx-accent-soft-bg": tokens.softBg,
     "--mx-accent-soft-text": tokens.softText,

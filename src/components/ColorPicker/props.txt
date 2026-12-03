@@ -20,14 +20,10 @@ Only the hex input uses name, preventing duplicate form values.
 
 A three- or six-digit value is supported, with optional #. This is an opaque RGB
 picker; alpha is not supported. Native picker appearance varies by browser/OS.
-Includes a theme-aware hex field, asymmetric swatch corners, and keyboard focus.
-
-The swatch includes a small decorative paintbrush, automatically black or white
-for contrast with the selected color. It does not intercept pointer or keyboard
-interaction with the native picker and is hidden from assistive technology.
+Includes a theme-aware hex field, shared 12px control corners, and keyboard focus.
 
 - showHexInput (optional, default true): false renders just the native swatch and
-  paintbrush. Its label is used as an accessible name, with no visible hex field.
+  uses its label as an accessible name, with no visible hex field.
   In this mode the ref, name and native input props target the color input itself.
   Description/error associations and reserved error space are supported in both
   modes. Theme settings use this mode next to a preset dropdown and Apply button.

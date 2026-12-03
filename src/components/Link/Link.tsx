@@ -18,6 +18,7 @@ import type { ThemeName } from "../../theme/theme";
 
 interface LinkBaseProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "color"> {
   color?: ThemeName | "inherit";
+  underline?: "hover" | "always";
   sx?: CSSProperties;
   class?: string;
 }
@@ -56,6 +57,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({
   asChild = false,
   children,
   color,
+  underline = "hover",
   sx,
   class: classProp,
   className,
@@ -74,6 +76,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({
   const linkProps = {
     ...props,
     "data-mx-color": color,
+    "data-mx-underline": underline,
     "data-mx-color-mode": color && color !== "inherit" ? mode : undefined
   };
 

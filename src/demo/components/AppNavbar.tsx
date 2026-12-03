@@ -1,11 +1,9 @@
 import { Link as RouterLink } from "react-router-dom";
-import { Breadcrumbs, Image, Link, ThemeToggle, Toolbar, type BreadcrumbItem } from "../../index";
-import { useDemoPreferences } from "../DemoProvider";
-import logoUrl from "../favicon.ico";
-import { AppMenu } from "./AppMenu";
+import { Breadcrumbs, Image, Link, Toolbar, type BreadcrumbItem } from "../../index";
+import logoUrl from "../assets/favicon.ico";
+import { AppUserMenu } from "./AppUserMenu";
 
 export function AppNavbar({ breadcrumbs }: { breadcrumbs: readonly BreadcrumbItem[] }) {
-  const { setMode } = useDemoPreferences();
   return (
     <div className="mx-demo-app-header">
       <Toolbar
@@ -18,7 +16,11 @@ export function AppNavbar({ breadcrumbs }: { breadcrumbs: readonly BreadcrumbIte
             </RouterLink>
           </Link>
         }
-        right={<div className="mx-demo-navbar-actions"><ThemeToggle onModeChange={setMode} /><AppMenu /></div>}
+        right={
+          <div className="mx-demo-navbar-actions">
+            <AppUserMenu />
+          </div>
+        }
       />
       <div className="mx-demo-breadcrumbs-layout">
         <Breadcrumbs items={breadcrumbs} renderLink={(item) => <RouterLink to={item.href!}>{item.label}</RouterLink>} />

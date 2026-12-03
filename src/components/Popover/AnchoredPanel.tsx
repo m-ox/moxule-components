@@ -8,11 +8,12 @@ export interface AnchoredPanelProps {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   align?: "start" | "end";
+  tail?: boolean;
   className?: string;
   style?: CSSProperties;
 }
 
-export function AnchoredPanel({ trigger, children, open: controlled, defaultOpen = false, onOpenChange, align = "start", className, style, label, menu = false, onPanelKeyDown }: AnchoredPanelProps & { label: string; menu?: boolean; onPanelKeyDown?: (event: KeyboardEvent<HTMLDivElement>, close: () => void) => void }) {
+export function AnchoredPanel({ trigger, children, open: controlled, defaultOpen = false, onOpenChange, align = "start", tail = false, className, style, label, menu = false, onPanelKeyDown }: AnchoredPanelProps & { label: string; menu?: boolean; onPanelKeyDown?: (event: KeyboardEvent<HTMLDivElement>, close: () => void) => void }) {
   const [localOpen, setLocalOpen] = useState(defaultOpen);
   const open = controlled ?? localOpen;
   const [present, setPresent] = useState(open);
@@ -22,6 +23,7 @@ export function AnchoredPanel({ trigger, children, open: controlled, defaultOpen
   const firstFocus = useRef("first");
   const id = useId();
   const [position, setPosition] = useState<CSSProperties>({});
+  const [side, setSide] = useState<"top" | "bottom">("bottom");
   const change = useCallback((next: boolean, restore = false) => {
     if (controlled === undefined) setLocalOpen(next);
     onOpenChange?.(next);
@@ -44,8 +46,11 @@ export function AnchoredPanel({ trigger, children, open: controlled, defaultOpen
       const box = panel.current?.getBoundingClientRect();
       if (!anchor || !box) return;
       const left = Math.max(12, Math.min(align === "end" ? anchor.right - box.width : anchor.left, window.innerWidth - box.width - 12));
-      const top = anchor.bottom + box.height + 20 > window.innerHeight && anchor.top > box.height + 12 ? anchor.top - box.height - 8 : Math.min(anchor.bottom + 8, Math.max(12, window.innerHeight - box.height - 12));
-      setPosition({ left, top });
+      const gap = tail ? 12 : 8;
+      const above = anchor.bottom + box.height + gap + 12 > window.innerHeight && anchor.top > box.height + gap + 12;
+      const top = above ? anchor.top - box.height - gap : Math.min(anchor.bottom + gap, Math.max(12, window.innerHeight - box.height - 12));
+      setSide(above ? "top" : "bottom");
+      setPosition({ left, top, ...(tail ? { "--mx-anchored-tail-x": `${Math.max(20, Math.min(anchor.left + anchor.width / 2 - left, box.width - 20))}px` } : {}) } as CSSProperties);
     };
     update();
     const options = panel.current.querySelectorAll<HTMLElement>(menu ? '[role="menuitem"]:not(:disabled)' : 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]');
@@ -55,7 +60,7 @@ export function AnchoredPanel({ trigger, children, open: controlled, defaultOpen
     const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(update);
     observer?.observe(panel.current);
     return () => { window.removeEventListener("resize", update); window.removeEventListener("scroll", update, true); observer?.disconnect(); };
-  }, [open, present, align, menu]);
+  }, [open, present, align, menu, tail]);
 
   useEffect(() => {
     if (!open) return;
@@ -92,9 +97,9 @@ export function AnchoredPanel({ trigger, children, open: controlled, defaultOpen
       }
     })}
     {(open || present) && <div ref={(node) => { panel.current = node; if (node) { if (open) node.removeAttribute("inert"); else node.setAttribute("inert", ""); } }} id={id} role={menu ? "menu" : "dialog"} aria-label={label} aria-hidden={!open || undefined} tabIndex={-1}
-      className={["mx-anchored-panel", menu ? "mx-dropdown-menu" : "mx-popover", className].filter(Boolean).join(" ")} data-mx-state={open ? "open" : "closing"} style={{ ...position, ...style }}
+      className={["mx-anchored-panel", menu ? "mx-dropdown-menu" : "mx-popover", className].filter(Boolean).join(" ")} data-mx-state={open ? "open" : "closing"} data-mx-side={side} data-mx-tail={tail || undefined} style={{ ...position, ...style }}
       onKeyDown={(event) => onPanelKeyDown?.(event, () => change(false, true))}>
-      {children}
+      {tail ? <div className="mx-anchored-content">{children}</div> : children}
     </div>}
   </div>;
 }

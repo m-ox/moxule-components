@@ -3,6 +3,8 @@ import { Link as RouterLink, MemoryRouter, useLocation } from "react-router-dom"
 import { App } from "./App";
 import { preferencesStorageKey } from "./preferences";
 import { blogMarkdownStorageKey } from "./pages/WritingComponents/sections/MarkdownEditorExample";
+import { appSubpages } from "./navigation/pages";
+import { fontFamilyLabels, fontStyleLabels, fontStyleNames, fontStyleTokens } from "../system/fonts";
 
 beforeEach(() => {
   sessionStorage.removeItem(preferencesStorageKey);
@@ -16,6 +18,10 @@ function renderApp(initialEntries = ["/"]) {
   return render(<MemoryRouter initialEntries={initialEntries}><App /><RouterLink to="/missing-page">Missing page</RouterLink><LocationProbe /></MemoryRouter>);
 }
 function footerLink(name: string) { return within(screen.getByRole("contentinfo")).getByRole("link", { name }); }
+function navigateFromUserMenu(name: string) {
+  fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "User menu" }));
+  fireEvent.click(within(screen.getByRole("menu", { name: "User menu" })).getByRole("menuitem", { name }));
+}
 
 function applyPreset(name: string, value: string) {
   const form = within(screen.getByRole("form", { name }));
@@ -33,6 +39,10 @@ it("keeps Dashboard lean and links to all six component groups", () => {
   const groups = within(screen.getByRole("navigation", { name: "Component groups" }));
   expect(groups.getAllByRole("article")).toHaveLength(6);
   expect(groups.getAllByRole("link")).toHaveLength(6);
+  for (const link of groups.getAllByRole("link")) {
+    expect(link).toHaveAttribute("data-mx-underline", footerLink("Creative").getAttribute("data-mx-underline"));
+  }
+  expect(screen.getByRole("link", { name: "Preferences" })).toHaveAttribute("data-mx-underline", "always");
   expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Try button" })).not.toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: "Theme Color Preview" })).not.toBeInTheDocument();
@@ -55,6 +65,12 @@ it.each([
   const trail = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
   expect(trail.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/");
   expect(trail.getByText(title)).toHaveAttribute("aria-current", "page");
+  if (path === "creative") {
+    const badges = within(screen.getByRole("article", { name: "Badge examples" }));
+    expect(badges.getByText("Published")).toHaveAttribute("data-mx-color", "green");
+    expect(badges.getByText("Design")).toHaveAttribute("data-mx-color", "purple");
+    expect(badges.getByText("Custom color").style.getPropertyValue("--mx-badge-bg")).not.toBe("");
+  }
   if (path !== "creative") expect(screen.queryByRole("heading", { name: "Theme Color Preview" })).not.toBeInTheDocument();
   if (path !== "form") expect(screen.queryByRole("button", { name: "Try button" })).not.toBeInTheDocument();
 });
@@ -77,22 +93,65 @@ it("lets Image handle the toolbar logo fallback", () => {
   expect(logo.tagName).toBe("SPAN"); expect(logo).toHaveTextContent("M");
 });
 
-it("keeps the form toggle independent of the navbar mode toggle", () => {
+it("demonstrates shared avatars and an accessible overflow group in Creative", () => {
+  renderApp(["/creative-components"]);
+  const avatarCard = within(screen.getByRole("article", { name: "Avatar" }));
+  const avatar = avatarCard.getByRole("img", { name: "Morgan Lane" });
+  expect(avatar.querySelector("img")).toBeInTheDocument();
+  fireEvent.click(avatarCard.getByRole("button", { name: "Show initials" }));
+  expect(avatar.querySelector("img")).toBeNull();
+  expect(avatar).toHaveTextContent("ML");
+  fireEvent.click(avatarCard.getByRole("button", { name: "Show photo" }));
+  expect(avatar.querySelector("img")).toBeInTheDocument();
+  const group = screen.getByRole("group", { name: "Project contributors" });
+  const count = within(group).getByRole("button", { name: "Show 3 more people" });
+  fireEvent.click(count);
+  const popup = screen.getByRole("dialog", { name: "More people" });
+  expect(popup).toHaveTextContent("Sam Rivera");
+  expect(popup).toHaveTextContent("Casey Chen");
+  expect(popup).toHaveTextContent("Taylor Singh");
+  fireEvent.keyDown(popup, { key: "Escape" });
+  expect(count).toHaveFocus();
+  fireEvent.click(screen.getByRole("switch", { name: "Overlap avatars" }));
+  expect(group).not.toHaveAttribute("data-mx-overlap");
+});
+
+it("defaults to Clear/Gudea and previews each vibe in its own heading, text and control family", () => {
+  const { container } = renderApp(["/creative-components"]);
+  const root = container.querySelector(".mx-demo")!;
+  expect(root).toHaveAttribute("data-mx-font-style", "clear");
+  expect(getComputedStyle(root).getPropertyValue("--mx-font-body")).toBe('"Gudea", sans-serif');
+  const preview = within(screen.getByRole("region", { name: "Font Style Preview" }));
+  for (const font of fontStyleNames) {
+    const card = preview.getByRole("article", { name: fontStyleLabels[font] });
+    expect(card).toHaveTextContent(fontFamilyLabels[font]);
+    expect(getComputedStyle(card).getPropertyValue("--mx-font-display")).toBe(fontStyleTokens[font].fontDisplay);
+    expect(getComputedStyle(card).getPropertyValue("--mx-font-body")).toBe(fontStyleTokens[font].fontBody);
+    fireEvent.click(within(card).getByRole("button"));
+    expect(root).toHaveAttribute("data-mx-font-style", font);
+    expect(getComputedStyle(root).getPropertyValue("--mx-font-body")).toBe(fontStyleTokens[font].fontBody);
+    expect(within(card).getByRole("button", { name: "Selected" })).toBeInTheDocument();
+  }
+  navigateFromUserMenu("Preferences");
+  expect(screen.getByRole("combobox", { name: "Font style" })).toHaveValue("bizarre");
+});
+
+it.each(["light", "dark"])("keeps the form toggle independent of the saved %s mode", (mode) => {
+  sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ mode }));
   const { container } = renderApp(["/form-components"]);
   const examples = within(screen.getByRole("article", { name: "Toggle" }));
   fireEvent.click(examples.getByText("Enable sound"));
   const sound = examples.getByRole("switch", { name: "Enable sound" });
   expect(sound).toHaveAttribute("aria-checked", "true");
   expect(examples.getByRole("switch", { name: "Unavailable option" })).toBeDisabled();
-  fireEvent.click(within(screen.getByRole("banner")).getByRole("switch", { name: "Toggle dark mode" }));
-  expect(container.querySelector(".mx-demo")).toHaveAttribute("data-mx-mode", "dark");
+  expect(container.querySelector(".mx-demo")).toHaveAttribute("data-mx-mode", mode);
   expect(sound).toHaveAttribute("aria-checked", "true");
 });
 
 it("preserves global size, density, font and theme preferences across grouped pages", () => {
   const { container } = renderApp(["/creative-components"]);
   applyPreset("Component theme", "pink");
-  fireEvent.click(screen.getByRole("button", { name: "Use clear" }));
+  fireEvent.click(screen.getByRole("button", { name: "Use Playful" }));
   fireEvent.click(footerLink("Forms"));
   const demo = container.querySelector(".mx-demo") as HTMLElement;
   const fontScale = () => Number(getComputedStyle(demo).getPropertyValue("--mx-font-scale"));
@@ -107,13 +166,14 @@ it("preserves global size, density, font and theme preferences across grouped pa
   expect(within(screen.getByRole("button", { name: "Try button" }).closest("article")!).getByRole("status")).toHaveTextContent("Button pressed 1 time.");
   fireEvent.click(screen.getByRole("checkbox", { name: "Enable notifications" }));
   expect(screen.getByRole("checkbox", { name: "Enable notifications" })).toBeChecked();
-  fireEvent.click(screen.getByRole("switch", { name: "Toggle dark mode" }));
+  navigateFromUserMenu("Preferences");
+  fireEvent.click(screen.getByRole("switch", { name: "Dark mode" }));
   fireEvent.click(screen.getByRole("link", { name: "Missing page" }));
   expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
-  fireEvent.click(within(screen.getByRole("banner")).getByRole("link"));
+  fireEvent.click(within(screen.getByRole("banner")).getByRole("link", { name: /Moxules logo/ }));
   expect(screen.getByRole("heading", { level: 1, name: "Dashboard" })).toBeInTheDocument();
   expect(demo).toHaveAttribute("data-mx-theme", "pink");
-  expect(demo).toHaveAttribute("data-mx-font-style", "clear");
+  expect(demo).toHaveAttribute("data-mx-font-style", "playful");
   expect(demo).toHaveAttribute("data-mx-mode", "dark");
   fireEvent.click(footerLink("Forms"));
   expect(screen.getByRole("combobox", { name: "Size" })).toHaveValue("large");
@@ -122,7 +182,7 @@ it("preserves global size, density, font and theme preferences across grouped pa
   expect(getComputedStyle(demo).getPropertyValue("--mx-demo-grid-gap")).toBe(gap);
 });
 
-it("keeps home breadcrumbs above the page and the logo as the only navbar link", () => {
+it("keeps home breadcrumbs above the page and opens Preferences from the navbar user menu", () => {
   renderApp();
   const trail = screen.getByRole("navigation", { name: "Breadcrumb" });
   expect(screen.getByRole("banner").parentElement).toContainElement(trail);
@@ -130,28 +190,38 @@ it("keeps home breadcrumbs above the page and the logo as the only navbar link",
   expect(within(trail).getAllByRole("listitem")).toHaveLength(1);
   const header = within(screen.getByRole("banner"));
   expect(header.getAllByRole("link")).toHaveLength(1);
-  expect(header.getByRole("link")).toHaveAttribute("href", "/");
+  expect(header.getByRole("link", { name: /Moxules logo/ })).toHaveAttribute("href", "/");
+  const trigger = header.getByRole("button", { name: "User menu" });
+  expect(header.getAllByRole("button")).toEqual([trigger]);
+  expect(header.queryByRole("switch")).not.toBeInTheDocument();
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  const menu = within(screen.getByRole("menu", { name: "User menu" }));
+  expect(menu.queryByRole("menuitem", { name: "Dashboard" })).not.toBeInTheDocument();
+  expect(menu.getByRole("menuitem", { name: "Creative Components" })).toHaveFocus();
+  fireEvent.keyDown(document.activeElement!, { key: "End" });
+  const preferences = menu.getByRole("menuitem", { name: "Preferences" });
+  expect(preferences.previousElementSibling).toHaveClass("mx-spacer");
+  expect(preferences.previousElementSibling).toHaveAttribute("data-mx-line", "true");
+  expect(preferences).toHaveFocus();
+  fireEvent.click(preferences);
+  expect(screen.getByTestId("location")).toHaveTextContent("/preferences");
+  expect(screen.getByRole("heading", { level: 1, name: "Preferences" })).toBeInTheDocument();
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  expect(trigger).toHaveFocus();
 });
 
-it("navigates through the right-side menu with all component groups", () => {
-  vi.useFakeTimers();
-  try {
-    renderApp();
-    const navbar = within(screen.getByRole("banner"));
-    const trigger = navbar.getByRole("button", { name: "Open menu" });
-    expect(trigger.closest(".mx-demo-navbar-actions")).toBe(navbar.getByRole("switch", { name: "Toggle dark mode" }).parentElement);
-    act(() => trigger.focus()); fireEvent.click(trigger);
-    const drawer = screen.getByRole("dialog", { name: "Menu" });
-    expect(drawer).toHaveAttribute("data-mx-side", "right");
-    expect(trigger).toHaveAttribute("aria-controls", drawer.id);
-    expect(within(drawer).getByRole("link", { name: "Creative Components" })).toHaveAttribute("href", "/creative-components");
-    expect(within(drawer).queryByRole("link", { name: "Fonts" })).not.toBeInTheDocument();
-    fireEvent.click(within(drawer).getByRole("link", { name: "Interaction Components" }));
-    act(() => vi.advanceTimersByTime(240));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByTestId("location")).toHaveTextContent("/interaction-components");
-    expect(trigger).toHaveFocus();
-  } finally { vi.useRealTimers(); }
+it.each(appSubpages)("opens $label from the single navbar menu", ({ href, label }) => {
+  renderApp();
+  const trigger = within(screen.getByRole("banner")).getByRole("button", { name: "User menu" });
+  fireEvent.click(trigger);
+  const menu = screen.getByRole("menu", { name: "User menu" });
+  expect(trigger).toHaveAttribute("aria-controls", menu.id);
+  expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(appSubpages.map((page) => page.label));
+  fireEvent.click(within(menu).getByRole("menuitem", { name: label }));
+  expect(screen.getByTestId("location").textContent).toBe(href);
+  expect(screen.getByRole("heading", { level: 1, name: label })).toBeInTheDocument();
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  expect(trigger).toHaveFocus();
 });
 
 it("shows every canonical group in the Layout sitemap", () => {
@@ -219,11 +289,19 @@ it("opens Writing from Dashboard and returns via its parent breadcrumb", () => {
   expect(screen.getByRole("navigation", { name: "Component groups" })).toBeInTheDocument();
 });
 
-it("keeps the writing fields and saves/reloads Markdown", async () => {
-  const first = renderApp(["/writing-components"]);
+it("puts the input examples in Forms and keeps Writing focused on Markdown", () => {
+  renderApp(["/form-components"]);
   expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("A little story");
   expect(screen.getByRole("textbox", { name: "Summary" })).toBeInTheDocument();
   expect(screen.getByLabelText("Attachments")).toBeInTheDocument();
+  navigateFromUserMenu("Writing Components");
+  expect(screen.queryByRole("textbox", { name: "Title" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("textbox", { name: "Summary" })).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Attachments")).not.toBeInTheDocument();
+});
+
+it("saves and reloads Markdown in Writing", async () => {
+  const first = renderApp(["/writing-components"]);
   const markdown = "# My saved post\n\n**A small story.**";
   fireEvent.change(screen.getByRole("textbox", { name: "Post content" }), { target: { value: markdown } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -236,16 +314,15 @@ it("keeps the writing fields and saves/reloads Markdown", async () => {
 });
 
 it("keeps Preferences simple and remembers choices for the session", () => {
-  const first = renderApp(); fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
-  fireEvent.click(within(screen.getByRole("dialog", { name: "Menu" })).getByRole("link", { name: "Preferences" }));
+  const first = renderApp(); navigateFromUserMenu("Preferences");
   const settings = within(screen.getByRole("article", { name: "Appearance preferences" }));
-  fireEvent.change(settings.getByRole("combobox", { name: "Font style" }), { target: { value: "clear" } });
+  fireEvent.change(settings.getByRole("combobox", { name: "Font style" }), { target: { value: "stark" } });
   applyPreset("Component theme", "pink");
   fireEvent.change(settings.getByRole("combobox", { name: "Text size" }), { target: { value: "large" } });
   fireEvent.click(settings.getByRole("switch", { name: "Dark mode" }));
-  expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).toMatchObject({ theme: "pink", fontStyle: "clear", size: "large", mode: "dark" });
+  expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).toMatchObject({ theme: "pink", fontStyle: "stark", size: "large", mode: "dark" });
   first.unmount(); renderApp(["/preferences"]);
-  expect(screen.getByRole("combobox", { name: "Font style" })).toHaveValue("clear");
+  expect(screen.getByRole("combobox", { name: "Font style" })).toHaveValue("stark");
   expect(screen.getByRole("combobox", { name: "Component theme" })).toHaveValue("pink");
   expect(screen.getByRole("combobox", { name: "Text size" })).toHaveValue("large");
   fireEvent.click(footerLink("Creative"));
@@ -254,12 +331,15 @@ it("keeps Preferences simple and remembers choices for the session", () => {
 
 it("opens the menu with Ctrl/Command K without interfering with writing", () => {
   const first = renderApp(); fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });
-  expect(screen.getByRole("dialog", { name: "Menu" })).toBeInTheDocument();
+  expect(screen.getByRole("menu", { name: "User menu" })).toBeInTheDocument();
+  fireEvent.keyDown(document.activeElement!, { key: "k", ctrlKey: true });
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "User menu" })).toHaveFocus();
   first.unmount(); renderApp(["/writing-components"]);
-  fireEvent.keyDown(screen.getByRole("textbox", { name: "Title" }), { key: "k", metaKey: true });
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Post content" }), { key: "k", metaKey: true });
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   fireEvent.keyDown(document.body, { key: "k", metaKey: true });
-  expect(screen.getByRole("dialog", { name: "Menu" })).toBeInTheDocument();
+  expect(screen.getByRole("menu", { name: "User menu" })).toBeInTheDocument();
 });
 
 it("demonstrates popovers, accordions, action menus and tabs on Interaction", () => {
@@ -277,6 +357,18 @@ it("demonstrates popovers, accordions, action menus and tabs on Interaction", ()
   const tabs = within(screen.getByRole("article", { name: "Tabs" }));
   fireEvent.click(tabs.getByRole("tab", { name: "Details" }));
   expect(tabs.getByRole("tabpanel", { name: "Details" })).toHaveTextContent("Use the arrow keys");
+});
+
+it("demonstrates icon, initials and avatar user menus on Interaction", () => {
+  renderApp(["/interaction-components"]);
+  const example = within(screen.getByRole("article", { name: "User menu" }));
+  for (const name of ["Example user menu", "Initials user menu", "Avatar user menu"]) {
+    fireEvent.click(example.getByRole("button", { name }));
+    const menu = within(screen.getByRole("menu", { name }));
+    expect(menu.getByRole("menuitem", { name: "Sign out" })).toBeDisabled();
+    fireEvent.click(menu.getByRole("menuitem", { name: "Preferences" }));
+    expect(example.getByRole("status")).toHaveTextContent("Preferences selected (example).");
+  }
 });
 
 it("demonstrates loading states on Feedback", () => {
@@ -301,7 +393,8 @@ it("stages preset and swatch selections until Apply, then reloads or resets them
   expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).not.toHaveProperty("customColor");
   fireEvent.click(form.getByRole("button", { name: "Apply" }));
   expect(root).toHaveStyle("--mx-button-primary-bg: #5f4a89");
-  fireEvent.click(screen.getByRole("switch", { name: "Toggle dark mode" })); first.unmount();
+  navigateFromUserMenu("Preferences");
+  fireEvent.click(screen.getByRole("switch", { name: "Dark mode" })); first.unmount();
   const second = renderApp(["/creative-components"]);
   expect(screen.getByLabelText("Component color picker")).toHaveValue("#5f4a89");
   expect(second.container.querySelector(".mx-demo")).toHaveAttribute("data-mx-mode", "dark");

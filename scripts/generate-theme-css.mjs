@@ -36,6 +36,15 @@ for (const [theme, modes] of Object.entries(themeTokens)) {
     const scope = `[data-mx-color="${theme}"][data-mx-color-mode="${mode}"]`;
     rules.push(rule(`.mx-link${scope}`, { color: tokens.buttonGhostText }));
     rules.push(rule(`.mx-card${scope}, .mx-header${scope}, .mx-text${scope}`, { color: tokens.text }));
+    rules.push(rule(`.mx-badge${scope}`, {
+      "--mx-badge-theme-bg": tokens.buttonSecondaryBg,
+      "--mx-badge-theme-text": tokens.buttonSecondaryText
+    }));
+    rules.push(rule(`.mx-avatar${scope}`, {
+      "--mx-avatar-theme-bg": tokens.buttonSecondaryBg,
+      "--mx-avatar-theme-bg-hover": tokens.buttonSecondaryBgHover,
+      "--mx-avatar-theme-text": tokens.buttonSecondaryText
+    }));
     rules.push(rule(`.mx-card${scope}[data-mx-appearance="solid"]`, {
       "background-color": tokens.surface
     }));
@@ -61,9 +70,6 @@ for (const [theme, modes] of Object.entries(themeTokens)) {
 }
 for (const [font, tokens] of Object.entries(fontStyleTokens)) {
   rules.push(rule(`.mx-theme[data-mx-font-style="${font}"]`, toCssVariables(tokens)));
-  rules.push(rule(`.mx-demo-font[data-demo-font="${font}"]`, {
-    "font-family": tokens.fontDisplay,
-    "letter-spacing": tokens.fontDisplayLetterSpacing
-  }));
+  rules.push(rule(`.mx-demo-font-sample[data-demo-font="${font}"]`, toCssVariables(tokens)));
 }
 await writeFile(new URL("../src/theme/themes.css", import.meta.url), `${rules.join("\n\n")}\n`);

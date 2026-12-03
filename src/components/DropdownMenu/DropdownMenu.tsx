@@ -1,5 +1,6 @@
-import { useRef, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import { AnchoredPanel, type AnchoredPanelProps } from "../Popover/AnchoredPanel";
+import { Spacer } from "../Spacer/Spacer";
 
 export interface DropdownMenuItem {
   id: string;
@@ -7,6 +8,7 @@ export interface DropdownMenuItem {
   disabled?: boolean;
   onSelect?: () => void;
   icon?: ReactNode;
+  separatorBefore?: boolean;
 }
 export interface DropdownMenuProps extends Omit<AnchoredPanelProps, "children"> {
   label: string;
@@ -37,12 +39,15 @@ export function DropdownMenu({ items, onSelect, open: controlled, defaultOpen = 
     }
     if (target) { event.preventDefault(); target.focus(); }
   }}>
-    {items.map((item) => <button key={item.id} type="button" role="menuitem" tabIndex={-1} disabled={item.disabled} className="mx-dropdown-menu-item" onClick={(event) => {
-      // Return to the trigger before invoking actions that may move focus elsewhere.
-      const root = event.currentTarget.closest(".mx-anchored-root");
-      change(false);
-      root?.querySelector<HTMLElement>("button")?.focus();
-      item.onSelect?.(); onSelect?.(item.id);
-    }}>{item.icon && <span aria-hidden="true">{item.icon}</span>}{item.label}</button>)}
+    {items.map((item, index) => <Fragment key={item.id}>
+      {item.separatorBefore && index > 0 ? <Spacer line height={0.75} /> : null}
+      <button type="button" role="menuitem" tabIndex={-1} disabled={item.disabled} className="mx-dropdown-menu-item" onClick={(event) => {
+        // Return to the trigger before invoking actions that may move focus elsewhere.
+        const root = event.currentTarget.closest(".mx-anchored-root");
+        change(false);
+        root?.querySelector<HTMLElement>("button")?.focus();
+        item.onSelect?.(); onSelect?.(item.id);
+      }}>{item.icon && <span aria-hidden="true">{item.icon}</span>}{item.label}</button>
+    </Fragment>)}
   </AnchoredPanel>;
 }

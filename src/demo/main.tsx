@@ -1,9 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { DemoRouter } from "./navigation/DemoRouter";
 import { App } from "./App";
 import "../styles.css";
-import "./styles.css";
+import "./styles/styles.css";
 
 const rootElement = document.getElementById("root");
 
@@ -13,6 +13,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <BrowserRouter><App /></BrowserRouter>
+    <DemoRouter><App /></DemoRouter>
   </StrictMode>
 );

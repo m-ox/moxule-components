@@ -1,0 +1,39 @@
+Combobox Props
+
+The caret is a native toggle button. Clicking opens/closes the list, clears the
+search filter, and keeps focus in the input. It is outside the Tab sequence;
+keyboard users open/navigate from the combobox with arrow keys. Disabled,
+read-only and disabled-fieldset states prevent caret activation too.
+
+- label (required): visible accessible label.
+- options (required): readonly { value, label, disabled? }[]; values must be unique.
+- multiple: false by default; true displays removable selected-value chips.
+- value / defaultValue: string for a single selection; string[] for multiple.
+- onChange: receives the committed string or string[] selection.
+- description, error, reserveErrorSpace: shared FormField feedback.
+- id, name, form, required, disabled, readOnly: control/form behavior.
+- placeholder: search hint, default "Search options…".
+- emptyMessage: default "No matching options.".
+- aria-describedby: additional associated instructions.
+- ref targets the search input; class/className, sx/style apply to the wrapper.
+
+Typing filters option labels; values must be committed from the list. ArrowDown
+or ArrowUp opens/navigates enabled options, Home/End jump while open, and Enter
+selects. Focus stays in the input using aria-activedescendant. Escape cancels the
+query and closes. Tab and outside pointer/focus dismiss without trapping focus.
+Multiple selection toggles options; remove buttons or Backspace on an empty query
+remove selections. Disabled options are skipped and cannot be selected/removed.
+
+Named selections use hidden native inputs. Single selection submits its value;
+multiple submits repeated values (FormData.getAll). Unselected values are absent.
+Required validation checks a committed selection, not typed search text.
+Uncontrolled defaults restore with native/external form reset. Controlled owners
+must update value and handle their form's reset. Disabled fields are not submitted.
+
+The list shares overlay styling, viewport positioning, soft exits, reduced-motion
+behavior, and theme typography. Pending timers/listeners/observers are cleaned up.
+
+Field fills share controlBg/controlBgHover/controlText with text inputs and native
+dropdowns. Selected chips use the component palette's primary button fill/text;
+accent colors mark selected list options. --mx-combobox-chip-bg and
+--mx-combobox-chip-text provide explicit chip color overrides.

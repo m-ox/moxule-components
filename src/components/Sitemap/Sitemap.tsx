@@ -21,8 +21,8 @@ export const Sitemap = forwardRef<HTMLElement, SitemapProps>(function Sitemap({ 
   const list = (entries: readonly SitemapItem[]) => <ul className="mx-sitemap-list">
     {entries.map((item) => <li key={item.href} className="mx-sitemap-item">
       {renderLink
-        ? <Link asChild className="mx-breadcrumbs-step" aria-current={currentPath && normalized(item.href) === normalized(currentPath) ? "page" : undefined}>{renderLink(item)}</Link>
-        : <Link href={item.href} className="mx-breadcrumbs-step" aria-current={currentPath && normalized(item.href) === normalized(currentPath) ? "page" : undefined}>{item.label}</Link>}
+        ? <Link asChild underline="always" className="mx-breadcrumbs-step" aria-current={currentPath && normalized(item.href) === normalized(currentPath) ? "page" : undefined}>{renderLink(item)}</Link>
+        : <Link href={item.href} underline="always" className="mx-breadcrumbs-step" aria-current={currentPath && normalized(item.href) === normalized(currentPath) ? "page" : undefined}>{item.label}</Link>}
       {item.children?.length ? list(item.children) : null}
     </li>)}
   </ul>;

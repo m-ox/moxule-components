@@ -1,0 +1,13 @@
+Checklist
+- legend: required accessible group label.
+- items: readonly { id, label, disabled? }[]; IDs must be unique.
+- value/defaultValue: completed item IDs. value is controlled; defaultValue seeds
+  local state. onChange(completedIds) reports changes. Removed IDs do not count.
+- showProgress: default true; shows a native progress bar and completed/total.
+- name/form: shared native checkbox submission name and optional external form.
+  Only checked, enabled inputs submit. Native reset restores defaultValue for
+  local state and respects cancelled reset events. Controlled reset is app-owned.
+- disabled: disables the fieldset. Individual items may also be disabled.
+- Native fieldset props/ref, class/className, sx/style are supported.
+Uses Checkbox's native keyboard behavior. Completed labels are struck through.
+No persistence, task reordering or network behavior is built in.

@@ -1,0 +1,20 @@
+Navbar Props
+
+Component: Navbar
+Source: src/components/Navbar/Navbar.tsx
+
+Expected props:
+- left (optional): ReactNode rendered on the left side.
+- right (optional): ReactNode rendered on the right side.
+- logo (optional): backward-friendly alias for `left`.
+- children (optional): backward-friendly alias for `right`.
+- position (optional): "sticky" (default) or "static".
+- sx (optional): style override object applied before `style`.
+- class (optional): additional class string merged with `className`.
+
+Inherited props:
+- Standard HTML attributes for HTMLElement are supported.
+
+Notes:
+- Navbar renders a semantic `<nav>` element.
+- Toolbar remains exported as a compatibility component for existing consumers.

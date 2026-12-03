@@ -1,5 +1,5 @@
 import { DemoProvider } from "./DemoProvider";
-import { NavRouter } from "./NavRouter";
+import { NavRouter } from "./navigation/NavRouter";
 import { NudgeProvider } from "../index";
 
 export function App() {

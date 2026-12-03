@@ -12,6 +12,13 @@
   are content rather than container borders.
 - Keep controls compact while giving labels, grouped options, and focus
   indicators comfortable space.
+- Use the shared radius scale: --mx-detail-radius (4px) for small markers/text,
+  --mx-inset-radius (8px) for embedded actions/options, --mx-control-radius (12px)
+  for controls, and --mx-panel-radius (20px) for surfaces. Keep all corners uniform;
+  joined surfaces and viewport edges can be square where they meet. Preserve
+  intentional circles and pills. Avoid one-off or alternating corner radii.
+- Compound controls show a focus ring on the focused input or embedded action,
+  without outlining both targets at once.
 
 ## Motion
 

@@ -17,8 +17,11 @@ export function isThemeName(value: string): value is ThemeName {
 
 export interface ThemeTokens {
   surface: string;
+  overlayShadow: string;
   pageShellBg: string;
   controlBg: string;
+  controlBgHover: string;
+  controlText: string;
   text: string;
   border: string;
   chromeBg: string;
@@ -95,7 +98,32 @@ export function derivePageShellBackground(primaryColor: string, mode: ThemeMode)
   return `#${channels.map((channel) => Math.round(floor + channel).toString(16).padStart(2, "0")).join("")}`;
 }
 
+function colorContrast(a: string, b: string) {
+  const light = (hex: string) => {
+    const rgb = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255)
+      .map((v) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
+  };
+  const x = light(a), y = light(b);
+  return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+}
+
+function lightenUntil(color: string, backgrounds: string[], minimum: number) {
+  for (let step = 0; step <= 100; step++) {
+    const candidate = `#${[1, 3, 5].map((offset) => {
+      const channel = parseInt(color.slice(offset, offset + 2), 16);
+      return Math.round(channel + (255 - channel) * step / 100).toString(16).padStart(2, "0");
+    }).join("")}`;
+    if (backgrounds.every((background) => colorContrast(candidate, background) >= minimum)) return candidate;
+  }
+  return "#ffffff";
+}
+
 function buildTheme(seed: ThemeSeed, mode: ThemeMode): ThemeTokens {
+  const controlBg = mode === "dark" ? lightenUntil(seed.accentSoft, [seed.surface], 3)
+    : seed.accentSoft;
+  const controlBgHover = mode === "dark" ? lightenUntil(controlBg, [seed.surface], 3.4) : seed.accentSoftHover;
+  const controlText = mode === "dark" ? lightenUntil(seed.text, [controlBg, controlBgHover], 4.5) : seed.accentSoftText;
   const statusTokens =
     mode === "light"
       ? {
@@ -137,15 +165,18 @@ function buildTheme(seed: ThemeSeed, mode: ThemeMode): ThemeTokens {
 
   return {
     surface: seed.surface,
+    overlayShadow: mode === "light"
+      ? "0 2px 6px rgb(12 24 30 / 0.08), 0 10px 26px -6px rgb(12 24 30 / 0.18)"
+      : "0 2px 6px rgb(0 0 0 / 0.2), 0 10px 26px -6px rgb(0 0 0 / 0.4)",
     pageShellBg: derivePageShellBackground(seed.accent, mode),
-    controlBg: derivePageShellBackground(seed.accent, mode),
+    controlBg, controlBgHover, controlText,
     text: seed.text,
     border: seed.border,
     chromeBg: seed.chromeBg,
     chromeText: seed.chromeText,
-    fontDisplay: '"Cantarell", sans-serif',
+    fontDisplay: '"Gudea", sans-serif',
     fontBody: '"Gudea", sans-serif',
-    fontDisplayLetterSpacing: "0.01em",
+    fontDisplayLetterSpacing: "normal",
     buttonPrimaryBg: seed.accent,
     buttonPrimaryBgHover: seed.accentHover,
     buttonPrimaryText: seed.accentText,

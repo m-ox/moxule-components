@@ -2,6 +2,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { Dropdown } from "./Dropdown";
 
 describe("Dropdown", () => {
+  it("owns its label, hint and error associations when field props are supplied", () => {
+    render(<Dropdown label="Plan" description="Choose one." error="A plan is required." required options={[{ value: "", label: "Choose" }]} value="" onChange={() => undefined} />);
+    const field = screen.getByRole("combobox", { name: "Plan" });
+    expect(field).toHaveAccessibleDescription("Choose one. A plan is required.");
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    expect(field).toBeRequired();
+  });
   const options = [
     { label: "Primary", value: "primary" },
     { label: "Blue", value: "blue" }
@@ -29,7 +36,7 @@ describe("Dropdown", () => {
     render(<Dropdown options={options} value="primary" onChange={() => undefined} aria-label="Theme" />);
 
     expect(screen.getByRole("combobox", { name: "Theme" })).toHaveStyle(
-      "background-color: var(--mx-color-surface, #ffffff)"
+      "background-color: var(--mx-text-input-bg, var(--mx-control-bg, var(--mx-color-surface, #ffffff)))"
     );
   });
 

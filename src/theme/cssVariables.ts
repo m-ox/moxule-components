@@ -4,8 +4,11 @@ import type { ThemeTokens } from "./theme";
 export function toCssVariables(tokens: Partial<ThemeTokens>): CSSProperties {
   return {
     "--mx-color-surface": tokens.surface,
+    "--mx-overlay-shadow": tokens.overlayShadow,
     "--mx-page-shell-bg": tokens.pageShellBg,
     "--mx-control-bg": tokens.controlBg,
+    "--mx-control-bg-hover": tokens.controlBgHover,
+    "--mx-control-text": tokens.controlText,
     "--mx-color-text": tokens.text,
     "--mx-color-border": tokens.border,
     "--mx-color-chrome-bg": tokens.chromeBg,

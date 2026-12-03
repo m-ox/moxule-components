@@ -1,8 +1,9 @@
 import { ThemePaletteControl } from "../../components/ThemePaletteControl";
 import { Card, Dropdown, Section, Text, ThemeToggle, type FontStyleName } from "../../../index";
 import { useDemoPreferences, type DemoSize } from "../../DemoProvider";
+import { fontStyleLabels, fontStyleNames } from "../../../system/fonts";
 
-const fonts = ["clear", "playful", "stark", "bizarre"];
+const fonts = fontStyleNames.map((value) => ({ value, label: fontStyleLabels[value] }));
 const options = (values: string[]) => values.map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }));
 
 export function PreferencesPage() {
@@ -14,16 +15,16 @@ export function PreferencesPage() {
         <div className="mx-demo-preferences-fields">
           <div>
             <label htmlFor="preference-font" className="mx-demo-label">Font style</label>
-            <Dropdown id="preference-font" value={fontStyle} onChange={(value) => setFontStyle(value as FontStyleName)} options={options(fonts)} />
+            <Dropdown id="preference-font" value={fontStyle} onChange={(value) => setFontStyle(value as FontStyleName)} options={fonts} />
           </div>
           <div>
             <label htmlFor="preference-size" className="mx-demo-label">Text size</label>
             <Dropdown id="preference-size" value={size} onChange={(value) => setSize(value as DemoSize)} options={options(["small", "medium", "large"])} />
           </div>
         </div>
-        <ThemePaletteControl />
         <ThemePaletteControl target="backdrop" />
-    <ThemePaletteControl target="accent" />
+        <ThemePaletteControl />
+        <ThemePaletteControl target="accent" />
         <ThemeToggle label="Dark mode" onModeChange={setMode} />
         <Text variant="sm">Changes apply everywhere and are remembered for this tab's session.</Text>
       </Card>

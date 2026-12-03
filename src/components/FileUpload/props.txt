@@ -6,6 +6,20 @@ FileUpload Props
 - Native file input props, accept, multiple, forwarded ref, sx/style and class/className.
 - onFilesChange(files): receives the selected File array after native onChange.
   No network upload is performed; the consuming app handles the files.
+- showFileList: optional selected-file queue with names, sizes, and remove buttons.
+- maxFiles / maxFileSize: optional selection count and per-file bytes limits.
+  The accept prop is also checked against extensions and MIME types.
+- validateFile(file): optional custom rejection message; undefined accepts a file.
+- onFilesReject(FileRejection[]): receives { file, message } for rejected files.
+- progress: optional overall upload percentage, clamped to 0–100. The consuming
+  application supplies progress and handles upload transport.
+
+Validation messages use FormField and native custom validity. Accepted subsets
+and removals update the actual input FileList through DataTransfer, preserving
+native form submission. A new picker selection replaces the queue. Native form
+reset clears the queue and calls onFilesChange([]). In browsers without a
+DataTransfer constructor, partial selections are cleared and individual removal
+from multi-file queues is disabled; removing the last file still works.
 
 - reserveErrorSpace (optional, default false): keeps an empty feedback slot for
   two lines of error text, so common validation messages do not shift content.

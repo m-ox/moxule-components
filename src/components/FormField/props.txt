@@ -1,0 +1,27 @@
+FormField Props
+
+- label: optional visible label; omit when an existing external label is used.
+- id: control ID (generated when omitted), used by the label and feedback IDs.
+- description / error: associated hint and error content. Errors set aria-invalid
+  and render FieldError with role=alert. Validation rules remain with the form.
+- required: adds a decorative required marker and passes required to the control.
+- reserveErrorSpace: reserves two lines of feedback without fixing its height.
+  Only applies to inline feedback; compact forms collapse empty reserved rows.
+- errorDisplay: "inline" or "tooltip"; inherits Form, defaulting to inline outside
+  a Form. Compact forms default to tooltip. Tooltip errors use a focusable
+  circled exclamation in the control; hover/focus reveals the message and Escape
+  dismisses it. The error stays associated with the input and announced through
+  a visually hidden FieldError. Use inline to show the error below the field.
+- describedBy / invalid: preserve existing control descriptions and invalid state.
+- children(control): render function; spread control onto the native input to
+  apply id, required, aria-describedby, and aria-invalid.
+- Native div props, div ref, sx/style, class/className apply to the wrapper.
+
+Example:
+<FormField label="Name" required error={error}>
+  {(control) => <input {...control} name="name" />}
+</FormField>
+
+TextInput, TextArea, labeled Dropdown, FileUpload, Combobox, and Slider share this
+wrapper. Choice groups retain native fieldsets and legends and share its feedback
+helpers. Styling inherits the theme, typography, and --mx-font-scale.

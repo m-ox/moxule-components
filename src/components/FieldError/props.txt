@@ -9,7 +9,8 @@ pink notification status color.
 Uses role=alert and aria-atomic=true. Associate its id using a field's
 aria-describedby and mark that field aria-invalid=true.
 
-TextInput, TextArea, and FileUpload integrate this through their error prop;
+FormField, TextInput, TextArea, FileUpload, Dropdown, Combobox, Slider, Toggle,
+RadioGroup, and CheckboxGroup integrate this through their error prop;
 prefer that prop to automatically maintain the associations and invalid state.
 Validation remains with the consuming form. Do not use this for loading/success
 messages. The standalone ColorPicker example demonstrates hex validation.

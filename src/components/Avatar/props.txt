@@ -1,0 +1,29 @@
+Avatar Props
+
+- name: full accessible name and source for automatic initials (first and last
+  words; one initial for a single-word name). Supports Unicode characters.
+- src: photo URL. Missing/failed photos fall back to icon, explicit initials,
+  automatic initials, then the default person icon, in that order.
+- initials: optional custom text, such as "MX". Keep it short to fit the circle.
+- icon: optional decorative custom fallback content; avoid interactive children.
+- size: xs / sm / md / lg / xl. Diameters are 24 / 32 / 44 / 56 / 72px before
+  --mx-font-scale; default md. Text scales with the shared typography too.
+- color: optional theme palette for the fallback fill/text. Follows light/dark
+  mode. Defaults to the surrounding palette's secondary fill/text.
+- decorative: hides the entire avatar from assistive technology. Use inside a
+  named button/link or beside an already-visible name. Default false.
+- imageProps: native image attributes/events other than src/alt/children,
+  including srcSet, sizes, loading, onLoad, onError, className, style. Images
+  are decorative inside the named avatar, so names are announced once.
+- aria-label / aria-labelledby: override the accessible name. Without either,
+  name, initials, or "User avatar" supplies the label. Default role is img.
+- Native span props, span ref, sx/style, class/className apply to the outer span.
+
+The outer span keeps its dimensions, identity, ref and accessible name when a
+photo fails. onError still runs. Changing src, srcSet or sizes retries loading,
+including a previously failed URL. No loading timers or decorative motion.
+
+Uses the circular UserMenu silhouette with no decorative border or shadow.
+--mx-avatar-bg, --mx-avatar-text and --mx-avatar-bg-hover allow color overrides.
+Standalone avatars are display content; wrap in a named button/link for actions.
+UserMenu accepts avatar={{ src, name, initials, ... }} and composes this component.

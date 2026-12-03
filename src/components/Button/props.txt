@@ -11,6 +11,9 @@ Expected props:
   Default: "md".
 - sx (optional): style override object applied before `style`.
 - class (optional): additional class string merged with `className`.
+- loading: shows a decorative pending indicator, sets aria-busy, disables actions,
+  and replaces any icon while pending. Defaults to false.
+- loadingLabel: optional pending text; defaults to the original children.
 
 Inherited props:
 - All standard button HTML attributes are supported via ButtonHTMLAttributes<HTMLButtonElement>.

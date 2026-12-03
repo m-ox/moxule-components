@@ -82,8 +82,8 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Br
               {index > 0 && separator != null ? <span className="mx-breadcrumbs-separator" aria-hidden="true">{separator}</span> : null}
               {current ? <span className="mx-breadcrumbs-step" aria-current="page">{item.label}</span>
                 : item.href ? renderLink
-                  ? <Link asChild className="mx-breadcrumbs-step">{renderLink(item, index)}</Link>
-                  : <Link href={item.href} className="mx-breadcrumbs-step">{item.label}</Link>
+                  ? <Link asChild underline="always" className="mx-breadcrumbs-step">{renderLink(item, index)}</Link>
+                  : <Link href={item.href} underline="always" className="mx-breadcrumbs-step">{item.label}</Link>
                 : <span className="mx-breadcrumbs-step">{item.label}</span>}
             </li>
           );

@@ -4,10 +4,25 @@ beforeEach(() => sessionStorage.removeItem(preferencesStorageKey));
 afterEach(() => vi.restoreAllMocks());
 
 it("restores valid session preferences and validates each stored field", () => {
-  saveSessionPreferences({ theme: "purple", mode: "dark", fontStyle: "clear", size: "large", density: "compact" });
-  expect(loadSessionPreferences()).toEqual({ theme: "purple", mode: "dark", fontStyle: "clear", size: "large", density: "compact" });
+  saveSessionPreferences({ theme: "purple", mode: "dark", fontStyle: "stark", size: "large", density: "compact" });
+  expect(loadSessionPreferences()).toEqual({ theme: "purple", mode: "dark", fontStyle: "stark", size: "large", density: "compact" });
   sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ theme: "pink", mode: "neon", fontStyle: "missing", size: 20, density: null }));
-  expect(loadSessionPreferences()).toEqual({ theme: "pink", mode: "light", fontStyle: "playful", size: "medium", density: "comfortable" });
+  expect(loadSessionPreferences()).toEqual({ theme: "pink", mode: "light", fontStyle: "clear", size: "medium", density: "comfortable" });
+});
+
+it("defaults to Clear/Gudea and preserves saved vibe choices", () => {
+  expect(loadSessionPreferences().fontStyle).toBe("clear");
+  for (const fontStyle of ["clear", "playful", "stark", "bizarre"]) {
+    sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ fontStyle, theme: "purple", mode: "dark", size: "large" }));
+    expect(loadSessionPreferences()).toMatchObject({ fontStyle, theme: "purple", mode: "dark", size: "large" });
+  }
+});
+
+it("normalizes temporary family names back to their corresponding vibe choices", () => {
+  for (const [family, vibe] of [["gudea", "clear"], ["nunito-sans", "playful"], ["dm-sans", "stark"], ["manrope", "bizarre"]]) {
+    sessionStorage.setItem(preferencesStorageKey, JSON.stringify({ fontStyle: family, theme: "purple" }));
+    expect(loadSessionPreferences()).toMatchObject({ fontStyle: vibe, theme: "purple" });
+  }
 });
 
 it("falls back safely for malformed or unavailable session storage", () => {

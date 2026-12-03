@@ -1,7 +1,16 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { Button } from "./Button";
 
 describe("Button", () => {
+  it("announces pending state and blocks repeated actions while loading", () => {
+    const onClick = vi.fn();
+    render(<Button loading loadingLabel="Saving…" onClick={onClick}>Save</Button>);
+    const button = screen.getByRole("button", { name: "Saving…" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
   it("accepts an icon on either side while keeping its text name and native behavior", () => {
     const onClick = vi.fn();
     const { rerender } = render(<Button icon={<svg data-testid="icon" />} onClick={onClick}>Save</Button>);

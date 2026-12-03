@@ -1,0 +1,15 @@
+Slider Props
+
+- label (required), description, error, reserveErrorSpace: FormField content.
+- value / onChange(number): controlled native range value.
+- defaultValue: uncontrolled initial value, default 0.
+- min / max / step: native limits, defaults 0 / 100 / 1. Values are clamped and
+  aligned to step. Use step="any" for unrestricted values within the range.
+- formatValue(number): visible value and aria-valuetext formatter; default String.
+- Native range input props, id, name, form, disabled, and forwarded input ref.
+- class/className and sx/style apply to the input.
+
+Native keyboard and form submission behavior are preserved. Uncontrolled UI
+restores on native/external form reset. Controlled owners handle their reset.
+The value output is decorative to avoid duplicate announcements. Track, thumb,
+focus indication, and typography use shared theme tokens.

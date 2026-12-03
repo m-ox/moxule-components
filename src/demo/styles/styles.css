@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cantarell:wght@400;500;600;700&family=DynaPuff:wght@400;500;600;700&family=Gudea:wght@400;700&family=Loved+by+the+King&family=Martel:wght@400;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..800&family=Gudea:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Quicksand:wght@400..700&display=swap");
 
 :root {
   font-family: "Gudea", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -61,7 +61,6 @@ body,
 .mx-demo-app-header { position: sticky; top: 0; z-index: 20; background: var(--mx-page-shell-bg, #f7f7f7); }
 .mx-demo-breadcrumbs-layout { padding: 1rem 1rem 0.75rem; }
 .mx-demo-navbar-actions { display: flex; align-items: center; gap: 0.75rem; }
-.mx-demo-drawer-links { display: grid; gap: 1rem; }
 
 .mx-demo-layout {
   flex: 1;
@@ -152,6 +151,9 @@ body,
 .mx-demo-preferences-card { display: grid; gap: 1.25rem; padding: 1.5rem; }
 .mx-demo-focused-page { max-width: 44rem; gap: 1rem; }
 .mx-demo-writing-workspace { display: grid; gap: 1.5rem; padding: 1.5rem; }
+.mx-demo-complete-form { display: grid; gap: .75rem; }
+.mx-demo-form-errors { color: var(--mx-validation-color); }
+.mx-demo-form-result { overflow: auto; padding: 1rem; border-radius: var(--mx-panel-radius, 20px); background: var(--mx-control-bg); white-space: pre-wrap; overflow-wrap: anywhere; }
 .mx-demo-preferences-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }
 .mx-demo-preferences-fields .mx-dropdown-wrapper { width: 100%; }
 .mx-demo-preferences-fields .mx-dropdown { width: 100%; }

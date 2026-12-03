@@ -1,0 +1,31 @@
+AvatarGroup Props
+
+- items (required): readonly AvatarGroupItem[] with unique stable id and name,
+  plus Avatar props such as src, initials, icon, color and imageProps. Item IDs
+  are React keys, not DOM IDs. Size and decorative state are group-owned.
+- size: xs / sm / md / lg / xl; default md. Shared with Avatar and font scaling.
+- color: optional default palette. Individual items can override color.
+- max: number of visible people before an additional +N button; default 4.
+  Rounded down and clamped to at least 1. Infinity shows everyone. The overflow
+  button is additional to this count. Empty groups render nothing.
+- overlap: true by default, overlapping each circle by one quarter of its width.
+  The first person stays in front, with subsequent people stacked behind them.
+  Visual and assistive-technology reading order both follow the items array.
+  false uses comfortable spacing. No decorative separating borders or shadows.
+- overflowLabel: accessible label for the remaining-people popover; "More people"
+  by default. The button announces "Show N more people" (or "person" for one).
+- aria-label / aria-labelledby: name the group; default label is "People".
+- Native div props, div ref, sx/style, class/className apply to the group wrapper.
+
+Visible avatars are named images in a semantic list. The overflow opens a
+Popover with the remaining people's names and decorative avatars. Native
+Enter/Space activation or click opens it. Escape closes and restores button focus;
+outside focus/pointer dismissal does not steal focus. The button never submits
+a containing form. Uses Popover's curved tail, positioning, exit cleanup and
+reduced-motion behavior. The default 44px size matches UserMenu; xs/sm are compact
+display sizes, including their 24/32px overflow buttons.
+
+<AvatarGroup aria-label="Project contributors" max={3} items={[
+  { id: "alex", name: "Alex Brooks", src: "/alex.png" },
+  { id: "jordan", name: "Jordan Diaz", color: "purple" }
+]} />

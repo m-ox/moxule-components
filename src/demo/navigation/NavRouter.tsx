@@ -1,16 +1,16 @@
 import { matchRoutes, Navigate, useLocation, useRoutes, type RouteObject } from "react-router-dom";
-import { appSubpages } from "./navigation";
-import { AppLayout } from "./components/AppLayout";
-import { DashboardPage } from "./pages/Dashboard/DashboardPage";
-import { CreativeComponentsPage } from "./pages/CreativeComponents/CreativeComponentsPage";
-import { FormComponentsPage } from "./pages/FormComponents/FormComponentsPage";
-import { InteractionComponentsPage } from "./pages/InteractionComponents/InteractionComponentsPage";
-import { FeedbackComponentsPage } from "./pages/FeedbackComponents/FeedbackComponentsPage";
-import { LayoutComponentsPage } from "./pages/LayoutComponents/LayoutComponentsPage";
-import { WritingComponentsPage } from "./pages/WritingComponents/WritingComponentsPage";
-import { PreferencesPage } from "./pages/Preferences/PreferencesPage";
-import { NotFoundPage } from "./pages/NotFoundPage";
-import type { BreadcrumbItem } from "../index";
+import { appSubpages } from "./pages";
+import { AppLayout } from "../components/AppLayout";
+import { DashboardPage } from "../pages/Dashboard/DashboardPage";
+import { CreativeComponentsPage } from "../pages/CreativeComponents/CreativeComponentsPage";
+import { FormComponentsPage } from "../pages/FormComponents/FormComponentsPage";
+import { InteractionComponentsPage } from "../pages/InteractionComponents/InteractionComponentsPage";
+import { FeedbackComponentsPage } from "../pages/FeedbackComponents/FeedbackComponentsPage";
+import { LayoutComponentsPage } from "../pages/LayoutComponents/LayoutComponentsPage";
+import { WritingComponentsPage } from "../pages/WritingComponents/WritingComponentsPage";
+import { PreferencesPage } from "../pages/Preferences/PreferencesPage";
+import { NotFoundPage } from "../pages/NotFoundPage";
+import type { BreadcrumbItem } from "../../index";
 
 function LegacyRedirect({ to, defaultHash = "" }: { to: string; defaultHash?: string }) {
   const { search, hash, state } = useLocation();

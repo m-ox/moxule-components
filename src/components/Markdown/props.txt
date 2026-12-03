@@ -35,6 +35,9 @@ Async saves show progress, prevent concurrent saves, retain content on failure,
 and preserve newer unsaved edits when an earlier snapshot finishes saving.
 Components inherit theme colors, typography, font scaling, flat fills, diagonal
 corners, rounded focus indications, and reduced-motion preferences.
+The writing area and preview use the theme surface (white in light mode), with
+a thin 2px border matching the toolbar's control background. Hover and focus
+keep this surface color; keyboard focus retains a clear inset outline.
 
 Compact editor toolbar controls use inset keyboard focus rings and comfortable
 control gaps, keeping the ring clear of neighboring controls. Pointer clicks

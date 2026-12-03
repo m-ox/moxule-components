@@ -1,6 +1,6 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Card, Header, Link, Section, Text } from "../../../index";
-import { componentGroups } from "../../navigation";
+import { componentGroups } from "../../navigation/pages";
 
 export function DashboardPage() {
   return <Section title="Dashboard" description="A little home for the library. Choose a group to explore its components."
@@ -12,6 +12,6 @@ export function DashboardPage() {
         <Link asChild><RouterLink to={group.href}>View {group.label}</RouterLink></Link>
       </Card>)}
     </nav>
-    <Text variant="sm">Make yourself comfortable in <Link asChild><RouterLink to="/preferences">Preferences</RouterLink></Link>.</Text>
+    <Text variant="sm">Make yourself comfortable in <Link asChild underline="always"><RouterLink to="/preferences">Preferences</RouterLink></Link>.</Text>
   </Section>;
 }

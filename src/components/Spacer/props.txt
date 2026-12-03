@@ -4,6 +4,12 @@ Spacer Props
   otherwise 0. Fractions such as 0.5 and multiples such as 2 are supported.
 - width: nonnegative number of spacing units, default 0. Width alone creates an
   inline horizontal spacer; height alone creates a block vertical spacer.
+- line: show a thin, rounded divider centered in the spacer (default false).
+  Vertical spacing draws a full-width horizontal line; horizontal spacing draws
+  a vertical line. A horizontal spacer with a line defaults to one unit tall;
+  set height explicitly to control the vertical line's length.
+- lineColor: optional CSS color override. Defaults to the theme border color;
+  --mx-spacer-line-color can also customize the line through CSS.
 - Native span props, forwarded ref, sx/style, class/className are supported.
 - No children. Decorative and aria-hidden; do not add interactive attributes.
 
@@ -13,3 +19,6 @@ and comfortable density. Override the token on a layout to scale both together.
 Dimensions do not shrink inside flex layouts. Negative/nonfinite inputs become 0.
 Examples: <Spacer />, <Spacer height={2} />, <Spacer width={0.5} />,
 <Spacer height={1} width={2} />. CSS length strings belong in style overrides.
+Divider examples: <Spacer line />, <Spacer line height={2} />,
+<Spacer line width={1} height={2} lineColor="#5f4a89" />.
+Lines remain decorative and hidden from assistive technology.

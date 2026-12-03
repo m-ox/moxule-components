@@ -6,6 +6,7 @@ import {
   type ReactNode
 } from "react";
 import { Radio } from "../Radio/Radio";
+import { FieldFeedback, RequiredMarker, fieldDescription, hasFieldError } from "../FormField/FormField";
 
 export interface RadioOption {
   label: ReactNode;
@@ -18,6 +19,8 @@ export interface RadioGroupProps
   legend: ReactNode;
   options: readonly RadioOption[];
   description?: ReactNode;
+  error?: ReactNode;
+  reserveErrorSpace?: boolean;
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
@@ -30,6 +33,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
   legend,
   options,
   description,
+  error, reserveErrorSpace,
   name,
   value,
   defaultValue,
@@ -47,7 +51,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
   const generatedId = useId();
   const groupName = name ?? `mx-radio-group-${generatedId}`;
   const descriptionId = description != null ? `${generatedId}-description` : undefined;
-  const describedBy = [descriptionId, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
+  const describedBy = fieldDescription(generatedId, description, error, ariaDescribedBy);
 
   return (
     <fieldset
@@ -58,9 +62,10 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
       form={form}
       className={["mx-radio-group", className, classProp].filter(Boolean).join(" ")}
       aria-describedby={describedBy}
+      aria-invalid={hasFieldError(error) ? true : props["aria-invalid"]}
       style={{ ...sx, ...style }}
     >
-      <legend className="mx-radio-group-legend">{legend}</legend>
+      <legend className="mx-radio-group-legend">{legend}{required ? <RequiredMarker /> : null}</legend>
       {descriptionId ? <p id={descriptionId} className="mx-radio-group-description">{description}</p> : null}
       <div className="mx-radio-group-options">
         {options.map((option) => (
@@ -80,6 +85,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
           />
         ))}
       </div>
+      <FieldFeedback id={generatedId} label={legend} error={error} reserveErrorSpace={reserveErrorSpace} />
     </fieldset>
   );
 });

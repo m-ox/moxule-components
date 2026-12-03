@@ -9,6 +9,16 @@ function Location() {
 }
 
 describe("Link", () => {
+  it("shares the animated underline by default and supports permanent inline underlines", () => {
+    const { rerender } = render(<Link href="#details">Details</Link>);
+    const link = screen.getByRole("link", { name: "Details" });
+    expect(link).toHaveAttribute("data-mx-underline", "hover");
+    rerender(<Link href="#details" underline="always">Details</Link>);
+    expect(link).toHaveAttribute("data-mx-underline", "always");
+    expect(link).not.toHaveAttribute("underline");
+    rerender(<Link asChild underline="always"><a href="#details">Details</a></Link>);
+    expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute("data-mx-underline", "always");
+  });
   it("renders a normal, focusable anchor with native attributes", () => {
     const ref = createRef<HTMLAnchorElement>();
     const { container } = render(<Link href="https://example.com" target="_blank" rel="noreferrer" ref={ref}>Documentation</Link>);
@@ -19,7 +29,7 @@ describe("Link", () => {
     ref.current?.focus();
     expect(link).toHaveFocus();
     expect(link).toHaveStyle("outline: 2px solid currentColor");
-    expect(link).toHaveStyle("border-radius: 3px");
+    expect(link).toHaveStyle("border-radius: var(--mx-detail-radius, 4px)");
     expect(container.querySelectorAll("[style]")).toHaveLength(0);
   });
 

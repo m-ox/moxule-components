@@ -2,10 +2,14 @@ DropdownMenu Props
 
 - trigger (required): native button or component forwarding button ARIA/event props.
 - label (required): accessible menu name.
-- items (required): readonly list of { id, label, disabled?, icon?, onSelect? }.
+- items (required): readonly list of { id, label, disabled?, icon?, onSelect?,
+  separatorBefore? }.
   IDs must be unique. Icons are decorative; labels supply the accessible name.
+  separatorBefore inserts a decorative Spacer line before an item to separate
+  groups. It is ignored on the first item and skipped by keyboard navigation.
 - onSelect(id): optional callback after the item's onSelect action.
 - open / onOpenChange, defaultOpen, align, className, style: see Popover.
+- tail: optional curved speech-bubble pointer toward the trigger (default false).
 
 For action menus; use Dropdown for native form selection.
 Enter/Space or click opens; ArrowDown/ArrowUp opens at the first/last enabled item.

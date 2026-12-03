@@ -20,6 +20,6 @@ Multiple dialogs share the scroll lock until the last open dialog closes.
 Opening/closing uses a delicate fade and 6px movement over 240ms. Reduced motion
 skips the animation. Reopening cancels a pending exit.
 
-The panel is centered, themed, borderless, and shadow-free. Top-left/bottom-right
-corners are tighter (4px); top-right/bottom-left are softer (18px), matching Card.
+The panel is centered, themed, and borderless, using the shared --mx-overlay-shadow.
+All corners use the shared 20px surface radius, matching Card.
 Customize --mx-panel-radius or --mx-modal-width in CSS. Long content scrolls.

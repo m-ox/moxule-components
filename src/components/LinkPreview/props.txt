@@ -1,0 +1,14 @@
+LinkPreview
+- href: required absolute HTTP(S) destination. Unsupported URLs render an inert
+  preview without href. URL-only previews show their hostname.
+- title/description/siteName: optional plain-text metadata supplied by the app.
+  title is the visible headline, not an HTML tooltip attribute.
+- imageSrc: optional absolute HTTP(S) image URL; imageAlt defaults to decorative.
+  Images lazy-load, disappear on failure and retry when the image URL changes.
+- Native anchor props/ref, class/className, sx/style are supported. target=_blank
+  adds noopener/noreferrer while retaining supplied rel values.
+The whole surface is a single native link with a rounded keyboard focus ring.
+Uses the shared 20px panel radius, flat theme fills and restrained hover feedback.
+No metadata is fetched automatically. Provide metadata from your application or
+a server-side preview service; arbitrary sites commonly restrict browser fetches.
+The demo uses the public Open Graph metadata from https://maudlinoxalis.xyz/.

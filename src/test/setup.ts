@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import source from "../components.css?raw";
 import themes from "../theme/themes.css?raw";
-import demo from "../demo/styles.css?raw";
+import demo from "../demo/styles/styles.css?raw";
 
 // Load the same styles shipped to consumers; Vitest strips CSS imports in jsdom.
 const style = document.createElement("style");

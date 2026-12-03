@@ -1,6 +1,6 @@
 import { useLocation, Link as RouterLink } from "react-router-dom";
 import { Card, Section, Sitemap } from "../../../../index";
-import { appSitemap } from "../../../navigation";
+import { appSitemap } from "../../../navigation/pages";
 
 export function AppSitemap() {
   const { pathname } = useLocation();

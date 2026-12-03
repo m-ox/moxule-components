@@ -109,6 +109,23 @@ describe("Accordion", () => {
 
 describe("DropdownMenu", () => {
   const items = [{ id: "save", label: "Save" }, { id: "disabled", label: "Disabled", disabled: true }, { id: "share", label: "Share" }, { id: "archive", label: "Archive" }];
+  it("separates groups with Spacer lines without adding keyboard stops or leading dividers", () => {
+    const onSelect = vi.fn();
+    render(<DropdownMenu label="Grouped actions" onSelect={onSelect} trigger={<button>Actions</button>}
+      items={items.map((item) => ({ ...item, separatorBefore: item.id === "save" || item.id === "share" }))} />);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Actions" }), { key: "ArrowDown" });
+    const menu = screen.getByRole("menu", { name: "Grouped actions" });
+    const share = within(menu).getByRole("menuitem", { name: "Share" });
+    expect(menu.querySelectorAll('.mx-spacer[data-mx-line="true"]')).toHaveLength(1);
+    expect(share.previousElementSibling).toHaveAttribute("aria-hidden", "true");
+    expect(within(menu).getByRole("menuitem", { name: "Save" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(share).toHaveFocus();
+    fireEvent.click(share);
+    expect(onSelect).toHaveBeenCalledWith("share");
+    expect(screen.getByRole("button", { name: "Actions" })).toHaveFocus();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
   it("opens with arrow keys, navigates, searches, selects and restores focus", () => {
     const onSelect = vi.fn();
     render(<DropdownMenu label="Actions" items={items} onSelect={onSelect} trigger={<Button>Actions</Button>} />);

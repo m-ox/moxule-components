@@ -1,4 +1,5 @@
-import type { CSSProperties, SelectHTMLAttributes } from "react";
+import { forwardRef, useId, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from "react";
+import { FormField, type FormFieldControlProps } from "../FormField/FormField";
 
 export interface DropdownOption {
   label: string;
@@ -11,11 +12,15 @@ export interface DropdownProps
   options: DropdownOption[];
   value: string;
   onChange: (value: string) => void;
+  label?: ReactNode;
+  description?: ReactNode;
+  error?: ReactNode;
+  reserveErrorSpace?: boolean;
   sx?: CSSProperties;
   class?: string;
 }
 
-export function Dropdown({
+export const Dropdown = forwardRef<HTMLSelectElement, DropdownProps>(function Dropdown({
   options,
   value,
   onChange,
@@ -23,9 +28,12 @@ export function Dropdown({
   class: classProp,
   className,
   style,
+  label, description, error, reserveErrorSpace, id,
+  "aria-describedby": describedBy, "aria-invalid": invalid,
   ...props
-}: DropdownProps) {
-  return (
+}, ref) {
+  const generated = useId();
+  const renderSelect = (control: FormFieldControlProps) => (
     <span
       className="mx-dropdown-wrapper"
       data-mx-disabled={props.disabled || undefined}
@@ -33,11 +41,13 @@ export function Dropdown({
       style={{ width: style?.width ?? sx?.width, maxWidth: style?.maxWidth ?? sx?.maxWidth }}
     >
       <select
+        {...props}
+        {...control}
+        ref={ref}
         className={["mx-dropdown", className, classProp].filter(Boolean).join(" ")}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         style={{ ...sx, ...style }}
-        {...props}
       >
         {options.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
       </select>
@@ -54,4 +64,8 @@ export function Dropdown({
       ) : null}
     </span>
   );
-}
+  return label != null || description != null || error || reserveErrorSpace
+    ? <FormField id={id ?? generated} label={label} description={description} error={error} reserveErrorSpace={reserveErrorSpace}
+        required={props.required} describedBy={describedBy} invalid={invalid}>{renderSelect}</FormField>
+    : renderSelect({ id: id ?? generated, "aria-describedby": describedBy, "aria-invalid": invalid });
+});

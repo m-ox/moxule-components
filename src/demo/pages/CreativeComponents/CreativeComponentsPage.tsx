@@ -1,10 +1,16 @@
 import { Section } from "../../../index";
 import { FontStylePreview } from "./sections/FontStylePreview";
 import { ThemeColorPreview } from "./sections/ThemeColorPreview";
+import { AvatarExamples } from "../../components/examples/AvatarExamples";
+import { BadgeExample } from "../../components/examples/BadgeExample";
+import { LinkPreviewExample } from "../../components/examples/LinkPreviewExample";
 
 export function CreativeComponentsPage() {
-  return <Section title="Creative Components" description="Play with color and type. Your choices follow you throughout the app." headingLevel="h1" headingProps={{ className: "mx-demo-title" }} className="mx-demo-stack">
+  return <Section title="Creative Components" description="Explore color, type, and avatars. Appearance choices follow you throughout the app." headingLevel="h1" headingProps={{ className: "mx-demo-title" }} className="mx-demo-stack">
     <FontStylePreview />
     <ThemeColorPreview />
+    <AvatarExamples />
+    <BadgeExample />
+    <LinkPreviewExample />
   </Section>;
 }

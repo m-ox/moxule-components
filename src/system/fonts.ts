@@ -1,4 +1,23 @@
-export type FontStyleName = "clear" | "playful" | "stark" | "bizarre";
+export const fontStyleNames = ["clear", "playful", "stark", "bizarre"] as const;
+export type FontStyleName = typeof fontStyleNames[number];
+
+export const fontStyleLabels: Record<FontStyleName, string> = {
+  clear: "Clear",
+  playful: "Playful",
+  stark: "Stark",
+  bizarre: "Bizarre"
+};
+
+export const fontFamilyLabels: Record<FontStyleName, string> = {
+  clear: "Gudea",
+  playful: "Quicksand",
+  stark: "IBM Plex Mono",
+  bizarre: "Fraunces"
+};
+
+export function isFontStyleName(value: string): value is FontStyleName {
+  return fontStyleNames.some((font) => font === value);
+}
 
 export interface ThemeFontTokens {
   fontDisplay: string;
@@ -8,23 +27,23 @@ export interface ThemeFontTokens {
 
 export const fontStyleTokens: Record<FontStyleName, ThemeFontTokens> = {
   clear: {
-    fontDisplay: '"Cantarell", sans-serif',
+    fontDisplay: '"Gudea", sans-serif',
     fontBody: '"Gudea", sans-serif',
-    fontDisplayLetterSpacing: "0.01em"
+    fontDisplayLetterSpacing: "normal"
   },
   playful: {
-    fontDisplay: '"DynaPuff", sans-serif',
-    fontBody: '"Gudea", sans-serif',
-    fontDisplayLetterSpacing: "0.01em"
+    fontDisplay: '"Quicksand", sans-serif',
+    fontBody: '"Quicksand", sans-serif',
+    fontDisplayLetterSpacing: "normal"
   },
   stark: {
-    fontDisplay: '"Martel", serif',
-    fontBody: '"Gudea", sans-serif',
-    fontDisplayLetterSpacing: "0.01em"
+    fontDisplay: '"IBM Plex Mono", monospace',
+    fontBody: '"IBM Plex Mono", monospace',
+    fontDisplayLetterSpacing: "normal"
   },
   bizarre: {
-    fontDisplay: '"Loved by the King", cursive',
-    fontBody: '"Gudea", sans-serif',
-    fontDisplayLetterSpacing: "0.06em"
+    fontDisplay: '"Fraunces", serif',
+    fontBody: '"Fraunces", serif',
+    fontDisplayLetterSpacing: "normal"
   }
 };

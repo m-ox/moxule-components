@@ -1,0 +1,32 @@
+Calendar Props
+
+- events: readonly CalendarEvent[]; default []. Each event has a unique id,
+  title, date (YYYY-MM-DD), optional time label, description and Badge color.
+  Events appear in supplied order. Invalid event dates are omitted.
+- value/defaultValue: selected local date, YYYY-MM-DD. Defaults to today.
+  onChange(date) fires on selection. Controlled value remains app-owned.
+- month/defaultMonth: displayed month, YYYY-MM; defaults to selected date's
+  month, then today. onMonthChange(month) reports navigation. Invalid date/month
+  props fall back to today. Navigating months does not change the selection.
+- onEventClick(event): makes agenda events native buttons and reports activation.
+  Without it, events are informational labels. Date cells never nest buttons.
+- locale: Intl date formatting locale; defaults to the runtime locale.
+- weekStartsOn: 0 (Sunday, default) or 1 (Monday).
+- showAgenda: default true; selected-day event list or an empty-state message.
+- disabled: disables navigation, dates and event actions.
+- Native section props/ref, class/className, sx/style are supported.
+
+Month grid with six weeks, outside-month dates, today marker, selected date,
+two event labels per day and a +N count. Compact containers show event counts;
+the agenda preserves full titles/details. Flat fills, shared radius tokens,
+theme typography, font scaling and reduced motion are supported.
+
+Keyboard: Tab enters one date in the grid. Arrow keys move focus by day/week;
+Home/End go to week boundaries. PageUp/PageDown change month while preserving
+the day where possible; Shift changes year. Native Enter/Space selects a day.
+Header navigation retains focus. Selection and keyboard focus are independent.
+
+This is a presentation component. Dates are local calendar keys, not UTC parsed
+timestamps. Time is a display label. The consuming app converts Google or other
+provider events to its chosen time zone, expands recurrence/multi-day events,
+and owns authentication, fetching, persistence, editing and synchronization.
