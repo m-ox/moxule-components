@@ -9,6 +9,7 @@ import { FeedbackComponentsPage } from "../pages/FeedbackComponents/FeedbackComp
 import { LayoutComponentsPage } from "../pages/LayoutComponents/LayoutComponentsPage";
 import { WritingComponentsPage } from "../pages/WritingComponents/WritingComponentsPage";
 import { PreferencesPage } from "../pages/Preferences/PreferencesPage";
+import { CalendarComponentsPage } from "../pages/CalendarComponents/CalendarComponentsPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import type { BreadcrumbItem } from "../../index";
 
@@ -30,7 +31,8 @@ const pageComponents = {
   "/feedback-components": <FeedbackComponentsPage />,
   "/layout-components": <LayoutComponentsPage />,
   "/writing-components": <WritingComponentsPage />,
-  "/preferences": <PreferencesPage />
+  "/preferences": <PreferencesPage />,
+  "/calendar-components": <CalendarComponentsPage />
 };
 const pages = [
   {

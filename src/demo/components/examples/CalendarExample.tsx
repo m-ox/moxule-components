@@ -14,7 +14,7 @@ export function CalendarExample() {
   ];
   return <Card className="mx-demo-card" aria-labelledby="calendar-example-title">
     <Header id="calendar-example-title" variant="h2" className="mx-demo-control-title">Calendar</Header>
-    <Text variant="sm">Browse the month, choose a day, and open an event from its agenda.</Text>
+    <Text variant="sm">Click a day with events to open its agenda. Close it or press Escape to return to the calendar.</Text>
     <Calendar events={events} defaultValue={today} onChange={() => setSelectedEvent(undefined)} onEventClick={setSelectedEvent} />
     <Text role="status" variant="sm">{selectedEvent ? `${selectedEvent.title}: ${selectedEvent.description || selectedEvent.time || "All day"}` : ""}</Text>
   </Card>;

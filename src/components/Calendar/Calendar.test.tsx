@@ -1,6 +1,9 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Calendar, type CalendarEvent } from "./Calendar";
 
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => { if (vi.isFakeTimers()) vi.useRealTimers(); });
+
 const events: readonly CalendarEvent[] = [
   { id: "review", date: "2026-12-02", title: "Design review", time: "10:00 AM", color: "purple", description: "Review the new controls." },
   { id: "coffee", date: "2026-12-02", title: "Coffee", time: "2:30 PM" },
@@ -19,13 +22,17 @@ it("renders a month grid, event counts, one tab stop, and selected-day event act
   expect(day("2026-12-02")).toHaveAccessibleName("Wednesday, December 2, 2026, 3 events");
   expect(day("2026-12-02").closest("td")).toHaveAttribute("aria-selected", "true");
   expect(within(day("2026-12-02")).getByText("+1 more")).toBeInTheDocument();
-  const agenda = screen.getByRole("region", { name: "Selected day events" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  fireEvent.click(day("2026-12-02"));
+  const agenda = screen.getByRole("dialog", { name: "December 2, 2026" });
   fireEvent.click(within(agenda).getByRole("button", { name: "Design review" }));
   expect(onEventClick).toHaveBeenCalledWith(events[0]);
   expect(screen.queryByText("Invalid event")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Close agenda" }));
+  act(() => vi.advanceTimersByTime(240));
   fireEvent.click(day("2026-12-03"));
   expect(onChange).toHaveBeenCalledWith("2026-12-03");
-  expect(agenda).toHaveTextContent("No events for this day.");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
 it("moves keyboard focus across month boundaries without changing selection until activated", () => {
@@ -74,7 +81,61 @@ it("marks today, navigates to it, and supports disabled state and an agenda-free
     expect(day("2026-12-02")).toHaveAttribute("aria-current", "date");
     expect(day("2026-12-02").closest("td")).toHaveAttribute("aria-selected", "true");
     rerender(<Calendar locale="en-US" value="2026-12-02" month="2026-12" disabled showAgenda={false} />);
-    expect(screen.queryByRole("region", { name: "Selected day events" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     for (const button of screen.getAllByRole("button")) expect(button).toBeDisabled();
   } finally { vi.useRealTimers(); }
+});
+
+it.each(["close", "escape", "backdrop"])("dismisses the agenda through %s and restores focus to the date", (method) => {
+  render(<Calendar locale="en-US" defaultValue="2026-12-02" events={events} />);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  const date = day("2026-12-02");
+  fireEvent.click(date);
+  const modal = screen.getByRole("dialog", { name: "December 2, 2026" });
+  expect(date).toHaveAttribute("aria-haspopup", "dialog");
+  expect(date).toHaveAttribute("aria-controls", modal.id);
+  expect(within(modal).getByRole("button", { name: "Close agenda" })).toHaveFocus();
+  expect(document.body.style.overflow).toBe("hidden");
+  if (method === "close") fireEvent.click(screen.getByRole("button", { name: "Close agenda" }));
+  if (method === "escape") fireEvent(modal, new Event("cancel", { cancelable: true }));
+  if (method === "backdrop") fireEvent.click(modal, { clientX: -1, clientY: -1 });
+  act(() => vi.advanceTimersByTime(240));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(date).toHaveFocus();
+  expect(date).toHaveAttribute("aria-expanded", "false");
+  expect(document.body.style.overflow).toBe("");
+  fireEvent.click(date);
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+});
+
+it("keeps date navigation free of dialogs and omits the agenda when disabled", () => {
+  const { rerender } = render(<Calendar defaultValue="2026-12-01" events={events} />);
+  act(() => day("2026-12-01").focus());
+  fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+  expect(day("2026-12-02")).toHaveFocus();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  fireEvent.click(day("2026-12-02"));
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  rerender(<Calendar value="2026-12-02" month="2026-12" events={events} showAgenda={false} />);
+  act(() => vi.advanceTimersByTime(240));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  fireEvent.click(day("2026-12-02"));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  rerender(<Calendar value="2026-12-02" month="2026-12" events={events} />);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("dismisses immediately with reduced motion and releases scroll locking on unmount", () => {
+  const original = window.matchMedia;
+  window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+  try {
+    const { unmount } = render(<Calendar defaultValue="2026-12-02" events={events} />);
+    fireEvent.click(day("2026-12-02"));
+    fireEvent.click(screen.getByRole("button", { name: "Close agenda" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(day("2026-12-02")).toHaveFocus();
+    fireEvent.click(day("2026-12-02"));
+    unmount();
+    expect(document.body.style.overflow).toBe("");
+  } finally { window.matchMedia = original; }
 });

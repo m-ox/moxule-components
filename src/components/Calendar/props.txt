@@ -12,13 +12,18 @@ Calendar Props
   Without it, events are informational labels. Date cells never nest buttons.
 - locale: Intl date formatting locale; defaults to the runtime locale.
 - weekStartsOn: 0 (Sunday, default) or 1 (Monday).
-- showAgenda: default true; selected-day event list or an empty-state message.
+- showAgenda: default true; clicking a populated date opens its agenda in a small
+  Modal. It starts closed, uses the full-width month grid, and never reserves a
+  sidebar. False disables the dialog while retaining date selection.
+  Native Enter/Space activation also opens it; arrows only move date focus.
+  Close agenda, native Escape or backdrop click dismiss it and return focus to
+  the triggering date. Uses Modal's fade, reduced motion and cleanup behavior.
 - disabled: disables navigation, dates and event actions.
 - Native section props/ref, class/className, sx/style are supported.
 
 Month grid with six weeks, outside-month dates, today marker, selected date,
 two event labels per day and a +N count. Compact containers show event counts;
-the agenda preserves full titles/details. Flat fills, shared radius tokens,
+the agenda dialog preserves full titles/details. Flat fills, shared radius tokens,
 theme typography, font scaling and reduced motion are supported.
 
 Keyboard: Tab enters one date in the grid. Arrow keys move focus by day/week;

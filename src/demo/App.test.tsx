@@ -34,11 +34,11 @@ function applyColor(name: string, value: string) {
   fireEvent.click(form.getByRole("button", { name: "Apply" }));
 }
 
-it("keeps Dashboard lean and links to all six component groups", () => {
+it("keeps Dashboard lean and links to all seven component groups", () => {
   renderApp();
   const groups = within(screen.getByRole("navigation", { name: "Component groups" }));
-  expect(groups.getAllByRole("article")).toHaveLength(6);
-  expect(groups.getAllByRole("link")).toHaveLength(6);
+  expect(groups.getAllByRole("article")).toHaveLength(7);
+  expect(groups.getAllByRole("link")).toHaveLength(7);
   for (const link of groups.getAllByRole("link")) {
     expect(link).toHaveAttribute("data-mx-underline", footerLink("Creative").getAttribute("data-mx-underline"));
   }
@@ -55,6 +55,7 @@ it.each([
   ["creative", "Creative Components", "Theme Color Preview"],
   ["form", "Form Components", "Dropdown Select"],
   ["interaction", "Interaction Components", "Accordion"],
+  ["calendar", "Calendar & Dates", "Date and time"],
   ["feedback", "Feedback Components", "Notifications"],
   ["layout", "Layout Components", "Spacer"],
   ["writing", "Writing Components", "Writing Components"]
@@ -86,7 +87,24 @@ it("uses one preset, swatch and Apply row per palette without duplicate theme ca
   expect(screen.getByRole("heading", { name: "Font Style Preview" })).toBeInTheDocument();
 });
 
-it("lets Image handle the toolbar logo fallback", () => {
+it("opens Calendar from its own tile and changes the timestamp display zone", () => {
+  renderApp();
+  fireEvent.click(screen.getByRole("link", { name: "View Calendar & Dates" }));
+  expect(screen.getByRole("heading", { level: 1, name: "Calendar & Dates" })).toBeInTheDocument();
+  expect(screen.getByRole("grid")).toBeInTheDocument();
+  const card = screen.getByRole("article", { name: "Date and time" });
+  const time = card.querySelector("time")!;
+  const select = within(card).getByRole("combobox", { name: "Display time zone" });
+  fireEvent.change(select, { target: { value: "UTC" } });
+  const utc = time.textContent;
+  fireEvent.change(select, { target: { value: "Asia/Tokyo" } });
+  expect(time.textContent).not.toBe(utc);
+  expect(time).toHaveAttribute("datetime", "2026-12-03T17:07:00.000Z");
+  navigateFromUserMenu("Interaction Components");
+  expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+});
+
+it("lets Image handle the navbar logo fallback", () => {
   renderApp();
   fireEvent.error(screen.getByRole("img", { name: "Moxules logo" }));
   const logo = screen.getByRole("img", { name: "Moxules logo" });
@@ -227,7 +245,7 @@ it.each(appSubpages)("opens $label from the single navbar menu", ({ href, label 
 it("shows every canonical group in the Layout sitemap", () => {
   renderApp(["/layout-components"]);
   const paths = within(screen.getByRole("region", { name: "App paths" }));
-  expect(paths.getAllByRole("link")).toHaveLength(8);
+  expect(paths.getAllByRole("link")).toHaveLength(9);
   fireEvent.click(paths.getByRole("link", { name: "Creative Components" }));
   expect(screen.getByRole("heading", { level: 1, name: "Creative Components" })).toBeInTheDocument();
 });
@@ -289,14 +307,20 @@ it("opens Writing from Dashboard and returns via its parent breadcrumb", () => {
   expect(screen.getByRole("navigation", { name: "Component groups" })).toBeInTheDocument();
 });
 
-it("puts the input examples in Forms and keeps Writing focused on Markdown", () => {
+it("groups inputs in Forms, color picking in Creative, and attachments in Writing", () => {
   renderApp(["/form-components"]);
   expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("A little story");
   expect(screen.getByRole("textbox", { name: "Summary" })).toBeInTheDocument();
-  expect(screen.getByLabelText("Attachments")).toBeInTheDocument();
+  expect(screen.queryByLabelText("Attachments")).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Color picker" })).not.toBeInTheDocument();
   navigateFromUserMenu("Writing Components");
   expect(screen.queryByRole("textbox", { name: "Title" })).not.toBeInTheDocument();
   expect(screen.queryByRole("textbox", { name: "Summary" })).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Attachments")).toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Post content" })).toBeInTheDocument();
+  navigateFromUserMenu("Creative Components");
+  expect(screen.getByRole("heading", { name: "Color picker" })).toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Example color" })).toBeInTheDocument();
   expect(screen.queryByLabelText("Attachments")).not.toBeInTheDocument();
 });
 

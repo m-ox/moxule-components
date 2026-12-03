@@ -1,6 +1,7 @@
 import { forwardRef, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
 import { Badge, type BadgeProps } from "../Badge/Badge";
 import { Button } from "../Button/Button";
+import { Modal } from "../Modal/Modal";
 import { addDays, addMonths, dateKey, parseDate, parseMonth } from "./dates";
 
 export interface CalendarEvent {
@@ -44,6 +45,9 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
   const grid = useRef<HTMLTableElement>(null);
   const pendingFocus = useRef<string>();
   const headingId = useId();
+  const agendaId = useId();
+  const [agendaDate, setAgendaDate] = useState<string>();
+  const [agendaRequested, setAgendaRequested] = useState(false);
   const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
   const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(view);
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short" });
@@ -55,8 +59,8 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
     : days.some((date) => dateKey(date) === selected) ? selected : dateKey(view);
   const byDate = new Map<string, CalendarEvent[]>();
   for (const event of events) if (parseDate(event.date)) byDate.set(event.date, [...(byDate.get(event.date) ?? []), event]);
-  const selectedEvents = byDate.get(selected) ?? [];
-  const selectionInView = selected.slice(0, 7) === viewKey;
+  const agendaEvents = byDate.get(agendaDate ?? "") ?? [];
+  const agendaOpen = showAgenda && !disabled && agendaRequested && agendaDate === selected && selected.slice(0, 7) === viewKey && agendaEvents.length > 0;
   useLayoutEffect(() => {
     if (!pendingFocus.current) return;
     const node = grid.current?.querySelector<HTMLButtonElement>(`button[data-date="${pendingFocus.current}"]`);
@@ -65,6 +69,7 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
   const changeMonth = (date: Date) => {
     const next = dateKey(date).slice(0, 7);
     if (next === viewKey) return;
+    setAgendaRequested(false);
     if (month === undefined) setLocalMonth(next);
     onMonthChange?.(next);
   };
@@ -72,6 +77,7 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
     const key = dateKey(date);
     setFocused(key); changeMonth(date);
     if (value === undefined) setLocalValue(key);
+    setAgendaDate(key); setAgendaRequested(showAgenda && (byDate.get(key)?.length ?? 0) > 0);
     onChange?.(key);
   };
   return <section {...props} ref={ref} aria-label={ariaLabel ?? (labelledBy ? undefined : "Calendar")} aria-labelledby={labelledBy}
@@ -84,7 +90,7 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
         <Button disabled={disabled} variant="secondary" onClick={() => { const next = addMonths(view, 1); setFocused(dateKey(next)); changeMonth(next); }} aria-label="Next month">›</Button>
       </div>
     </div>
-    <div className="mx-calendar-layout" data-mx-agenda={showAgenda || undefined}>
+    <div className="mx-calendar-layout">
       <table ref={grid} role="grid" aria-labelledby={headingId} className="mx-calendar-grid">
         <thead><tr>{days.slice(0, 7).map((date) => <th key={dateKey(date)} scope="col" aria-label={weekdayLong.format(date)}>{weekday.format(date)}</th>)}</tr></thead>
         <tbody>{Array.from({ length: 6 }, (_, row) => <tr key={row}>{days.slice(row * 7, row * 7 + 7).map((date) => {
@@ -93,7 +99,10 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
             <button type="button" className="mx-calendar-day" data-date={key} data-mx-selected={isSelected || undefined}
               data-mx-outside={key.slice(0, 7) !== viewKey || undefined} disabled={disabled} tabIndex={key === tabStop ? 0 : -1}
               aria-current={key === today ? "date" : undefined} aria-label={`${fullDate.format(date)}${entries.length ? `, ${entries.length} ${entries.length === 1 ? "event" : "events"}` : ""}`}
-              onFocus={() => setFocused(key)} onClick={() => select(date)} onKeyDown={(event) => {
+              aria-haspopup={showAgenda && entries.length > 0 ? "dialog" : undefined}
+              aria-expanded={showAgenda && entries.length > 0 ? isSelected && agendaOpen : undefined}
+              aria-controls={isSelected && agendaOpen ? agendaId : undefined}
+              onFocus={() => setFocused(key)} onClick={(event) => { event.currentTarget.focus(); select(date); }} onKeyDown={(event) => {
                 if (event.altKey || event.ctrlKey || event.metaKey || disabled) return;
                 const dayOffset = (date.getDay() - weekStartsOn + 7) % 7;
                 const next = event.key === "ArrowLeft" ? addDays(date, -1) : event.key === "ArrowRight" ? addDays(date, 1)
@@ -114,15 +123,17 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
           </td>;
         })}</tr>)}</tbody>
       </table>
-      {showAgenda ? <section className="mx-calendar-agenda" aria-label="Selected day events">
-        <h4>{selectionInView ? new Intl.DateTimeFormat(locale, { month: "long", day: "numeric" }).format(parseDate(selected)!) : "Choose a day"}</h4>
-        {selectionInView && selectedEvents.length ? <ul>{selectedEvents.map((entry) => <li key={entry.id}>
+    </div>
+    <Modal id={agendaId} open={agendaOpen} onOpenChange={setAgendaRequested} onDismiss={() => setAgendaRequested(false)} size="sm" closeLabel="Close agenda"
+      title={agendaDate ? new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric" }).format(parseDate(agendaDate)!) : "Day events"}>
+      <div className="mx-calendar-agenda">
+        <ul>{agendaEvents.map((entry) => <li key={entry.id}>
           {entry.time ? <span className="mx-calendar-event-time">{entry.time}</span> : null}
           {onEventClick ? <button type="button" disabled={disabled} className="mx-calendar-event-action" onClick={() => onEventClick(entry)}><Badge color={entry.color}>{entry.title}</Badge></button>
             : <Badge color={entry.color}>{entry.title}</Badge>}
           {entry.description ? <p>{entry.description}</p> : null}
-        </li>)}</ul> : <p>{selectionInView ? "No events for this day." : "Select a date to see its events."}</p>}
-      </section> : null}
-    </div>
+        </li>)}</ul>
+      </div>
+    </Modal>
   </section>;
 });

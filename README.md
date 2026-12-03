@@ -36,12 +36,13 @@ dialogs alone; Escape closes the menu and returns focus to the avatar.
 
 | Page | Examples |
 | --- | --- |
-| `/creative-components` | Font styles, three compact theme selection rows, Avatar, AvatarGroup, Badge |
-| `/form-components` | Text/password/currency inputs, TextArea, FileUpload, Combobox, multi-select, Slider, choices, and a complete form |
+| `/creative-components` | Font styles, theme selection, ColorPicker, Avatar, AvatarGroup, Badge, LinkPreview |
+| `/form-components` | Text/password/currency inputs, TextArea, Combobox, multi-select, Slider, choices, and a complete form |
 | `/interaction-components` | Drawer, Modal, Popover, Accordion, DropdownMenu, Tabs |
+| `/calendar-components` | Calendar month grid, daily agenda, and DateTime with time-zone controls |
 | `/feedback-components` | Nudge, Banner, LoadingIndicator |
 | `/layout-components` | Spacer and the linked app sitemap |
-| `/writing-components` | Markdown editor, preview, save, and download |
+| `/writing-components` | Markdown editor, preview, save, download, and FileUpload attachments |
 
 Preferences stays a compact settings form. `/fonts` and `/themes` redirect to
 Creative's respective sections, `/components` redirects to Form Components,
@@ -156,12 +157,12 @@ You can also override individual tokens for a custom brand theme:
 </ThemeProvider>
 ```
 
-  ## Toolbar
+  ## Navbar
 
-  Use `Toolbar` when you need a reusable app header with a left logo and right-side wrapped actions.
+  Use `Navbar` when you need a reusable app header with a left logo and right-side wrapped actions.
 
   ```tsx
-  import { Toolbar } from "moxule-components";
+  import { Navbar } from "moxule-components";
 
   function Logo() {
     return <strong>Moxule</strong>;
@@ -177,10 +178,7 @@ You can also override individual tokens for a custom brand theme:
 
   export function Example() {
     return (
-      <Toolbar logo={<Logo />}>
-        <LogOutButton />
-        <UserMenu />
-      </Toolbar>
+      <Navbar left={<Logo />} right={<><LogOutButton /><UserMenu /></>} />
     );
   }
   ```
@@ -249,17 +247,17 @@ Visible toggle labels are clickable and supply the accessible name. The demo's T
 
 ## ThemeToggle
 
-Use `ThemeToggle` in a navbar or toolbar for a reusable light/dark switch with sun and moon icons. Light mode uses a warm amber track, and dark mode uses a deep navy track with a pale moon thumb. These colors stay recognizable across theme palettes. It reads the current mode from `ThemeProvider` and sends the next mode to `onModeChange`.
+Use `ThemeToggle` in a `Navbar` for a reusable light/dark switch with sun and moon icons. Light mode uses a warm amber track, and dark mode uses a deep navy track with a pale moon thumb. These colors stay recognizable across theme palettes. It reads the current mode from `ThemeProvider` and sends the next mode to `onModeChange`.
 
 ```tsx
 import { useState } from "react";
-import { ThemeProvider, ThemeToggle, Toolbar, type ThemeMode } from "moxule-components";
+import { ThemeProvider, ThemeToggle, Navbar, type ThemeMode } from "moxule-components";
 
 function App() {
   const [mode, setMode] = useState<ThemeMode>("light");
   return (
     <ThemeProvider mode={mode}>
-      <Toolbar left={<strong>App</strong>} right={<ThemeToggle onModeChange={setMode} />} />
+      <Navbar left={<strong>App</strong>} right={<ThemeToggle onModeChange={setMode} />} />
     </ThemeProvider>
   );
 }
@@ -307,7 +305,7 @@ export function ExampleCard() {
 ## Link
 
 `Link` renders a themed anchor with a shared animated underline and a rounded,
-visible focus outline. Use `color="inherit"` on footer or toolbar backgrounds.
+visible focus outline. Use `color="inherit"` on footer or Navbar backgrounds.
 Text keeps its resting color on hover and keyboard focus; an accent underline
 provides emphasis. The default `underline="hover"` reveals a thin underline
 gently on hover or focus in dashboard cards, footers, and other containers.
@@ -361,10 +359,13 @@ export function Logo() {
 
 ## Calendar
 
-`Calendar` provides a themed month grid and responsive selected-day agenda.
-It supports local or controlled selection, month navigation, today highlighting,
-event previews, keyboard navigation and disabled state. Interaction Components
-includes a working example.
+`Calendar` provides a themed, full-width month grid. Clicking a date with events
+opens that day's agenda in a small Modal, with full titles, times, descriptions
+and optional event actions. The agenda starts closed and reserves no sidebar.
+Native Enter/Space activates a date; arrow keys only move focus. Close, Escape or
+backdrop click dismiss the dialog and restore focus. Set `showAgenda={false}` to
+retain date selection without the dialog. Modal handles reduced motion and exits.
+Calendar & Dates includes a working example.
 
 ```tsx
 <Calendar defaultValue="2026-12-02" events={[
@@ -873,15 +874,15 @@ Native div props, a ref, and `sx`/`style` overrides are supported.
 
 ## PageShell
 
-Use `PageShell` for full-page structure with toolbar/content/footer. It reserves no footer space by default; set `footerOffset` only when using a fixed footer. PageShell and Layout share a background derived by shifting the primary color's hue by -30 degrees, then applying fixed off-white lightness in light mode or subtle charcoal lightness in dark mode. Purple gets a pale blue backdrop. Hex `customTokens.buttonPrimaryBg` overrides also derive the background automatically unless `customTokens.pageShellBg` is supplied explicitly.
+Use `PageShell` for full-page structure with navbar/content/footer. It reserves no footer space by default; set `footerOffset` only when using a fixed footer. PageShell and Layout share a background derived by shifting the primary color's hue by -30 degrees, then applying fixed off-white lightness in light mode or subtle charcoal lightness in dark mode. Purple gets a pale blue backdrop. Hex `customTokens.buttonPrimaryBg` overrides also derive the background automatically unless `customTokens.pageShellBg` is supplied explicitly.
 
 ```tsx
-import { Footer, Layout, PageShell, Toolbar } from "moxule-components";
+import { Footer, Layout, Navbar, PageShell } from "moxule-components";
 
 export function ExamplePage() {
   return (
     <PageShell>
-      <Toolbar left={<div>Brand</div>} />
+      <Navbar left={<div>Brand</div>} />
       <Layout margin="lg" contentWidth="md" style={{ flex: 1 }}>
         Main content
       </Layout>
@@ -1017,7 +1018,7 @@ through `aria-describedby`, preserving other hints. Clear `error` once resolved.
 
 `FieldError` is also exported for custom fields: give it an id and associate the
 field using `aria-describedby` and `aria-invalid`. Validation logic belongs to
-the form. The standalone ColorPicker example in Form Components demonstrates
+the form. The standalone ColorPicker example in Creative Components demonstrates
 hex validation without adding extra controls to theme settings.
 Invalid `ThemeProvider.primaryColor` values fall back to the selected preset;
 the lower-level `deriveThemeFromColor` helper still rejects malformed input.
@@ -1098,8 +1099,3 @@ track colors, with accent-colored thumbs. Validation/status colors remain separa
 
 The palette derives readable text and marker shades plus a soft surface tint.
 Toolbar/footer link shades adjust separately against the chrome background.
-Toggle thumbs adjust separately against checked/unchecked tracks. Text targets
-4.5:1 contrast; selected markers and thumb boundaries target 3:1. Explicit CSS
-variable/named-color overrides remain consumer-controlled when they cannot be
-measured as hex colors. `useTheme().accents` exposes the resolved AccentTokens;
-`deriveAccentTokens` supports external palette composition.

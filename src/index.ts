@@ -1,4 +1,6 @@
 export { ColorPicker } from "./components/ColorPicker/ColorPicker";
+export { DateTime } from "./components/DateTime/DateTime";
+export type { DateTimeProps } from "./components/DateTime/DateTime";
 export { Calendar } from "./components/Calendar/Calendar";
 export type { CalendarProps, CalendarEvent } from "./components/Calendar/Calendar";
 export { Checklist } from "./components/Checklist/Checklist";
@@ -99,8 +101,8 @@ export { ThemeToggle } from "./components/ThemeToggle/ThemeToggle";
 export type { ThemeToggleProps } from "./components/ThemeToggle/ThemeToggle";
 export { Footer } from "./components/Footer/Footer";
 export type { FooterProps, FooterLayout, FooterPosition } from "./components/Footer/Footer";
-export { Toolbar } from "./components/Toolbar/Toolbar";
-export type { ToolbarProps } from "./components/Toolbar/Toolbar";
+export { Navbar } from "./components/Navbar/Navbar";
+export type { NavbarProps, NavbarPosition } from "./components/Navbar/Navbar";
 export { ThemeProvider, useTheme } from "./theme/ThemeProvider";
 export type { ThemeMode, ThemeName, ThemeTokens } from "./theme/theme";
 export type { FontStyleName } from "./system/fonts";

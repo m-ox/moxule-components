@@ -1,0 +1,30 @@
+DateTime Props
+
+- value (required): ISO/database datetime string, Date, epoch milliseconds,
+  null or undefined. Strings support Z, numeric offsets (+00, +0000, +00:00),
+  space/T separators and fractional seconds up to nine digits (truncated to ms).
+  Date-only strings are not instants and are intentionally rejected.
+- timeZone: output IANA zone, e.g. America/New_York, Europe/London, or UTC.
+  Omit to use the runtime's local zone (the browser's zone in the demo).
+- assumeUTC: true by default for strings without an offset. Set false only when
+  your source string represents the runtime's local wall-clock time. This is
+  independent of timeZone, which only controls output. Prefer stored UTC/offset
+  timestamps when an exact instant matters.
+- locale: Intl formatting locale, default runtime locale.
+- format: datetime (default), date, or time. Datetime shows "Dec 3 · 9:07 AM".
+- hour12: override locale's 12/24-hour choice.
+- showYear: default false. showTimeZone: default true when timeZone is explicit,
+  false otherwise. Controls the short zone name beside the time.
+- fallback: default em dash. Used for missing/invalid dates or invalid Intl
+  locale/zone. Invalid calendar dates are rejected instead of rolling over.
+- Native HTML props, HTMLElement ref, class/className, sx/style are supported.
+
+Valid values render semantic time with a canonical UTC datetime attribute, a
+full localized accessible label and a full timestamp title. Explicit aria-label,
+aria-labelledby and title are preserved. Fallbacks render span. Typography and
+color inherit their context; there is no faint/low-contrast default treatment.
+No timers, live updating or network calls. In SSR, local output depends on the
+server zone; set explicit locale/timeZone for stable server/client output.
+
+<DateTime value={row.created_at} />
+<DateTime value={row.created_at} timeZone="America/New_York" showYear />

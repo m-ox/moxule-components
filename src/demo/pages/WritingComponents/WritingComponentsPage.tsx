@@ -1,6 +1,7 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Card, Link, Section } from "../../../index";
 import { MarkdownEditorExample } from "./sections/MarkdownEditorExample";
+import { FileUploadExample } from "../../components/examples/FileUploadExample";
 
 export function WritingComponentsPage() {
   return (
@@ -15,6 +16,7 @@ export function WritingComponentsPage() {
       <Card freestyle className="mx-demo-writing-workspace">
         <MarkdownEditorExample />
       </Card>
+      <FileUploadExample />
       <Link asChild><RouterLink to="/">Back to Dashboard</RouterLink></Link>
     </Section>
   );
