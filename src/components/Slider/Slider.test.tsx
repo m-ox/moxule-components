@@ -9,9 +9,23 @@ it("labels and describes a native slider, submits its value, and resets", async 
   fireEvent.change(slider, { target: { value: "65" } });
   expect(onChange).toHaveBeenCalledWith(65);
   expect(slider).toHaveAttribute("aria-valuetext", "65%");
+  expect(slider.style.getPropertyValue("--mx-slider-fill-end")).toBe("calc(65% + -3px)");
   expect(new FormData(screen.getByTestId("form") as HTMLFormElement).get("volume")).toBe("65");
   await act(async () => (screen.getByTestId("form") as HTMLFormElement).reset());
   expect(slider).toHaveValue("25");
+  expect(slider.style.getPropertyValue("--mx-slider-fill-end")).toBe("calc(25% + 5px)");
+});
+
+it("positions the fill within custom bounds and updates with controlled values", () => {
+  const { rerender } = render(<Slider label="Volume" min={20} max={60} value={40} fillColor="red" trackColor="blue" thumbColor="green" />);
+  const slider = screen.getByRole("slider");
+  expect(slider.style.getPropertyValue("--mx-slider-fill-end")).toBe("calc(50% + 0px)");
+  expect(slider.style.getPropertyValue("--mx-slider-fill-color")).toBe("red");
+  expect(slider).not.toHaveAttribute("fillColor");
+  rerender(<Slider label="Volume" min={20} max={60} value={100} />);
+  expect(slider.style.getPropertyValue("--mx-slider-fill-end")).toBe("calc(100% + -10px)");
+  rerender(<Slider label="Volume" min={20} max={20} value={20} />);
+  expect(slider.style.getPropertyValue("--mx-slider-fill-end")).toBe("calc(0% + 10px)");
 });
 
 it("supports controlled values and excludes disabled controls from submission", () => {

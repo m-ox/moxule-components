@@ -17,6 +17,8 @@ Modal Props
 Uses the same native dialog behavior as Drawer: modal top-layer rendering,
 background inertness, focus containment/restoration, scroll locking, and cleanup.
 Multiple dialogs share the scroll lock until the last open dialog closes.
+Scrollbar removal is compensated so the underlying page keeps its width and
+responsive layout. Existing padding is restored after the last dialog closes.
 Opening/closing uses a delicate fade and 6px movement over 240ms. Reduced motion
 skips the animation. Reopening cancels a pending exit.
 

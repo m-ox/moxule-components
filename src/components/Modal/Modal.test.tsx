@@ -65,6 +65,7 @@ describe("Modal", () => {
   });
 
   it("shares scroll locking correctly with an underlying drawer", () => {
+    const clientWidth = vi.spyOn(document.body, "clientWidth", "get").mockReturnValueOnce(window.innerWidth - 16).mockReturnValue(window.innerWidth);
     function Nested() {
       const [drawerOpen, setDrawerOpen] = useState(true);
       const [modalOpen, setModalOpen] = useState(false);
@@ -74,6 +75,7 @@ describe("Modal", () => {
       </Drawer>;
     }
     render(<Nested />);
+    expect(document.body.style.paddingRight).toBe("16px");
     const trigger = screen.getByRole("button", { name: "Show modal" });
     trigger.focus();
     fireEvent.click(trigger);
@@ -82,10 +84,49 @@ describe("Modal", () => {
     act(() => vi.advanceTimersByTime(240));
     expect(screen.getByRole("dialog", { name: "Navigation" })).toHaveAttribute("data-mx-state", "open");
     expect(document.body.style.overflow).toBe("hidden");
+    expect(document.body.style.paddingRight).toBe("16px");
     expect(trigger).toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: "Close drawer" }));
     act(() => vi.advanceTimersByTime(240));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe("");
+    expect(document.body.style.paddingRight).toBe("");
+    clientWidth.mockRestore();
+  });
+
+  it("reserves the scrollbar width until dismissal and restores authored styles", () => {
+    const clientWidth = vi.spyOn(document.body, "clientWidth", "get").mockReturnValueOnce(window.innerWidth - 16).mockReturnValue(window.innerWidth);
+    document.body.style.setProperty("padding-right", "10px", "important");
+    const { unmount } = render(<Example />);
+    fireEvent.click(screen.getByRole("button", { name: "Show modal" }));
+    expect(document.body.style.paddingRight).toBe("26px");
+    fireEvent.click(screen.getByRole("button", { name: "Close modal" }));
+    act(() => vi.advanceTimersByTime(100));
+    expect(document.body.style.paddingRight).toBe("26px");
+    unmount();
+    expect(document.body.style.paddingRight).toBe("10px");
+    expect(document.body.style.getPropertyPriority("padding-right")).toBe("important");
+    expect(document.body.style.overflow).toBe("");
+    document.body.style.removeProperty("padding-right");
+    clientWidth.mockRestore();
+  });
+
+  it("keeps existing stable gutters and adds no gutter for overlay scrollbars", () => {
+    const root = document.documentElement;
+    const clientWidth = vi.spyOn(document.body, "clientWidth", "get").mockReturnValue(window.innerWidth);
+    const { unmount } = render(<Example />);
+    fireEvent.click(screen.getByRole("button", { name: "Show modal" }));
+    expect(document.body.style.paddingRight).toBe("");
+    unmount();
+    clientWidth.mockReturnValue(window.innerWidth - 32);
+    root.style.setProperty("scrollbar-gutter", "stable both-edges");
+    const stable = render(<Example />);
+    fireEvent.click(screen.getByRole("button", { name: "Show modal" }));
+    expect(root.style.scrollbarGutter).toBe("stable both-edges");
+    expect(document.body.style.paddingRight).toBe("");
+    stable.unmount();
+    expect(root.style.scrollbarGutter).toBe("stable both-edges");
+    root.style.removeProperty("scrollbar-gutter");
+    clientWidth.mockRestore();
   });
 });

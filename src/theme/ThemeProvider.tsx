@@ -1,4 +1,4 @@
-import { deriveAccentTokens, toAccentCssVariables, type AccentTokens } from "./accent";
+import { deriveAccentTokens, type AccentTokens } from "./accent";
 import {
   createContext,
   type HTMLAttributes,
@@ -6,7 +6,7 @@ import {
   useContext,
   useMemo
 } from "react";
-import { toCssVariables } from "./cssVariables";
+import { ThemeStyles, useThemeStyles } from "./themeStyles";
 import { fontStyleTokens, type FontStyleName } from "../system/fonts";
 import { derivePageShellBackground, deriveThemeFromColor, normalizeHexColor, getThemeTokens, type ThemeMode, type ThemeName, type ThemeTokens } from "./theme";
 
@@ -70,8 +70,7 @@ export function ThemeProvider({
   }, [theme, mode, fontStyle, customTokens, derivedPageShellBg, resolvedPrimaryColor, resolvedBackdropColor, backdropTheme]);
 
   const accents = useMemo(() => deriveAccentTokens(resolvedAccentColor ? deriveThemeFromColor(resolvedAccentColor, mode) : getThemeTokens(accentTheme, mode), tokens, mode), [resolvedAccentColor, accentTheme, tokens, mode]);
-  const needsBackdropVariables = Boolean(resolvedBackdropColor || (backdropTheme && (backdropTheme !== theme || resolvedPrimaryColor)));
-  const needsAccentVariables = Boolean(resolvedAccentColor || accentTheme !== "tertiary" || resolvedPrimaryColor || needsBackdropVariables || customTokens);
+  const { id: overrideId, css: overrideCss } = useThemeStyles({ theme, mode, fontStyle, tokens, accents });
   const value = useMemo(
     () => ({
       mode,
@@ -93,17 +92,11 @@ export function ThemeProvider({
         data-mx-accent-custom={resolvedAccentColor ? true : undefined}
         data-mx-backdrop-theme={backdropTheme}
         data-mx-backdrop-custom={resolvedBackdropColor ? true : undefined}
-        style={{
-          ...(customTokens || resolvedPrimaryColor || needsBackdropVariables ? toCssVariables({
-            ...((resolvedPrimaryColor || needsBackdropVariables) ? tokens : null),
-            ...customTokens,
-            ...(derivedPageShellBg ? { pageShellBg: derivedPageShellBg } : null)
-          }) : null),
-          ...(needsAccentVariables ? toAccentCssVariables(accents) : null),
-          ...style
-        }}
+        data-mx-theme-overrides={overrideCss ? overrideId : undefined}
+        style={style}
         {...props}
       >
+        <ThemeStyles id={overrideId} css={overrideCss} />
         {children}
       </div>
     </ThemeContext.Provider>

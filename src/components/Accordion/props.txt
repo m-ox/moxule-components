@@ -14,3 +14,7 @@ jump to ends. Tab remains normal. Disabled items cannot be toggled.
 Collapsed content remains mounted to preserve local form state, is inert and
 hidden from assistive technology. Expansion/collapse gently animates the grid
 height for 180ms; reduced motion skips transitions. No borders or shadows.
+
+- renderHeader(header, item): optional layout function wrapping the existing heading and accessible trigger, for example placing it beside a count in a toolbar. Keep the supplied header in the DOM to retain keyboard and ARIA relationships.
+
+- renderPanel(panel, item): optional layout function for the existing accessible panel, including portals into related controls. Keep the supplied panel intact to preserve its IDs, inert state, and animation.

@@ -18,6 +18,10 @@ export interface MarkdownEditorProps extends Omit<HTMLAttributes<HTMLDivElement>
   rows?: number;
   disabled?: boolean;
   readOnly?: boolean;
+  compact?: boolean;
+  textareaFirst?: boolean;
+  showStatus?: boolean;
+  showHint?: boolean;
   saveLabel?: string;
   downloadFileName?: string | false;
   textareaProps?: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "defaultValue" | "onChange" | "children" | "disabled" | "readOnly" | "name" | "rows" | "placeholder">;
@@ -28,6 +32,15 @@ export interface MarkdownEditorProps extends Omit<HTMLAttributes<HTMLDivElement>
 interface History {
   entries: MarkdownSelection[];
   index: number;
+}
+
+function continuedListPrefix(line: string): string | undefined {
+  const task = line.match(/^(\s*)([-+*])\s+\[[ xX]\]\s+/);
+  if (task) return `${task[1]}${task[2]} [ ] `;
+  const ordered = line.match(/^(\s*)(\d+)\.\s+/);
+  if (ordered) return `${ordered[1]}${Number(ordered[2]) + 1}. `;
+  const bullet = line.match(/^(\s*)([-+*])\s+/);
+  if (bullet) return `${bullet[1]}${bullet[2]} `;
 }
 
 export function MarkdownEditor({
@@ -42,6 +55,10 @@ export function MarkdownEditor({
   rows = 14,
   disabled = false,
   readOnly = false,
+  compact = false,
+  textareaFirst = false,
+  showStatus = true,
+  showHint = true,
   saveLabel = "Save",
   downloadFileName = "document.md",
   textareaProps,
@@ -60,6 +77,7 @@ export function MarkdownEditor({
   const historyRef = useRef(history);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const pendingSelection = useRef<MarkdownSelection>();
+  const pendingScroll=useRef<{top:number;left:number}>();
   const mounted = useRef(false);
   const saving = useRef(false);
   const generatedId = useId();
@@ -87,9 +105,12 @@ export function MarkdownEditor({
   useLayoutEffect(() => {
     const selection = pendingSelection.current;
     if (selection && textarea.current?.value === selection.value) {
-      textarea.current.focus();
+      const scrollTop=pendingScroll.current?.top??textarea.current.scrollTop;
+      const scrollLeft=pendingScroll.current?.left??textarea.current.scrollLeft;
+      textarea.current.focus({preventScroll:true});
       textarea.current.setSelectionRange(selection.start, selection.end);
-      pendingSelection.current = undefined;
+      textarea.current.scrollTop=scrollTop;textarea.current.scrollLeft=scrollLeft;
+      pendingSelection.current = undefined;pendingScroll.current=undefined;
     }
   }, [content, history]);
 
@@ -113,7 +134,7 @@ export function MarkdownEditor({
     const next = { entries: kept, index: kept.length - 1 };
     historyRef.current = next;
     setHistory(next);
-    if (restoreSelection) pendingSelection.current = selection;
+    if (restoreSelection) {pendingScroll.current={top:textarea.current?.scrollTop??0,left:textarea.current?.scrollLeft??0};pendingSelection.current = selection;}
     publish(selection.value);
   };
 
@@ -126,6 +147,7 @@ export function MarkdownEditor({
       const next = { ...current, index };
       historyRef.current = next;
       setHistory(next);
+      pendingScroll.current={top:textarea.current?.scrollTop??0,left:textarea.current?.scrollLeft??0};
       pendingSelection.current = next.entries[index];
       publish(next.entries[index].value);
       return;
@@ -156,24 +178,28 @@ export function MarkdownEditor({
   const dirty = content !== savedValue;
   const statusMessage = status === "saving" ? "Saving…" : status === "error" ? "Couldn't save. Please try again."
     : status === "saved" ? dirty ? "Saved. Newer changes are unsaved." : "Saved."
-      : dirty ? "Unsaved changes." : "Markdown is ready.";
+      : dirty ? "Unsaved changes." : "";
 
-  return (
-    <div {...props} className={["mx-markdown-editor", className, classProp].filter(Boolean).join(" ")} style={{ ...sx, ...style }}>
-      <label htmlFor={inputId} className="mx-markdown-editor-label">{label}</label>
-      {description != null ? <Text id={descriptionId} variant="sm">{description}</Text> : null}
-      <div className="mx-markdown-editor-surface">
+  const topbar = (
         <div className="mx-markdown-editor-topbar">
           <MarkdownToolbar disabled={!editable} hidden={preview} canUndo={history.index > 0} canRedo={history.index < history.entries.length - 1} onCommand={command} />
           <div className="mx-markdown-editor-actions">
-            <div role="group" aria-label="Editor view" className="mx-markdown-editor-actions mx-markdown-view-switch">
+            {compact ? <Button size="sm" variant="secondary" aria-label={preview ? "Switch to write" : "Switch to preview"} aria-controls={preview ? inputId : previewId} onClick={() => setPreview(!preview)}>{preview ? "Write" : "Preview"}</Button> : <div role="group" aria-label="Editor view" className="mx-markdown-editor-actions mx-markdown-view-switch">
               <Button size="sm" variant={preview ? "ghost" : "secondary"} className="mx-markdown-view-button" aria-pressed={!preview} aria-controls={inputId} onClick={() => setPreview(false)}>Write</Button>
               <Button size="sm" variant={preview ? "secondary" : "ghost"} className="mx-markdown-view-button" aria-pressed={preview} aria-controls={previewId} onClick={() => setPreview(true)}>Preview</Button>
-            </div>
+            </div>}
             {downloadFileName !== false ? <Button size="sm" variant="secondary" aria-label="Download Markdown" disabled={disabled} onClick={() => downloadMarkdown(content, downloadFileName)}>Download</Button> : null}
             {onSave ? <Button size="sm" disabled={!editable || status === "saving"} aria-busy={status === "saving"} onClick={() => void save()}>{status === "saving" ? "Saving…" : saveLabel}</Button> : null}
           </div>
         </div>
+  );
+
+  return (
+    <div {...props} data-mx-compact={compact || undefined} data-mx-textarea-first={textareaFirst || undefined} className={["mx-markdown-editor", className, classProp].filter(Boolean).join(" ")} style={{ ...sx, ...style }}>
+      <label htmlFor={inputId} className="mx-markdown-editor-label">{label}</label>
+      {description != null ? <Text id={descriptionId} variant="sm">{description}</Text> : null}
+      <div className="mx-markdown-editor-surface">
+        {!textareaFirst && topbar}
         <textarea
           {...textareaProps}
           ref={textarea}
@@ -186,25 +212,46 @@ export function MarkdownEditor({
           readOnly={readOnly}
           hidden={preview}
           className={["mx-markdown-editor-input", textareaProps?.className].filter(Boolean).join(" ")}
-          aria-describedby={[description != null ? descriptionId : undefined, hintId, textareaProps?.["aria-describedby"]].filter(Boolean).join(" ")}
+          aria-describedby={[description != null ? descriptionId : undefined, showHint ? hintId : undefined, textareaProps?.["aria-describedby"]].filter(Boolean).join(" ")}
           onChange={(event) => update({ value: event.currentTarget.value, start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }, false)}
           onKeyDown={(event) => {
             textareaProps?.onKeyDown?.(event);
-            if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || (!event.ctrlKey && !event.metaKey)) return;
+            if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey) return;
+            if (editable && event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
+              const start = textarea.current?.selectionStart ?? content.length;
+              const end = textarea.current?.selectionEnd ?? start;
+              if (start === end) {
+                const lineStart = start === 0 ? 0 : content.lastIndexOf("\n", start - 1) + 1;
+                const lineEnd = content.indexOf("\n", start);
+                const line = content.slice(lineStart, lineEnd === -1 ? content.length : lineEnd);
+                const prefix = continuedListPrefix(line);
+                if (prefix) {
+                  event.preventDefault();
+                  update({
+                    value: `${content.slice(0, start)}\n${prefix}${content.slice(end)}`,
+                    start: start + 1 + prefix.length,
+                    end: start + 1 + prefix.length,
+                  });
+                  return;
+                }
+              }
+            }
+            if (!event.ctrlKey && !event.metaKey) return;
             const key = event.key.toLowerCase();
             if (key === "s" && onSave) { event.preventDefault(); void save(); }
-            else if (editable && ["b", "i", "k", "z", "y"].includes(key)) {
+            else if (editable && ["b", "i", "u", "k", "z", "y"].includes(key)) {
               event.preventDefault();
-              command(key === "b" ? "bold" : key === "i" ? "italic" : key === "k" ? "link" : key === "y" || event.shiftKey ? "redo" : "undo");
+              command(key === "b" ? "bold" : key === "i" ? "italic" : key === "u" ? "underline" : key === "k" ? "link" : key === "y" || event.shiftKey ? "redo" : "undo");
             }
           }}
         />
         <div id={previewId} role="region" aria-label="Markdown preview" hidden={!preview} className="mx-markdown-editor-preview">
-          {preview ? content ? <Markdown>{content}</Markdown> : <Text>Nothing to preview yet.</Text> : null}
+          {preview ? content ? <Markdown preserveLineBreaks>{content}</Markdown> : <Text>Nothing to preview yet.</Text> : null}
         </div>
+        {textareaFirst && topbar}
       </div>
-      <Text id={hintId} variant="sm" className="mx-markdown-editor-hint">Use the toolbar or Ctrl/⌘ + B, I, or K to format. Ctrl/⌘ + Z undoes changes.</Text>
-      <Text role={status === "error" ? "alert" : "status"} variant="sm">{statusMessage}</Text>
+      {showHint && <Text id={hintId} variant="sm" className="mx-markdown-editor-hint">Use the toolbar or Ctrl/⌘ + B, I, U, or K to format. Ctrl/⌘ + Z undoes changes.</Text>}
+      {showStatus && statusMessage ? <Text role={status === "error" ? "alert" : "status"} variant="sm">{statusMessage}</Text> : null}
     </div>
   );
 }

@@ -17,6 +17,7 @@ export function MarkdownEditorExample() {
   const { nudge } = useNudges();
   return (
         <MarkdownEditor
+          compact textareaFirst
           label="Post content"
           description="Save keeps this example in your browser. Download gives you a Markdown file."
           name="postContent"

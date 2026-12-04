@@ -6,6 +6,11 @@ Slider Props
 - min / max / step: native limits, defaults 0 / 100 / 1. Values are clamped and
   aligned to step. Use step="any" for unrestricted values within the range.
 - formatValue(number): visible value and aria-valuetext formatter; default String.
+- fillColor: color to the left of the thumb; defaults to the theme accent.
+- trackColor: color to the right of the thumb; defaults to the secondary button fill.
+- thumbColor: thumb color; defaults to the theme accent. Color props accept CSS
+  colors, including var(--your-token). The filled portion follows the normalized
+  value, including controlled updates and form resets.
 - Native range input props, id, name, form, disabled, and forwarded input ref.
 - class/className and sx/style apply to the input.
 

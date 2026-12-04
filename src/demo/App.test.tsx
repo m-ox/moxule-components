@@ -333,7 +333,7 @@ it("saves and reloads Markdown in Writing", async () => {
   expect(localStorage.getItem(blogMarkdownStorageKey)).toBe(markdown);
   first.unmount(); renderApp(["/writing-components"]);
   expect(screen.getByRole("textbox", { name: "Post content" })).toHaveValue(markdown);
-  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  fireEvent.click(screen.getByRole("button", { name: "Switch to preview" }));
   expect(within(screen.getByRole("region", { name: "Markdown preview" })).getByRole("heading", { name: "My saved post" })).toBeInTheDocument();
 });
 
@@ -431,11 +431,11 @@ it("pairs independent component and backdrop palettes and remembers both", () =>
   const first = renderApp(["/creative-components"]);
   applyPreset("Backdrop & navbar", "green");
   const root = first.container.querySelector(".mx-demo") as HTMLElement;
-  const navbar = root.style.getPropertyValue("--mx-color-chrome-bg");
-  const backdrop = root.style.getPropertyValue("--mx-page-shell-bg");
+  const navbar = getComputedStyle(root).getPropertyValue("--mx-color-chrome-bg");
+  const backdrop = getComputedStyle(root).getPropertyValue("--mx-page-shell-bg");
   applyPreset("Component theme", "purple");
-  expect(root.style.getPropertyValue("--mx-color-chrome-bg")).toBe(navbar);
-  expect(root.style.getPropertyValue("--mx-page-shell-bg")).toBe(backdrop);
+  expect(getComputedStyle(root).getPropertyValue("--mx-color-chrome-bg")).toBe(navbar);
+  expect(getComputedStyle(root).getPropertyValue("--mx-page-shell-bg")).toBe(backdrop);
   applyColor("Backdrop & navbar", "#dd9aaa");
   expect(root).toHaveStyle("--mx-color-chrome-bg: #dd9aaa");
   expect(root).toHaveAttribute("data-mx-theme", "purple");
@@ -466,11 +466,11 @@ it("defaults Accent to Tertiary and persists independent accent choices", () => 
   expect(root).toHaveAttribute("data-mx-accent-theme", "tertiary");
   applyPreset("Component theme", "purple");
   applyPreset("Backdrop & navbar", "green");
-  const foreground = root.style.getPropertyValue("--mx-button-primary-bg");
-  const navbar = root.style.getPropertyValue("--mx-color-chrome-bg");
+  const foreground = getComputedStyle(root).getPropertyValue("--mx-button-primary-bg");
+  const navbar = getComputedStyle(root).getPropertyValue("--mx-color-chrome-bg");
   applyPreset("Accent theme", "pink");
-  expect(root.style.getPropertyValue("--mx-button-primary-bg")).toBe(foreground);
-  expect(root.style.getPropertyValue("--mx-color-chrome-bg")).toBe(navbar);
+  expect(getComputedStyle(root).getPropertyValue("--mx-button-primary-bg")).toBe(foreground);
+  expect(getComputedStyle(root).getPropertyValue("--mx-color-chrome-bg")).toBe(navbar);
   expect(root).toHaveAttribute("data-mx-accent-theme", "pink");
   applyColor("Accent theme", "#cc88aa");
   expect(JSON.parse(sessionStorage.getItem(preferencesStorageKey)!)).toMatchObject({ accentTheme: "pink", accentColor: "#cc88aa" });

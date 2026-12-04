@@ -19,6 +19,8 @@ focus containment. Focus returns to the opening control after dismissal.
 Page scrolling is locked while open and during the exit. Closing slides/fades
 gently over 240ms; reduced motion closes immediately. Pending timers and scroll
 locks are cleaned up on unmount. Reopening cancels a pending exit.
+Scrollbar removal is compensated so the underlying page keeps its width and
+responsive layout. Existing padding is restored after the last dialog closes.
 
 Solid, borderless styling inherits the surrounding theme and fonts, with the
 shared --mx-overlay-shadow separating the drawer from underlying content.

@@ -22,14 +22,35 @@ export interface DialogSurfaceProps extends Omit<DialogHTMLAttributes<HTMLDialog
 
 let scrollLocks = 0;
 let previousOverflow = "";
+let previousPaddingRight = "";
+let previousPaddingRightPriority = "";
+let reservedScrollbar = false;
 
 function lockScroll() {
   if (scrollLocks++ === 0) {
+    const width = document.body.clientWidth;
+    const padding = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
     previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Compensate for the actual width released by scroll locking. Overlay
+    // scrollbars and pages with an existing stable gutter release no width.
+    const scrollbarWidth = document.body.clientWidth - width;
+    reservedScrollbar = scrollbarWidth > 0;
+    if (reservedScrollbar) {
+      previousPaddingRight = document.body.style.getPropertyValue("padding-right");
+      previousPaddingRightPriority = document.body.style.getPropertyPriority("padding-right");
+      document.body.style.setProperty("padding-right", `${padding + scrollbarWidth}px`);
+    }
   }
   return () => {
-    if (--scrollLocks === 0) document.body.style.overflow = previousOverflow;
+    if (--scrollLocks === 0) {
+      document.body.style.overflow = previousOverflow;
+      if (reservedScrollbar) {
+        if (previousPaddingRight) document.body.style.setProperty("padding-right", previousPaddingRight, previousPaddingRightPriority);
+        else document.body.style.removeProperty("padding-right");
+        reservedScrollbar = false;
+      }
+    }
   };
 }
 

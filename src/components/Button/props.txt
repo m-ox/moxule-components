@@ -28,3 +28,5 @@ Notes:
 - iconPosition (optional): start (default) | end.
   Icons inherit text color, scale with the button, and are decorative/aria-hidden.
   Keep the action name in children; icons should not contain interactive content.
+
+Minimum heights by size: xs 28px, sm 36px, md 44px (matches Dropdown), lg 48px, xl 52px.

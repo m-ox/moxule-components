@@ -1,5 +1,12 @@
 Calendar Props
 
+- daySummaries: optional readonly map of YYYY-MM-DD dates to short context labels,
+  such as "9 notes". Displayed on full and compact cells and included in the date's
+  accessible name. Independent of events and their counts; summaries alone do not
+  open an agenda. Values may also be CalendarDaySummary objects with a full label
+  and optional compactLabel (ReactNode), e.g. a short count with a decorative icon. The full
+  label is always used in the accessible name. The app owns aggregation/wording.
+
 - events: readonly CalendarEvent[]; default []. Each event has a unique id,
   title, date (YYYY-MM-DD), optional time label, description and Badge color.
   Events appear in supplied order. Invalid event dates are omitted.
@@ -11,6 +18,10 @@ Calendar Props
 - onEventClick(event): makes agenda events native buttons and reports activation.
   Without it, events are informational labels. Date cells never nest buttons.
 - locale: Intl date formatting locale; defaults to the runtime locale.
+- highlightWeekends: boolean, default true. Saturday and Sunday have a subtle muted
+  fill in the displayed month. Selection takes priority; outside-month dates stay
+  quiet. Override --mx-calendar-weekend-bg and --mx-calendar-weekend-hover-bg,
+  or set highlightWeekends={false}. Independent of weekStartsOn.
 - weekStartsOn: 0 (Sunday, default) or 1 (Monday).
 - showAgenda: default true; clicking a populated date opens its agenda in a small
   Modal. It starts closed, uses the full-width month grid, and never reserves a
@@ -22,9 +33,15 @@ Calendar Props
 - Native section props/ref, class/className, sx/style are supported.
 
 Month grid with six weeks, outside-month dates, today marker, selected date,
-two event labels per day and a +N count. Compact containers show event counts;
-the agenda dialog preserves full titles/details. Flat fills, shared radius tokens,
+two event labels per day and a +N count. Compact containers use uniform date cells,
+a summary badge, and up to three event dots instead of an extra number. The full
+event count stays in the date's accessible name and the agenda retains all details.
+Both summary and event presentation use the same container breakpoint. Flat fills, shared radius tokens,
 theme typography, font scaling and reduced motion are supported.
+Cells have a stable height (8rem, or 6rem in compact containers, scaled with
+--mx-font-scale). Busy days, selection, focus and agenda visibility do not stretch
+the grid. Long summaries and event titles truncate visually; accessible date
+labels and the agenda retain the full context.
 
 Keyboard: Tab enters one date in the grid. Arrow keys move focus by day/week;
 Home/End go to week boundaries. PageUp/PageDown change month while preserving
@@ -35,3 +52,11 @@ This is a presentation component. Dates are local calendar keys, not UTC parsed
 timestamps. Time is a display label. The consuming app converts Google or other
 provider events to its chosen time zone, expands recurrence/multi-day events,
 and owns authentication, fetching, persistence, editing and synchronization.
+
+  toolbarActions?: ReactNode - optional controls beside month navigation. Supply accessible labels for icon buttons.
+
+  headerContent?: ReactNode - optional controls or disclosures below the month toolbar and above the weekday/day grid.
+
+CalendarDaySummary.preview may contain a decorative date thumbnail, such as a doodle.
+It fits inside the fixed-height cell and is hidden from assistive technology; use
+the summary label to convey its context. Avoid interactive content inside date cells.

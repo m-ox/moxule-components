@@ -45,4 +45,16 @@ describe("Card", () => {
     expect(screen.getByTestId("card-none")).toHaveStyle("background-color: rgba(0, 0, 0, 0)");
     expect(screen.getByTestId("card-none")).toHaveStyle("border: none");
   });
+
+  it("updates its optional border when metadata colors change and removes it when cleared", () => {
+    const { rerender } = render(<Card borderColors={["#7553ad", "#479c85", "#b88736"]}>Tagged content</Card>);
+    const card = screen.getByRole("article");
+    expect(card).toHaveAttribute("data-mx-border", "true");
+    expect(card.style.getPropertyValue("--mx-card-border-background")).toBe("linear-gradient(135deg, #7553ad, #479c85, #b88736)");
+    rerender(<Card borderColors={[" #bc4567 ", "", "#bc4567"]}>Tagged content</Card>);
+    expect(card.style.getPropertyValue("--mx-card-border-background")).toBe("linear-gradient(135deg, #bc4567, #bc4567)");
+    rerender(<Card borderColors={[]}>Tagged content</Card>);
+    expect(card).not.toHaveAttribute("data-mx-border");
+    expect(card.style.getPropertyValue("--mx-card-border-background")).toBe("");
+  });
 });

@@ -23,6 +23,7 @@ describe("Markdown formatting", () => {
     expect(formatMarkdown("1. one\n2. two", 0, 13, "task-list").value).toBe("- [ ] one\n- [ ] two");
     expect(formatMarkdown("- [x] done", 0, 10, "task-list").value).toBe("done");
     expect(formatMarkdown("- [ ] task", 0, 10, "bullet-list").value).toBe("- task");
+    expect(formatMarkdown("", 0, 0, "task-list").value).toBe("- [ ] ");
   });
 
   it("changes existing heading levels instead of stacking markers", () => {

@@ -13,10 +13,37 @@ describe("MarkdownEditor", () => {
     expect(input.selectionEnd).toBe(13);
     expect(input).toHaveFocus();
     expect(onChange).toHaveBeenLastCalledWith("Hello **world**");
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    fireEvent.keyDown(input, { key: "z", ctrlKey: true });
     expect(input).toHaveValue("Hello world");
     fireEvent.keyDown(input, { key: "z", ctrlKey: true, shiftKey: true });
     expect(input).toHaveValue("Hello **world**");
+  });
+
+  it("supports underline formatting", () => {
+    render(<MarkdownEditor defaultValue="under me" />);
+    const input = screen.getByRole("textbox") as HTMLTextAreaElement;
+    input.setSelectionRange(0, 5);
+    fireEvent.click(screen.getByRole("button", { name: "Underline" }));
+    expect(input.value).toContain("\u0332");
+  });
+
+  it("continues bullet, ordered, and task list formats on Enter", () => {
+    render(<MarkdownEditor defaultValue="- one" />);
+    const input = screen.getByRole("textbox") as HTMLTextAreaElement;
+
+    input.setSelectionRange(input.value.length, input.value.length);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(input).toHaveValue("- one\n- ");
+
+    fireEvent.change(input, { target: { value: "1. one" } });
+    input.setSelectionRange(input.value.length, input.value.length);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(input).toHaveValue("1. one\n2. ");
+
+    fireEvent.change(input, { target: { value: "- [ ] one" } });
+    input.setSelectionRange(input.value.length, input.value.length);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(input).toHaveValue("- [ ] one\n- [ ] ");
   });
 
   it("groups tools into compact menus that format the existing selection", () => {
@@ -30,7 +57,7 @@ describe("MarkdownEditor", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Insert" }), { target: { value: "link" } });
     expect(input.value).toContain("[one](https://example.com)");
     expect(input.value.slice(input.selectionStart, input.selectionEnd)).toBe("https://example.com");
-    expect(within(screen.getByRole("toolbar")).getAllByRole("button")).toHaveLength(4);
+    expect(within(screen.getByRole("toolbar")).getAllByRole("button")).toHaveLength(3);
   });
 
   it("switches between raw Markdown and rendered preview without changing source", () => {
@@ -93,10 +120,19 @@ describe("MarkdownEditor", () => {
     fireEvent.keyDown(bold, { key: "ArrowRight" });
     expect(screen.getByRole("button", { name: "Italic" })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole("button", { name: "Italic" }), { key: "ArrowRight" });
+    expect(screen.getByRole("button", { name: "Underline" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("button", { name: "Underline" }), { key: "ArrowRight" });
     const format = screen.getByRole("combobox", { name: "Format" });
     expect(format).toHaveFocus();
     const event = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true });
     fireEvent(format, event);
     expect(event.defaultPrevented).toBe(false);
   });
+});
+
+it('keeps the textarea scroll position when applying an insert command',()=>{
+ render(<MarkdownEditor defaultValue={Array.from({length:80},(_,i)=>`Line ${i}`).join('\n')}/>);
+ const input=screen.getByRole('textbox',{name:'Markdown'}) as HTMLTextAreaElement;input.scrollTop=500;input.setSelectionRange(120,120);
+ const focus=vi.spyOn(input,'focus');fireEvent.change(screen.getByRole('combobox',{name:'Insert'}),{target:{value:'link'}});
+ expect(input.scrollTop).toBe(500);expect(focus).toHaveBeenCalledWith({preventScroll:true});expect(input.value).toContain('https://');
 });

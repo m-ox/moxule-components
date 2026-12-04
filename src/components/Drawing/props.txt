@@ -1,0 +1,22 @@
+Drawing
+
+Simple drawing surface with a bottom toolbar: pencil, eraser, size (1–40px),
+pencil color, background, undo/redo, and Clear all. Reuses Button, Slider, and ColorPicker. Supports
+mouse, pen, touch, and keyboard (arrows move; hold Space to draw).
+
+value/defaultValue: DrawingValue { background: hex color, strokes: DrawingStroke[], imageCleared?: boolean }.
+Clear all removes strokes and any imported bitmap, retaining the chosen background.
+onChange(value): reports the whole drawing document after a stroke/background edit.
+DrawingStroke: { tool: 'pencil'|'eraser', color, size, points: {x,y}[] }.
+width/height: logical bitmap size; default 960x600, capped to 32–4096. Canvas
+scales to available width without changing drawing coordinates.
+image: optional existing bitmap URL to edit. Loading/errors block drawing and export;
+remote images require CORS permission. Erasing also affects the original bitmap.
+A flattened bitmap retains its old background until those pixels are erased.
+disabled: disables tools and drawing. Native div props/ref forwarding use:
+ref: DrawingHandle with async toBlob(): Promise<Blob> (PNG bitmap).
+
+The background remains intact when erasing and can change after drawing.
+Tool colors and the chosen canvas background are independent of the UI theme.
+Exported PNG has the chosen background. Export does not include controls/focus.
+The component does not upload files; the consumer owns saving and storage.

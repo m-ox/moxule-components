@@ -1,4 +1,4 @@
-export type MarkdownCommand = "bold" | "italic" | "strike" | "heading" | "quote" | "bullet-list" | "ordered-list" | "task-list" | "link" | "image" | "inline-code" | "code-block" | "table" | "rule";
+export type MarkdownCommand = "bold" | "italic" | "underline" | "strike" | "heading" | "quote" | "bullet-list" | "ordered-list" | "task-list" | "link" | "image" | "inline-code" | "code-block" | "table" | "rule";
 
 export interface MarkdownSelection {
   value: string;
@@ -33,6 +33,17 @@ function block(value: string, start: number, end: number, text: string): Markdow
 export function formatMarkdown(value: string, start: number, end: number, command: MarkdownCommand): MarkdownSelection {
   if (command === "bold") return wrap(value, start, end, "**", "bold text");
   if (command === "italic") return wrap(value, start, end, "_", "italic text");
+  if (command === "underline") {
+    const selection = value.slice(start, end);
+    if (selection.includes("\u0332")) return replace(value, start, end, selection.replace(/\u0332/g, ""));
+    const text = selection || "underlined text";
+    const underlined = Array.from(text).map((character) => character === "\n" ? character : `${character}\u0332`).join("");
+    if (!selection) {
+      const bareEnd = underlined.replace(/\u0332/g, "").length;
+      return replace(value, start, end, underlined, 0, bareEnd);
+    }
+    return replace(value, start, end, underlined);
+  }
   if (command === "strike") return wrap(value, start, end, "~~", "strikethrough text");
   if (command === "inline-code") {
     const selection = value.slice(start, end);
@@ -85,7 +96,7 @@ export function formatMarkdown(value: string, start: number, end: number, comman
       : text.replace(/^(?:[-+*]|\d+\.)\s+(?:\[[ xX]\]\s+)?/, "");
     const prefix = command === "heading" ? "## " : command === "quote" ? "> "
       : command === "ordered-list" ? `${index + 1}. ` : command === "task-list" ? "- [ ] " : "- ";
-    return `${indent}${prefix}${cleaned || (command === "heading" ? "Heading" : "Item")}`;
+    return `${indent}${prefix}${cleaned || (command === "heading" ? "Heading" : "")}`;
   }).join("\n");
   return replace(value, lineStart, lineEnd, updated);
 }

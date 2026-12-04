@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { vi } from "vitest";
@@ -153,4 +154,22 @@ describe("DropdownMenu", () => {
     expect(trigger).toHaveFocus();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
+});
+it('keeps accordion controls accessible when a custom header places them beside a count',()=>{
+ render(<Accordion renderHeader={header=><div data-testid="custom-toolbar"><span>10 items</span>{header}</div>} items={[{id:'filters',title:'Filters',content:<button>Choose tag</button>}]}/>);
+ const trigger=screen.getByRole('button',{name:'Filters'});
+ expect(screen.getByTestId('custom-toolbar')).toContainElement(trigger);
+ expect(screen.queryByRole('button',{name:'Choose tag'})).not.toBeInTheDocument();
+ fireEvent.click(trigger);expect(screen.getByRole('button',{name:'Choose tag'})).toBeInTheDocument();
+ expect(trigger).toHaveAttribute('aria-controls',screen.getByRole('region',{name:'Filters'}).id);
+});
+
+it('preserves accordion keyboard and panel state when controls use external slots',()=>{
+ const target=document.createElement('div');document.body.append(target);
+ const result=render(<Accordion renderHeader={header=>createPortal(header,target)} renderPanel={panel=>createPortal(panel,target)} items={[{id:'a',title:'First external',content:'First panel'},{id:'b',title:'Second external',content:'Second panel'}]}/>);
+ const first=screen.getByRole('button',{name:'First external'}),second=screen.getByRole('button',{name:'Second external'});
+ first.focus();fireEvent.keyDown(first,{key:'ArrowDown'});expect(second).toHaveFocus();
+ fireEvent.click(first);expect(screen.getByRole('region',{name:'First external'})).toHaveAttribute('data-mx-expanded','true');
+ fireEvent.click(first);expect(screen.queryByRole('region',{name:'First external'})).not.toBeInTheDocument();
+ result.unmount();expect(target).toBeEmptyDOMElement();target.remove();
 });

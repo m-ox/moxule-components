@@ -1,4 +1,4 @@
-import { forwardRef, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
+import { forwardRef, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { Badge, type BadgeProps } from "../Badge/Badge";
 import { Button } from "../Button/Button";
 import { Modal } from "../Modal/Modal";
@@ -13,8 +13,11 @@ export interface CalendarEvent {
   description?: string;
   color?: BadgeProps["color"];
 }
+export interface CalendarDaySummary { label: string; compactLabel?: ReactNode; preview?: ReactNode; }
 export interface CalendarProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "onChange" | "defaultValue"> {
   events?: readonly CalendarEvent[];
+  /** Optional per-date context, such as a note total, independent of event counts. */
+  daySummaries?: Readonly<Record<string, string | CalendarDaySummary>>;
   value?: string;
   defaultValue?: string;
   onChange?: (date: string) => void;
@@ -24,15 +27,21 @@ export interface CalendarProps extends Omit<HTMLAttributes<HTMLElement>, "childr
   onEventClick?: (event: CalendarEvent) => void;
   locale?: string;
   weekStartsOn?: 0 | 1;
+  /** Subtly distinguish Saturday and Sunday cells. Defaults to true. */
+  highlightWeekends?: boolean;
   disabled?: boolean;
   showAgenda?: boolean;
+  /** Additional accessible controls beside month navigation. */
+  toolbarActions?: ReactNode;
+  /** Optional content between the month toolbar and day grid. */
+  headerContent?: ReactNode;
   sx?: CSSProperties;
   class?: string;
 }
 
 export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar({
-  events = [], value, defaultValue, onChange, month, defaultMonth, onMonthChange,
-  onEventClick, locale, weekStartsOn = 0, disabled = false, showAgenda = true,
+  events = [], daySummaries = {}, value, defaultValue, onChange, month, defaultMonth, onMonthChange,
+  onEventClick, locale, weekStartsOn = 0, highlightWeekends = true, disabled = false, showAgenda = true, toolbarActions, headerContent,
   sx, style, className, class: classProp, "aria-label": ariaLabel, "aria-labelledby": labelledBy, ...props
 }, ref) {
   const today = dateKey(new Date());
@@ -85,20 +94,25 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
     <div className="mx-calendar-toolbar">
       <h3 id={headingId} aria-live="polite" aria-atomic="true">{monthLabel}</h3>
       <div className="mx-calendar-navigation">
+        {toolbarActions}
         <Button disabled={disabled} variant="secondary" onClick={() => { const next = addMonths(view, -1); setFocused(dateKey(next)); changeMonth(next); }} aria-label="Previous month">‹</Button>
         <Button disabled={disabled} variant="secondary" onClick={() => select(parseDate(today)!)}>Today</Button>
         <Button disabled={disabled} variant="secondary" onClick={() => { const next = addMonths(view, 1); setFocused(dateKey(next)); changeMonth(next); }} aria-label="Next month">›</Button>
       </div>
     </div>
+    {headerContent}
     <div className="mx-calendar-layout">
       <table ref={grid} role="grid" aria-labelledby={headingId} className="mx-calendar-grid">
         <thead><tr>{days.slice(0, 7).map((date) => <th key={dateKey(date)} scope="col" aria-label={weekdayLong.format(date)}>{weekday.format(date)}</th>)}</tr></thead>
         <tbody>{Array.from({ length: 6 }, (_, row) => <tr key={row}>{days.slice(row * 7, row * 7 + 7).map((date) => {
           const key = dateKey(date), entries = byDate.get(key) ?? [], isSelected = selected === key;
+          const summary = daySummaries[key];
+          const summaryLabel = typeof summary === "string" ? summary : summary?.label;
+          const compactSummary = typeof summary === "string" ? summary : summary?.compactLabel ?? summaryLabel;
           return <td key={key} role="gridcell" aria-selected={isSelected}>
-            <button type="button" className="mx-calendar-day" data-date={key} data-mx-selected={isSelected || undefined}
+            <button type="button" className="mx-calendar-day" data-date={key} data-mx-weekend={highlightWeekends && (date.getDay() === 0 || date.getDay() === 6) || undefined} data-mx-selected={isSelected || undefined}
               data-mx-outside={key.slice(0, 7) !== viewKey || undefined} disabled={disabled} tabIndex={key === tabStop ? 0 : -1}
-              aria-current={key === today ? "date" : undefined} aria-label={`${fullDate.format(date)}${entries.length ? `, ${entries.length} ${entries.length === 1 ? "event" : "events"}` : ""}`}
+              aria-current={key === today ? "date" : undefined} aria-label={`${fullDate.format(date)}${summaryLabel ? `, ${summaryLabel}` : ""}${entries.length ? `, ${entries.length} ${entries.length === 1 ? "event" : "events"}` : ""}`}
               aria-haspopup={showAgenda && entries.length > 0 ? "dialog" : undefined}
               aria-expanded={showAgenda && entries.length > 0 ? isSelected && agendaOpen : undefined}
               aria-controls={isSelected && agendaOpen ? agendaId : undefined}
@@ -114,11 +128,18 @@ export const Calendar = forwardRef<HTMLElement, CalendarProps>(function Calendar
                 event.preventDefault(); pendingFocus.current = dateKey(next); setFocused(dateKey(next)); changeMonth(next);
               }}>
               <span className="mx-calendar-day-number" aria-hidden="true">{date.getDate()}{key === today ? <span className="mx-calendar-today-dot" /> : null}</span>
+              {summaryLabel ? <span className="mx-calendar-day-summary" aria-hidden="true" title={summaryLabel}>
+                <span className="mx-calendar-day-summary-full">{summaryLabel}</span>
+                <span className="mx-calendar-day-summary-compact">{compactSummary}</span>
+              </span> : null}
+              {typeof summary !== "string" && summary?.preview && <span className="mx-calendar-day-preview" aria-hidden="true">{summary.preview}</span>}
               <span className="mx-calendar-events" aria-hidden="true">
                 {entries.slice(0, 2).map((entry) => <Badge key={entry.id} color={entry.color}>{entry.title}</Badge>)}
                 {entries.length > 2 ? <span className="mx-calendar-more">+{entries.length - 2} more</span> : null}
               </span>
-              {entries.length ? <span className="mx-calendar-compact-count" aria-hidden="true">{entries.length}</span> : null}
+              {entries.length ? <span className="mx-calendar-compact-events" aria-hidden="true" title={`${entries.length} ${entries.length === 1 ? "event" : "events"}`}>
+                {entries.slice(0, 3).map(entry => <Badge key={entry.id} color={entry.color} title={entry.title}>{null}</Badge>)}
+              </span> : null}
             </button>
           </td>;
         })}</tr>)}</tbody>

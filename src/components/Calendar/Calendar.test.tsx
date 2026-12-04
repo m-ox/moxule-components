@@ -1,8 +1,27 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Calendar, type CalendarEvent } from "./Calendar";
 
+it("shows day summaries independently of events and exposes them in date names", () => {
+  render(<Calendar locale="en-US" month="2026-12" daySummaries={{ "2026-12-03": { label: "9 notes", compactLabel: "9" } }} events={[
+    { id: "meeting", title: "Meeting", date: "2026-12-03" }
+  ]} showAgenda={false} />);
+  const date = screen.getByRole("button", { name: /December 3, 2026, 9 notes, 1 event/ });
+  expect(date).toHaveTextContent("9 notes");
+  expect(date).not.toHaveAttribute("aria-haspopup");
+});
+
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => { if (vi.isFakeTimers()) vi.useRealTimers(); });
+
+it("renders custom compact summaries and event markers while retaining exact accessible totals", () => {
+  render(<Calendar locale="en-US" month="2026-12" showAgenda={false} daySummaries={{
+    "2026-12-03": { label: "128 notes", compactLabel: <><svg aria-hidden="true" /><span>99+</span></> }
+  }} events={Array.from({ length: 4 }, (_, index) => ({ id: String(index), title: `Event ${index + 1}`, date: "2026-12-03" }))} />);
+  const date = screen.getByRole("button", { name: "Thursday, December 3, 2026, 128 notes, 4 events" });
+  expect(within(date).getByText("99+")).toBeInTheDocument();
+  expect(date.querySelectorAll(".mx-calendar-compact-events > .mx-badge")).toHaveLength(3);
+  expect(date.querySelector(".mx-calendar-compact-count")).toBeNull();
+});
 
 const events: readonly CalendarEvent[] = [
   { id: "review", date: "2026-12-02", title: "Design review", time: "10:00 AM", color: "purple", description: "Review the new controls." },
@@ -138,4 +157,18 @@ it("dismisses immediately with reduced motion and releases scroll locking on unm
     unmount();
     expect(document.body.style.overflow).toBe("");
   } finally { window.matchMedia = original; }
+});
+
+it('identifies weekend dates independently of week start and supports disabling their tint',()=>{
+ const app=render(<Calendar month="2026-12" weekStartsOn={1} showAgenda={false}/>);
+ const day=(key:string)=>app.container.querySelector(`[data-date="${key}"]`)!;
+ expect(day('2026-12-05')).toHaveAttribute('data-mx-weekend','true');
+ expect(day('2026-12-06')).toHaveAttribute('data-mx-weekend','true');
+ expect(day('2026-12-07')).not.toHaveAttribute('data-mx-weekend');
+ app.rerender(<Calendar month="2026-12" highlightWeekends={false}/>);
+ expect(day('2026-12-05')).not.toHaveAttribute('data-mx-weekend');
+});
+it('renders a supplied day preview alongside its accessible count',()=>{
+ render(<Calendar month="2026-12" daySummaries={{'2026-12-03':{label:'1 note',preview:<img src="/doodle.png" alt="Doodle"/>}}}/>);
+ const day=screen.getByRole('button',{name:/December 3, 2026, 1 note/});expect(day.querySelector('img')).toHaveAttribute('src','/doodle.png');
 });

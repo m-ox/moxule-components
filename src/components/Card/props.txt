@@ -12,6 +12,10 @@ Expected props:
 	- none: no border or fill, content-only container.
 - sx (optional): style override object applied before `style`.
 - class (optional): additional class string merged with `className`.
+- borderColors (optional): readonly array of CSS colors for an opt-in 2px border.
+  One color gives a solid border. Multiple colors blend evenly from the top-left
+  corner to the bottom-right. Blank/repeated colors are ignored. An empty array
+  removes the border. Colors can come from application metadata such as tags.
 
 Inherited props:
 - Standard HTML attributes for HTMLElement are supported via HTMLAttributes<HTMLElement>.
@@ -19,7 +23,11 @@ Inherited props:
 
 Notes:
 - Card renders as an <article> element.
-- Uses theme surface and text tokens by default. All appearances are borderless and shadowless.
+- Uses theme surface and text tokens by default. All appearances are borderless
+  and shadowless unless borderColors is supplied.
+- The border follows the shared radius, adds no size or padding, and does not
+  intercept clicks or change keyboard focus indicators. It also works on
+  transparent appearances without filling their center.
 - Uses the shared 20px surface radius on all corners.
   Customize --mx-panel-radius in CSS to override.
 

@@ -20,6 +20,8 @@ export function AccordionExample() {
       { id: "theme", title: "Does it follow my theme?", content: <Text variant="sm">Yes! Colors and text size follow your preferences.</Text> },
       { id: "keyboard", title: "Can I use my keyboard?", content: <Text variant="sm">Use Tab or arrow keys to move, then Enter or Space to expand.</Text> }
     ]} />
+    <Accordion headingLevel="h3" renderHeader={header => <div className="mx-demo-accordion-toolbar"><Text variant="sm">10 items</Text>{header}</div>}
+      items={[{id:"filters",title:"Filters",content:<Text variant="sm">A custom header keeps the trigger beside related controls.</Text>}]}/>
   </Card>;
 }
 

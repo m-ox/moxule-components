@@ -42,3 +42,10 @@ keep this surface color; keyboard focus retains a clear inset outline.
 Compact editor toolbar controls use inset keyboard focus rings and comfortable
 control gaps, keeping the ring clear of neighboring controls. Pointer clicks
 retain normal interaction styling without a keyboard-only focus outline.
+
+- compact: replaces Write/Preview choices with one toggling action (default false).
+- textareaFirst: puts the writing area before formatting controls in native Tab order (default false).
+- showStatus / showHint: hide optional editor status/help when embedded in a parent form (default true).
+- Markdown preserveLineBreaks: render single source newlines as visible breaks (default false).
+
+MarkdownImageProvider: wrap Markdown or MarkdownEditor to supply renderImage(props: {src?, alt?, title?}). Use for authenticated media. The default image renderer is unchanged without a provider.
