@@ -1445,3 +1445,4 @@
 .mx-calendar-day-preview img.mx-image, .mx-calendar-day-preview > img { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: inherit; }
 
 .mx-markdown-editor[data-mx-text-align="center"] :is(.mx-markdown-editor-input,.mx-markdown-editor-preview) { text-align:center; }
+.mx-link-preview-image.mx-image-fallback { height:auto; }
