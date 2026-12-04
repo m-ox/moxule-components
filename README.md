@@ -1136,3 +1136,5 @@ Calendar highlights Saturday and Sunday with a subtle muted fill by default. Use
 ## Drawing
 
 `Drawing` provides a responsive canvas with an icon-only pencil/eraser, size slider, and color/background pickers in its bottom toolbar. It supports pointer and keyboard drawing. Use controlled `value`/`onChange` or `defaultValue` to keep the editable document. A `DrawingHandle` ref exposes `await ref.current.toBlob()` to export a PNG bitmap; the consumer owns saving/uploading. Default bitmap dimensions are 960×600; `width`, `height`, and `disabled` are supported. The Writing Components demo includes a working PNG export.
+
+MarkdownEditor supports optional `textAlign="left" | "center"` and `onTextAlignChange` for whole-document presentation controls. Alignment is reported separately and never inserts HTML or rewrites Markdown.

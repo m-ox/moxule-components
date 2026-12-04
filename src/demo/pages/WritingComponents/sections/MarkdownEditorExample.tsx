@@ -13,11 +13,12 @@ function loadMarkdown() {
 }
 
 export function MarkdownEditorExample() {
+  const [textAlign,setTextAlign]=useState<"left"|"center">("left");
   const [markdown, setMarkdown] = useState(loadMarkdown);
   const { nudge } = useNudges();
   return (
         <MarkdownEditor
-          compact textareaFirst
+          compact textareaFirst textAlign={textAlign} onTextAlignChange={setTextAlign}
           label="Post content"
           description="Save keeps this example in your browser. Download gives you a Markdown file."
           name="postContent"

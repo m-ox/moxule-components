@@ -136,3 +136,7 @@ it('keeps the textarea scroll position when applying an insert command',()=>{
  const focus=vi.spyOn(input,'focus');fireEvent.change(screen.getByRole('combobox',{name:'Insert'}),{target:{value:'link'}});
  expect(input.scrollTop).toBe(500);expect(focus).toHaveBeenCalledWith({preventScroll:true});expect(input.value).toContain('https://');
 });
+it('offers whole-document alignment without rewriting Markdown',()=>{
+ const align=vi.fn(),change=vi.fn();render(<MarkdownEditor defaultValue="A poem" textAlign="left" onTextAlignChange={align} onChange={change}/>);
+ expect(screen.getByRole('button',{name:'Align left'})).toHaveAttribute('aria-pressed','true');fireEvent.click(screen.getByRole('button',{name:'Align center'}));expect(align).toHaveBeenCalledWith('center');expect(change).not.toHaveBeenCalled();
+});

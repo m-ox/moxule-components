@@ -1443,3 +1443,5 @@
 @media (max-width:650px) { .mx-drawing-toolbar { justify-content: flex-start; } }
 .mx-calendar-day-preview { align-self: stretch; width: 100%; border-radius: var(--mx-inset-radius, 8px); }
 .mx-calendar-day-preview img.mx-image, .mx-calendar-day-preview > img { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: inherit; }
+
+.mx-markdown-editor[data-mx-text-align="center"] :is(.mx-markdown-editor-input,.mx-markdown-editor-preview) { text-align:center; }

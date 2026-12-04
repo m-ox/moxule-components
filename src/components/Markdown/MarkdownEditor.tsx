@@ -10,6 +10,8 @@ export interface MarkdownEditorProps extends Omit<HTMLAttributes<HTMLDivElement>
   value?: string;
   defaultValue?: string;
   onChange?: (markdown: string) => void;
+  textAlign?: "left" | "center";
+  onTextAlignChange?: (alignment:"left"|"center")=>void;
   onSave?: (markdown: string) => void | Promise<void>;
   label?: ReactNode;
   description?: ReactNode;
@@ -47,7 +49,7 @@ export function MarkdownEditor({
   value,
   defaultValue = "",
   onChange,
-  onSave,
+  onSave, textAlign="left",onTextAlignChange,
   label = "Markdown",
   description,
   name,
@@ -182,7 +184,7 @@ export function MarkdownEditor({
 
   const topbar = (
         <div className="mx-markdown-editor-topbar">
-          <MarkdownToolbar disabled={!editable} hidden={preview} canUndo={history.index > 0} canRedo={history.index < history.entries.length - 1} onCommand={command} />
+          <MarkdownToolbar textAlign={textAlign} onTextAlignChange={onTextAlignChange} disabled={!editable} hidden={preview} canUndo={history.index > 0} canRedo={history.index < history.entries.length - 1} onCommand={command} />
           <div className="mx-markdown-editor-actions">
             {compact ? <Button size="sm" variant="secondary" aria-label={preview ? "Switch to write" : "Switch to preview"} aria-controls={preview ? inputId : previewId} onClick={() => setPreview(!preview)}>{preview ? "Write" : "Preview"}</Button> : <div role="group" aria-label="Editor view" className="mx-markdown-editor-actions mx-markdown-view-switch">
               <Button size="sm" variant={preview ? "ghost" : "secondary"} className="mx-markdown-view-button" aria-pressed={!preview} aria-controls={inputId} onClick={() => setPreview(false)}>Write</Button>
@@ -195,7 +197,7 @@ export function MarkdownEditor({
   );
 
   return (
-    <div {...props} data-mx-compact={compact || undefined} data-mx-textarea-first={textareaFirst || undefined} className={["mx-markdown-editor", className, classProp].filter(Boolean).join(" ")} style={{ ...sx, ...style }}>
+    <div {...props} data-mx-text-align={textAlign} data-mx-compact={compact || undefined} data-mx-textarea-first={textareaFirst || undefined} className={["mx-markdown-editor", className, classProp].filter(Boolean).join(" ")} style={{ ...sx, ...style }}>
       <label htmlFor={inputId} className="mx-markdown-editor-label">{label}</label>
       {description != null ? <Text id={descriptionId} variant="sm">{description}</Text> : null}
       <div className="mx-markdown-editor-surface">

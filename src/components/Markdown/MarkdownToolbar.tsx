@@ -27,6 +27,8 @@ const menus: ReadonlyArray<{ label: string; icon: string; help: string; options:
 ];
 
 interface MarkdownToolbarProps {
+  textAlign?: "left" | "center";
+  onTextAlignChange?: (alignment:"left"|"center")=>void;
   disabled: boolean;
   hidden: boolean;
   canUndo: boolean;
@@ -34,7 +36,7 @@ interface MarkdownToolbarProps {
   onCommand: (command: ToolbarCommand) => void;
 }
 
-export function MarkdownToolbar({ disabled, hidden, canUndo, canRedo, onCommand }: MarkdownToolbarProps) {
+export function MarkdownToolbar({ textAlign="left",onTextAlignChange,disabled, hidden, canUndo, canRedo, onCommand }: MarkdownToolbarProps) {
   const root = useRef<HTMLDivElement>(null);
   const iconButton = (command: ToolbarCommand, label: string, content: string, help: string, unavailable = false) => (
     <Tooltip content={help}><Button size="sm" variant="ghost" className="mx-markdown-tool" aria-label={label}
@@ -58,6 +60,7 @@ export function MarkdownToolbar({ disabled, hidden, canUndo, canRedo, onCommand 
       {iconButton("bold", "Bold", "B", "Make selected text bold. Ctrl/⌘ + B.")}
       {iconButton("italic", "Italic", "I", "Italicize selected text. Ctrl/⌘ + I.")}
       {iconButton("underline", "Underline", "U", "Underline selected text. Ctrl/⌘ + U.")}
+      {onTextAlignChange && (["left","center"] as const).map(alignment=><Button key={alignment} size="sm" variant="ghost" className="mx-markdown-tool" aria-label={`Align ${alignment}`} title={`Align ${alignment}`} aria-pressed={textAlign===alignment} disabled={disabled} onMouseDown={event=>event.preventDefault()} onClick={()=>onTextAlignChange(alignment)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">{alignment==='left'?<path d="M3 5h18M3 10h12M3 15h18M3 20h12"/>:<path d="M3 5h18M6 10h12M3 15h18M6 20h12"/>}</svg></Button>)}
       {menus.map((menu) => (
         <Tooltip key={menu.label} content={menu.help}><Dropdown aria-label={menu.label} className="mx-markdown-tool-select"
           value="" disabled={disabled}
