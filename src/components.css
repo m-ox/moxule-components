@@ -1446,3 +1446,4 @@
 
 .mx-markdown-editor[data-mx-text-align="center"] :is(.mx-markdown-editor-input,.mx-markdown-editor-preview) { text-align:center; }
 .mx-link-preview-image.mx-image-fallback { height:auto; }
+.mx-calendar-day-preview { border-radius:var(--mx-control-radius,12px); }
