@@ -1461,7 +1461,16 @@
 .mx-drawing-toolbar .mx-slider-row { align-items: center; gap: 8px; }
 .mx-drawing-image-status { display: block; padding: 8px 12px; color: var(--mx-color-text); font-size: calc(.875rem * var(--mx-font-scale, 1)); }
 
-.mx-calendar-day-preview { display:block; align-self:stretch; width:100%; min-height:0; flex:1 1 40px; overflow:hidden; border-radius:var(--mx-control-radius,12px); }
+/* Keep labels inset while the preview fills the lower day cell edge to edge. */
+.mx-calendar-day:has(.mx-calendar-day-preview) { --mx-calendar-preview-inset:.45rem; padding-inline:0; padding-bottom:0; }
+.mx-calendar-day:has(.mx-calendar-day-preview) > :not(.mx-calendar-day-preview) { margin-inline:var(--mx-calendar-preview-inset); max-width:calc(100% - 2 * var(--mx-calendar-preview-inset)); }
+.mx-calendar-day:has(.mx-calendar-day-preview) .mx-calendar-events { order:1; }
+.mx-calendar-day:has(.mx-calendar-day-preview) .mx-calendar-events:empty { display:none; }
+.mx-calendar-day-preview { display:block; order:2; align-self:stretch; width:100%; min-height:0; flex:1 1 0; overflow:hidden; border-radius:0 0 var(--mx-control-radius,12px) var(--mx-control-radius,12px); }
+@container mx-calendar (max-width:560px) {
+ .mx-calendar-day:has(.mx-calendar-day-preview) { --mx-calendar-preview-inset:.15rem; }
+ .mx-calendar-day:has(.mx-calendar-day-preview) .mx-calendar-compact-events { display:none; }
+}
 .mx-calendar-day-preview img { display:block; width:100%; height:100%; max-height:none; object-fit:cover; border-radius:inherit; }
 .mx-calendar-day:has(.mx-calendar-day-preview) .mx-calendar-events { flex-shrink: 1; }
 .mx-markdown-toolbar .mx-dropdown-wrapper:has(.mx-markdown-tool-select) { width: 3.5rem; flex: 0 0 auto; }
