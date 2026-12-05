@@ -21,3 +21,13 @@ Notes:
 - onError still receives the original image error event.
 - Changes to src, srcSet, or sizes retry the image automatically.
 - Default image styles: display block, max-width 100%, and auto height.
+
+Loading optimization:
+- decoding defaults to async; native loading="lazy" remains available.
+- placeholder (boolean, default false): renders a themed skeleton frame until
+  the loaded image is decoded, then softly reveals it. Reduced motion is respected.
+- aspectRatio (number, default 4/3): placeholder ratio when width/height are unknown.
+- Supply width and height to reserve the exact image proportions before loading.
+- ImagePlaceholder is exported for externally fetched/decrypted image sources.
+- decodeImage(src) resolves to a decoded HTMLImageElement with natural dimensions.
+  Authenticated downloading, access scoping, and caching remain consumer concerns.

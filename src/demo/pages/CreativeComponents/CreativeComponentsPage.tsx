@@ -1,3 +1,4 @@
+import {ImageExample} from '../../components/examples/ImageExample';
 import { Section } from "../../../index";
 import { FontStylePreview } from "./sections/FontStylePreview";
 import { ThemeColorPreview } from "./sections/ThemeColorPreview";
@@ -11,6 +12,7 @@ export function CreativeComponentsPage() {
     <FontStylePreview />
     <ThemeColorPreview />
     <ColorPickerExample />
+    <ImageExample />
     <AvatarExamples />
     <BadgeExample />
     <LinkPreviewExample />

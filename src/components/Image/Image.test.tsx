@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Image } from "./Image";
 
 describe("Image", () => {
@@ -60,4 +60,16 @@ describe("Image", () => {
     expect(fallback).toHaveTextContent("É");
     expect(container.querySelectorAll("[style]")).toHaveLength(0);
   });
+});
+
+it('reserves a skeleton and waits for decoding before revealing the image',async()=>{
+ const view=render(<Image src="/photo.png" alt="Photo" width={300} height={200} placeholder/>);
+ const image=screen.getByRole('img',{name:'Photo'}) as HTMLImageElement;
+ expect(image).toHaveAttribute('decoding','async');
+ expect(screen.getByRole('status',{name:'Loading image'})).toBeInTheDocument();
+ expect(view.container.querySelector('.mx-image-frame')).toHaveStyle({aspectRatio:'1.5'});
+ let done!:()=>void;image.decode=vi.fn(()=>new Promise<void>(resolve=>{done=resolve;}));
+ fireEvent.load(image);expect(screen.getByRole('status')).toBeInTheDocument();
+ await act(async()=>done());expect(screen.queryByRole('status')).not.toBeInTheDocument();
+ view.rerender(<Image src="/other.png" alt="Photo" placeholder/>);expect(screen.getByRole('status')).toBeInTheDocument();
 });

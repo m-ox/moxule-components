@@ -1,6 +1,11 @@
-import { useState, type CSSProperties, type ImgHTMLAttributes } from "react";
+import {ImagePlaceholder} from './ImagePlaceholder';
+import { useEffect, useRef, useState, type CSSProperties, type ImgHTMLAttributes } from "react";
 
 export interface ImageProps extends ImgHTMLAttributes<HTMLImageElement> {
+  /** Reserve a skeleton surface until the browser finishes decoding. */
+  placeholder?: boolean;
+  /** Placeholder shape before dimensions are known; defaults to 4/3. */
+  aspectRatio?: number;
   sx?: CSSProperties;
   class?: string;
 }
@@ -18,12 +23,14 @@ function ImageResource({
   width,
   height,
   crossOrigin,
-  decoding,
+  decoding = "async",
   fetchPriority,
   loading,
   referrerPolicy,
   useMap,
   onLoad,
+  placeholder = false,
+  aspectRatio = 4/3,
   onError,
   sx,
   class: classProp,
@@ -32,6 +39,9 @@ function ImageResource({
   ...props
 }: ImageProps) {
   const [failed, setFailed] = useState(false);
+  const [ready,setReady]=useState(false);
+  const active=useRef(true);
+  useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
   const classes = ["mx-image", className, classProp].filter(Boolean).join(" ");
 
   if (failed || (!src && !srcSet)) {
@@ -58,7 +68,7 @@ function ImageResource({
     );
   }
 
-  return (
+  const image = (
     <img
       {...props}
       src={src}
@@ -73,7 +83,12 @@ function ImageResource({
       loading={loading}
       referrerPolicy={referrerPolicy}
       useMap={useMap}
-      onLoad={onLoad}
+      onLoad={event=>{
+        onLoad?.(event);
+        if(!placeholder)return;
+        const image=event.currentTarget;
+        void (typeof image.decode==='function'?image.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(active.current)setReady(true);});
+      }}
       onError={(event) => {
         setFailed(true);
         onError?.(event);
@@ -82,9 +97,15 @@ function ImageResource({
       style={{ ...sx, ...style }}
     />
   );
+  if(!placeholder)return image;
+  const ratio=width&&height&&Number(width)>0&&Number(height)>0?Number(width)/Number(height):aspectRatio;
+  return <span className="mx-image-frame" data-mx-loading={!ready||undefined}
+    style={{...(width?{width:cssDimension(width)}:{}),...(!ready?{aspectRatio:ratio}:{}),'--mx-image-placeholder-ratio':ratio} as CSSProperties}>
+    {image}{!ready&&<ImagePlaceholder/>}
+  </span>;
 }
 
 export function Image(props: ImageProps) {
   // A new resource gets a fresh attempt, including when returning to a previous URL.
-  return <ImageResource key={JSON.stringify([props.src, props.srcSet, props.sizes])} {...props} />;
+  return <ImageResource key={JSON.stringify([props.src, props.srcSet, props.sizes,props.placeholder])} {...props} />;
 }
