@@ -1181,3 +1181,13 @@ Set the radius scale once on `ThemeProvider`; components inherit scoped CSS vari
 Values are nonnegative pixel numbers. Omitted roles retain defaults; nested providers
 can override selected roles. Circles and intentional pills keep their shape.
 Calendar previews fill their image wrappers and crop to the day cell's radius.
+
+
+`Image` accepts `fluid` to fill its container while keeping intrinsic dimensions.
+With `placeholder`, its measured `ImageFrame` eases height changes before releasing
+the fixed height, so responsive layouts remain natural. Supply `width`/`height`
+when known; otherwise the initial `aspectRatio` is replaced by the decoded ratio.
+Use `<ImageFrame><ImagePlaceholder aspectRatio={ratio}/></ImageFrame>` for loading
+private sources outside `Image`, swapping in the decoded image inside the same
+frame. Set `animate={false}` on `ImageFrame` for fixed-size calendar thumbnails.
+Resizing and reveals respect reduced motion.

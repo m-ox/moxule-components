@@ -125,3 +125,6 @@ export { deriveAccentTokens } from "./theme/accent";
 export type { AccentTokens } from "./theme/accent";
 
 export type {RadiusScale} from "./system/radii";
+
+export {ImageFrame} from "./components/Image/ImageFrame";
+export type {ImageFrameProps} from "./components/Image/ImageFrame";

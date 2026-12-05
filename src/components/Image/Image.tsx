@@ -1,9 +1,12 @@
+import {ImageFrame} from './ImageFrame';
 import {ImagePlaceholder} from './ImagePlaceholder';
 import { useEffect, useRef, useState, type CSSProperties, type ImgHTMLAttributes } from "react";
 
 export interface ImageProps extends ImgHTMLAttributes<HTMLImageElement> {
   /** Reserve a skeleton surface until the browser finishes decoding. */
   placeholder?: boolean;
+  /** Fill the available width while retaining the intrinsic aspect ratio. */
+  fluid?:boolean;
   /** Placeholder shape before dimensions are known; defaults to 4/3. */
   aspectRatio?: number;
   sx?: CSSProperties;
@@ -30,6 +33,7 @@ function ImageResource({
   useMap,
   onLoad,
   placeholder = false,
+  fluid = false,
   aspectRatio = 4/3,
   onError,
   sx,
@@ -40,9 +44,10 @@ function ImageResource({
 }: ImageProps) {
   const [failed, setFailed] = useState(false);
   const [ready,setReady]=useState(false);
+  const [naturalRatio,setNaturalRatio]=useState<number>();
   const active=useRef(true);
   useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
-  const classes = ["mx-image", className, classProp].filter(Boolean).join(" ");
+  const classes = ["mx-image", fluid?"mx-image-fluid":undefined, className, classProp].filter(Boolean).join(" ");
 
   if (failed || (!src && !srcSet)) {
     const initial = Array.from(alt?.trim() ?? "")[0]?.toUpperCase() ?? "";
@@ -87,7 +92,7 @@ function ImageResource({
         onLoad?.(event);
         if(!placeholder)return;
         const image=event.currentTarget;
-        void (typeof image.decode==='function'?image.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(active.current)setReady(true);});
+        void (typeof image.decode==='function'?image.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(active.current){if(image.naturalWidth&&image.naturalHeight)setNaturalRatio(image.naturalWidth/image.naturalHeight);setReady(true);}});
       }}
       onError={(event) => {
         setFailed(true);
@@ -98,14 +103,15 @@ function ImageResource({
     />
   );
   if(!placeholder)return image;
-  const ratio=width&&height&&Number(width)>0&&Number(height)>0?Number(width)/Number(height):aspectRatio;
+  const ratio=naturalRatio??(width&&height&&Number(width)>0&&Number(height)>0?Number(width)/Number(height):aspectRatio);
   return <span className="mx-image-frame" data-mx-loading={!ready||undefined}
-    style={{...(width?{width:cssDimension(width)}:{}),...(!ready?{aspectRatio:ratio}:{}),'--mx-image-placeholder-ratio':ratio} as CSSProperties}>
-    {image}{!ready&&<ImagePlaceholder/>}
+    style={{...(fluid?{width:'100%'}:width?{width:cssDimension(width)}:{}),aspectRatio:ratio,'--mx-image-placeholder-ratio':ratio} as CSSProperties}>
+    {image}<ImagePlaceholder aria-hidden={ready||undefined}/>
   </span>;
 }
 
 export function Image(props: ImageProps) {
   // A new resource gets a fresh attempt, including when returning to a previous URL.
-  return <ImageResource key={JSON.stringify([props.src, props.srcSet, props.sizes,props.placeholder])} {...props} />;
+  const resource=<ImageResource key={JSON.stringify([props.src, props.srcSet, props.sizes,props.placeholder])} {...props} />;
+  return props.placeholder?<ImageFrame>{resource}</ImageFrame>:resource;
 }
