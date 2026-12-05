@@ -1461,8 +1461,8 @@
 .mx-drawing-toolbar .mx-slider-row { align-items: center; gap: 8px; }
 .mx-drawing-image-status { display: block; padding: 8px 12px; color: var(--mx-color-text); font-size: calc(.875rem * var(--mx-font-scale, 1)); }
 
-.mx-calendar-day-preview { display: block; min-height: 0; flex: 1 1 40px; overflow: hidden; border-radius: var(--mx-inset-radius, 8px); }
-.mx-calendar-day-preview img { display: block; width: 100%; height: 100%; max-height: 70px; object-fit: contain; }
+.mx-calendar-day-preview { display:block; align-self:stretch; width:100%; min-height:0; flex:1 1 40px; overflow:hidden; border-radius:var(--mx-control-radius,12px); }
+.mx-calendar-day-preview img { display:block; width:100%; height:100%; max-height:none; object-fit:cover; border-radius:inherit; }
 .mx-calendar-day:has(.mx-calendar-day-preview) .mx-calendar-events { flex-shrink: 1; }
 .mx-markdown-toolbar .mx-dropdown-wrapper:has(.mx-markdown-tool-select) { width: 3.5rem; flex: 0 0 auto; }
 .mx-markdown-toolbar .mx-markdown-tool-select { width: 3.5rem; padding-inline: .5rem 1.5rem; text-align: center; }
@@ -1474,12 +1474,9 @@
 .mx-drawing-toolbar > .mx-text-input-field { flex: 0 0 150px; min-width: 150px; }
 .mx-drawing-toolbar .mx-drawing-color { white-space: nowrap; }
 @media (max-width:650px) { .mx-drawing-toolbar { justify-content: flex-start; } }
-.mx-calendar-day-preview { align-self: stretch; width: 100%; border-radius: var(--mx-inset-radius, 8px); }
-.mx-calendar-day-preview img.mx-image, .mx-calendar-day-preview > img { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: inherit; }
 
 .mx-markdown-editor[data-mx-text-align="center"] :is(.mx-markdown-editor-input,.mx-markdown-editor-preview) { text-align:center; }
 .mx-link-preview-image.mx-image-fallback { height:auto; }
-.mx-calendar-day-preview { border-radius:var(--mx-control-radius,12px); }
 
 /* Keep all drawing controls reachable in narrow dialogs; pan mode releases touch scrolling. */
 .mx-drawing { width:100%; max-width:100%; }
@@ -1509,3 +1506,13 @@
 .mx-image-frame:not([data-mx-loading]) > .mx-image { animation:mx-image-reveal 220ms ease-out both; }
 @keyframes mx-image-reveal { from { opacity:0; } to { opacity:1; } }
 @media (prefers-reduced-motion:reduce) { .mx-image-frame > .mx-image { animation:none; } }
+
+/* Intrinsic image dimensions must not shrink a calendar thumbnail. */
+.mx-calendar-day-preview .mx-image-frame {
+  width:100%!important;
+  height:100%;
+  border-radius:inherit;
+}
+.mx-calendar-day-preview .mx-image-frame > img.mx-image {
+  width:100%; height:100%; max-height:none; object-fit:cover; border-radius:inherit;
+}
