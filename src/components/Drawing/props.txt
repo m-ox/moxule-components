@@ -20,3 +20,5 @@ The background remains intact when erasing and can change after drawing.
 Tool colors and the chosen canvas background are independent of the UI theme.
 Exported PNG has the chosen background. Export does not include controls/focus.
 The component does not upload files; the consumer owns saving and storage.
+Scroll canvas: hand tool releases vertical touch scrolling over the canvas without
+adding ink. On narrow screens tools wrap into rows; color pickers stay visible.

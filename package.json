@@ -1,6 +1,6 @@
 {
   "name": "moxule-components",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A TypeScript React component library.",
   "license": "MIT",
   "type": "module",
@@ -30,7 +30,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "styles:generate": "node scripts/generate-theme-css.mjs"
+    "styles:generate": "node scripts/generate-theme-css.mjs",
+    "prepack": "npm run build"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -54,5 +55,16 @@
   "dependencies": {
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1"
-  }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m-ox/moxule-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/m-ox/moxule-components/issues"
+  },
+  "homepage": "https://m-ox.github.io/moxule-components/"
 }

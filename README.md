@@ -1,6 +1,30 @@
 # moxule-components
 
-Component library for m-ox to use.
+A TypeScript React component library with themed controls, Markdown editing,
+calendars, and drawing tools.
+
+## Installation
+
+```sh
+npm install moxule-components
+```
+
+React and React DOM (18 or newer) are peer dependencies. Import the stylesheet
+once in your application entry point:
+
+```tsx
+import { Button, ThemeProvider } from 'moxule-components';
+import 'moxule-components/styles.css';
+
+export function Example() {
+  return <ThemeProvider theme="purple" mode="light"><Button>Hello</Button></ThemeProvider>;
+}
+```
+
+Published packages contain built JavaScript, TypeScript declarations, styles,
+and license notices; consumers do not need a sibling checkout or build tools.
+`npm pack` and `npm publish` build these files through the `prepack` hook.
+The npm package can be public while the source repository stays private.
 
 ## Scripts
 
@@ -1138,3 +1162,7 @@ Calendar highlights Saturday and Sunday with a subtle muted fill by default. Use
 `Drawing` provides a responsive canvas with an icon-only pencil/eraser, size slider, and color/background pickers in its bottom toolbar. It supports pointer and keyboard drawing. Use controlled `value`/`onChange` or `defaultValue` to keep the editable document. A `DrawingHandle` ref exposes `await ref.current.toBlob()` to export a PNG bitmap; the consumer owns saving/uploading. Default bitmap dimensions are 960×600; `width`, `height`, and `disabled` are supported. The Writing Components demo includes a working PNG export.
 
 MarkdownEditor supports optional `textAlign="left" | "center"` and `onTextAlignChange` for whole-document presentation controls. Alignment is reported separately and never inserts HTML or rewrites Markdown.
+
+On small screens Drawing wraps its tools, size slider and color controls into
+separate rows. The Scroll canvas hand tool allows vertical touch scrolling over
+the canvas without adding strokes; choose Pencil or Erase to resume drawing.

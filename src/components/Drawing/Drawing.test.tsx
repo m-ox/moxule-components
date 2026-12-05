@@ -50,3 +50,13 @@ it('undoes and redoes strokes and clear-all as separate actions',()=>{
  fireEvent.click(screen.getByRole('button',{name:'Undo drawing'}));expect(change.mock.calls[change.mock.calls.length-1][0].strokes).toHaveLength(0);
  fireEvent.click(screen.getByRole('button',{name:'Redo drawing'}));expect(change.mock.calls[change.mock.calls.length-1][0].strokes).toHaveLength(1);
 });
+it('lets users switch to scrolling without adding strokes, then resume drawing',()=>{
+ const onChange=vi.fn();render(<Drawing onChange={onChange}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Scroll canvas'}));
+ const canvas=screen.getByRole('img',{name:'Drawing canvas'});
+ expect(canvas).toHaveAttribute('data-panning','true');
+ fireEvent.keyDown(canvas,{key:' '});expect(onChange).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Pencil'}));
+ expect(canvas).not.toHaveAttribute('data-panning');
+ fireEvent.keyDown(canvas,{key:' '});fireEvent.keyUp(canvas,{key:' '});expect(onChange).toHaveBeenCalledOnce();
+});

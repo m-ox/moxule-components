@@ -1447,3 +1447,18 @@
 .mx-markdown-editor[data-mx-text-align="center"] :is(.mx-markdown-editor-input,.mx-markdown-editor-preview) { text-align:center; }
 .mx-link-preview-image.mx-image-fallback { height:auto; }
 .mx-calendar-day-preview { border-radius:var(--mx-control-radius,12px); }
+
+/* Keep all drawing controls reachable in narrow dialogs; pan mode releases touch scrolling. */
+.mx-drawing { width:100%; max-width:100%; }
+.mx-drawing-canvas[data-panning="true"] { touch-action:pan-y; cursor:grab; }
+@media (max-width:650px) {
+ .mx-drawing-toolbar { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; overflow:visible; padding:12px; }
+ .mx-drawing-tools { grid-column:1 / -1; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
+ .mx-drawing-tools .mx-button { width:100%; min-width:0; min-height:44px; padding:8px; }
+ .mx-drawing-toolbar > .mx-text-input-field { grid-column:1 / -1; width:100%; min-width:0; }
+ .mx-drawing-toolbar .mx-drawing-color { min-width:0; justify-content:space-between; gap:4px; white-space:normal; }
+ .mx-drawing-toolbar .mx-color-picker-swatch { width:44px; height:44px; flex-shrink:0; }
+}
+@media (max-width:380px) {
+ .mx-drawing-toolbar .mx-drawing-color { flex-direction:column; align-items:flex-start; gap:8px; }
+}
