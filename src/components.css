@@ -1504,3 +1504,8 @@
 .mx-image-frame > .mx-image-placeholder { position:absolute; inset:0; }
 @keyframes mx-image-pulse { 50% { opacity:.55; } }
 @media (prefers-reduced-motion:reduce) { .mx-image-placeholder { animation:none; } .mx-image-frame > .mx-image { transition:none; } }
+/* Cached images can finish decoding before the first paint: an explicit reveal
+   animation still gives their initial appearance a gentle transition. */
+.mx-image-frame:not([data-mx-loading]) > .mx-image { animation:mx-image-reveal 220ms ease-out both; }
+@keyframes mx-image-reveal { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .mx-image-frame > .mx-image { animation:none; } }
