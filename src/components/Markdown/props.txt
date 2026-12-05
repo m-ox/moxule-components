@@ -50,4 +50,4 @@ retain normal interaction styling without a keyboard-only focus outline.
 
 MarkdownImageProvider: wrap Markdown or MarkdownEditor to supply renderImage(props: {src?, alt?, title?}). Use for authenticated media. The default image renderer is unchanged without a provider.
 
-MarkdownEditor textAlign="left"|"center" and onTextAlignChange enable icon-only whole-document alignment controls. The app persists this presentation setting separately from the Markdown source.
+MarkdownEditor textAlign="left"|"center" and onTextAlignChange enable whole-document alignment options in the Format menu. The app persists this presentation setting separately from the Markdown source.

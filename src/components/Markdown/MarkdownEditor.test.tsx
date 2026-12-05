@@ -138,5 +138,5 @@ it('keeps the textarea scroll position when applying an insert command',()=>{
 });
 it('offers whole-document alignment without rewriting Markdown',()=>{
  const align=vi.fn(),change=vi.fn();render(<MarkdownEditor defaultValue="A poem" textAlign="left" onTextAlignChange={align} onChange={change}/>);
- expect(screen.getByRole('button',{name:'Align left'})).toHaveAttribute('aria-pressed','true');fireEvent.click(screen.getByRole('button',{name:'Align center'}));expect(align).toHaveBeenCalledWith('center');expect(change).not.toHaveBeenCalled();
+ expect(screen.getByRole('option',{name:'Align left (current)'})).toBeInTheDocument();fireEvent.change(screen.getByRole('combobox',{name:'Format'}),{target:{value:'align-center'}});expect(align).toHaveBeenCalledWith('center');expect(change).not.toHaveBeenCalled();
 });

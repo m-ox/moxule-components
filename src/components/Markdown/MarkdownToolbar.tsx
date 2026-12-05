@@ -60,12 +60,18 @@ export function MarkdownToolbar({ textAlign="left",onTextAlignChange,disabled, h
       {iconButton("bold", "Bold", "B", "Make selected text bold. Ctrl/⌘ + B.")}
       {iconButton("italic", "Italic", "I", "Italicize selected text. Ctrl/⌘ + I.")}
       {iconButton("underline", "Underline", "U", "Underline selected text. Ctrl/⌘ + U.")}
-      {onTextAlignChange && (["left","center"] as const).map(alignment=><Button key={alignment} size="sm" variant="ghost" className="mx-markdown-tool" aria-label={`Align ${alignment}`} title={`Align ${alignment}`} aria-pressed={textAlign===alignment} disabled={disabled} onMouseDown={event=>event.preventDefault()} onClick={()=>onTextAlignChange(alignment)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">{alignment==='left'?<path d="M3 5h18M3 10h12M3 15h18M3 20h12"/>:<path d="M3 5h18M6 10h12M3 15h18M6 20h12"/>}</svg></Button>)}
       {menus.map((menu) => (
         <Tooltip key={menu.label} content={menu.help}><Dropdown aria-label={menu.label} className="mx-markdown-tool-select"
           value="" disabled={disabled}
-          options={[{ label: menu.icon, value: "" }, ...menu.options]}
-          onChange={(value) => { if (value) onCommand(value as MarkdownCommand); }} /></Tooltip>
+          options={[{ label: menu.icon, value: "" }, ...menu.options,
+            ...(menu.label==='Format'&&onTextAlignChange ? [
+              {label:`Align left${textAlign==='left'?' (current)':''}`,value:'align-left'},
+              {label:`Center text${textAlign==='center'?' (current)':''}`,value:'align-center'}
+            ] : [])]}
+          onChange={(value) => {
+            if(value==='align-left'||value==='align-center')onTextAlignChange?.(value==='align-center'?'center':'left');
+            else if (value) onCommand(value as MarkdownCommand);
+          }} /></Tooltip>
       ))}
     </div>
   );
