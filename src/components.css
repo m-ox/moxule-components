@@ -446,6 +446,39 @@
 .mx-radio-control, .mx-radio { border-radius: 50%; }
 .mx-checkbox-control, .mx-checkbox { border-radius: var(--mx-detail-radius, 4px); }
 .mx-radio, .mx-checkbox { width: 1.25rem; height: 1.25rem; flex-shrink: 0; margin: 0; accent-color: var(--mx-accent-color, var(--mx-button-ghost-text, #3f618f)); cursor: inherit; outline: none; position: relative; }
+/* A soft themed checkbox, with the native input retaining keyboard semantics. */
+.mx-checkbox-control, .mx-checkbox { border-radius: var(--mx-inset-radius, 8px); }
+.mx-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: color-mix(in srgb, var(--mx-color-text, #1d3558) 45%, var(--mx-color-surface, #ffffff));
+  transition: background-color 140ms ease;
+}
+.mx-checkbox-label:hover .mx-checkbox:enabled:not(:checked):not(:indeterminate) {
+  background: color-mix(in srgb, var(--mx-color-text, #1d3558) 55%, var(--mx-color-surface, #ffffff));
+}
+.mx-checkbox:checked, .mx-checkbox:indeterminate { background: var(--mx-button-primary-bg, #3f618f); }
+.mx-checkbox-control::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--mx-button-primary-text, #ffffff);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.mx-checkbox-control:has(.mx-checkbox:checked)::after { opacity: 1; }
+.mx-checkbox-control:has(.mx-checkbox:indeterminate)::after {
+  opacity: 1;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12h10' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: reduce) { .mx-checkbox, .mx-checkbox-control::after { transition: none; } }
+@media (forced-colors: active) {
+  .mx-checkbox { appearance:auto; -webkit-appearance:auto; }
+  .mx-checkbox-control::after { display:none; }
+}
 .mx-toggle { border: 0; background: transparent; border-radius: 999px; color: inherit; cursor: pointer; display: inline-flex; align-items: center; padding: 0; }
 .mx-toggle-track { background-color: var(--mx-button-secondary-bg, #e2e8f0); }
 .mx-toggle-thumb { display: inline-flex; align-items: center; justify-content: center; color: var(--mx-color-surface, #ffffff); transform: translateX(0); }
