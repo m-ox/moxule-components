@@ -4,6 +4,8 @@ import { ThemeProvider, type FontStyleName, type ThemeMode, type ThemeName } fro
 import { loadSessionPreferences, saveSessionPreferences, type DemoDensity, type DemoSize } from "./preferences";
 export type { DemoDensity, DemoSize } from "./preferences";
 
+const demoRadii={detail:4,inset:8,control:12,panel:20};
+
 interface DemoPreferences {
   mode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
@@ -48,7 +50,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
   return (
     <DemoContext.Provider value={{ mode, setMode, theme, setTheme, customColor, setCustomColor, backdropTheme, setBackdropTheme, backdropColor, setBackdropColor, accentTheme, setAccentTheme, accentColor, setAccentColor, fontStyle, setFontStyle, size, setSize, density, setDensity }}>
-      <ThemeProvider mode={mode} theme={theme} primaryColor={customColor} backdropTheme={backdropTheme} backdropColor={backdropColor} accentTheme={accentTheme} accentColor={accentColor} fontStyle={fontStyle} data-demo-size={size} data-demo-density={density} className="mx-demo">
+      <ThemeProvider radii={demoRadii} mode={mode} theme={theme} primaryColor={customColor} backdropTheme={backdropTheme} backdropColor={backdropColor} accentTheme={accentTheme} accentColor={accentColor} fontStyle={fontStyle} data-demo-size={size} data-demo-density={density} className="mx-demo">
         {children}
       </ThemeProvider>
     </DemoContext.Provider>

@@ -100,3 +100,13 @@ it("includes scoped custom styles in server markup", () => {
   expect(html).toContain('--mx-button-primary-bg: #7553ad;');
   expect(html).not.toContain(' style=');
 });
+
+it('injects scoped radius variables and validates updates without inline overrides',()=>{
+ const view=render(<ThemeProvider radii={{detail:4,inset:12,control:12,panel:20}} data-testid="radius-root"><Button>Action</Button></ThemeProvider>);
+ const root=screen.getByTestId('radius-root');expect(root).not.toHaveAttribute('style');
+ expect(getComputedStyle(root).getPropertyValue('--mx-inset-radius')).toBe('12px');
+ view.rerender(<ThemeProvider radii={{inset:6,control:-1,panel:Infinity}} data-testid="radius-root"><Button>Action</Button></ThemeProvider>);
+ expect(getComputedStyle(root).getPropertyValue('--mx-inset-radius')).toBe('6px');
+ expect(root.querySelector('style')?.textContent).not.toContain('--mx-control-radius');
+ expect(root.querySelector('style')?.textContent).not.toContain('Infinity');
+});

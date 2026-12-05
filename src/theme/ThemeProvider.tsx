@@ -1,3 +1,4 @@
+import type {RadiusScale} from "../system/radii";
 import { deriveAccentTokens, type AccentTokens } from "./accent";
 import {
   createContext,
@@ -24,6 +25,8 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   mode?: ThemeMode;
   theme?: ThemeName;
   fontStyle?: FontStyleName;
+  /** Shared corner radius scale in pixels, inherited by all components. */
+  radii?: Partial<RadiusScale>;
   customTokens?: Partial<ThemeTokens>;
   primaryColor?: string;
   /** Optional independent palette for the page backdrop, navbar and footer. */
@@ -38,6 +41,7 @@ export function ThemeProvider({
   mode = "light",
   theme = "primary",
   fontStyle = "clear",
+  radii,
   customTokens,
   primaryColor,
   backdropTheme,
@@ -70,7 +74,7 @@ export function ThemeProvider({
   }, [theme, mode, fontStyle, customTokens, derivedPageShellBg, resolvedPrimaryColor, resolvedBackdropColor, backdropTheme]);
 
   const accents = useMemo(() => deriveAccentTokens(resolvedAccentColor ? deriveThemeFromColor(resolvedAccentColor, mode) : getThemeTokens(accentTheme, mode), tokens, mode), [resolvedAccentColor, accentTheme, tokens, mode]);
-  const { id: overrideId, css: overrideCss } = useThemeStyles({ theme, mode, fontStyle, tokens, accents });
+  const { id: overrideId, css: overrideCss } = useThemeStyles({ theme, mode, fontStyle, tokens, accents, radii });
   const value = useMemo(
     () => ({
       mode,

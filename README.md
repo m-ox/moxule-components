@@ -1166,3 +1166,18 @@ MarkdownEditor supports optional `textAlign="left" | "center"` and `onTextAlignC
 On small screens Drawing wraps its tools, size slider and color controls into
 separate rows. The Scroll canvas hand tool allows vertical touch scrolling over
 the canvas without adding strokes; choose Pencil or Erase to resume drawing.
+
+### Shared corner radii
+
+Set the radius scale once on `ThemeProvider`; components inherit scoped CSS variables.
+
+```tsx
+<ThemeProvider radii={{detail:4, inset:12, control:12, panel:20}}>
+  <Button>Action</Button>
+  <Card>Content</Card>
+</ThemeProvider>
+```
+
+Values are nonnegative pixel numbers. Omitted roles retain defaults; nested providers
+can override selected roles. Circles and intentional pills keep their shape.
+Calendar previews fill their image wrappers and crop to the day cell's radius.

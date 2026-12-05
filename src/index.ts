@@ -123,3 +123,5 @@ export type { FieldErrorProps } from "./components/FieldError/FieldError";
 
 export { deriveAccentTokens } from "./theme/accent";
 export type { AccentTokens } from "./theme/accent";
+
+export type {RadiusScale} from "./system/radii";
