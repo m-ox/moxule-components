@@ -1,10 +1,12 @@
 import {forwardRef,useEffect,useId,useImperativeHandle,useRef,useState,type HTMLAttributes} from 'react';
 import {Button} from '../Button/Button';
-import {ColorPicker} from '../ColorPicker/ColorPicker';
+import {DrawingColorControl,DrawingChevron} from './DrawingColorControl';
+import {DropdownMenu} from '../DropdownMenu/DropdownMenu';
+import {floodFill} from './floodFill';
 import {Slider} from '../Slider/Slider';
 
 export interface DrawingPoint {x:number;y:number;}
-export interface DrawingStroke {tool:'pencil'|'eraser';color:string;size:number;points:readonly DrawingPoint[];}
+export interface DrawingStroke {tool:'pencil'|'eraser'|'line'|'fill';color:string;size:number;points:readonly DrawingPoint[];}
 export interface DrawingValue {background:string;strokes:readonly DrawingStroke[];imageCleared?:boolean;}
 export interface DrawingHandle {toBlob:()=>Promise<Blob>;}
 export interface DrawingProps extends Omit<HTMLAttributes<HTMLDivElement>,'children'|'onChange'|'defaultValue'> {
@@ -12,6 +14,7 @@ export interface DrawingProps extends Omit<HTMLAttributes<HTMLDivElement>,'child
  width?:number;height?:number;disabled?:boolean;
  /** Existing bitmap to draw over; remote sources must permit canvas use. */
  image?:string;
+ colorPresets?:readonly string[];
 }
 const empty=():DrawingValue=>({background:'#ffffff',strokes:[]});
 
@@ -23,6 +26,7 @@ export function paintDrawing(canvas:HTMLCanvasElement,value:DrawingValue,image?:
  if(image&&!value.imageCleared)ink.drawImage(image,0,0,canvas.width,canvas.height);
  for(const stroke of value.strokes){
   if(!stroke.points.length)continue;
+  if(stroke.tool==='fill'){const pixels=ink.getImageData(0,0,canvas.width,canvas.height);floodFill(pixels.data,canvas.width,canvas.height,stroke.points[0].x,stroke.points[0].y,stroke.color,value.background);ink.putImageData(pixels,0,0);continue;}
   ink.globalCompositeOperation=stroke.tool==='eraser'?'destination-out':'source-over';
   ink.strokeStyle=stroke.color;ink.fillStyle=stroke.color;ink.lineWidth=stroke.size;ink.lineCap='round';ink.lineJoin='round';
   const first=stroke.points[0];
@@ -31,11 +35,11 @@ export function paintDrawing(canvas:HTMLCanvasElement,value:DrawingValue,image?:
  }
  context.clearRect(0,0,canvas.width,canvas.height);context.fillStyle=value.background;context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(layer,0,0);
 }
-export const Drawing=forwardRef<DrawingHandle,DrawingProps>(function Drawing({value,defaultValue,width=960,height=600,disabled=false,image,onChange,className,...props},ref){
+export const Drawing=forwardRef<DrawingHandle,DrawingProps>(function Drawing({value,defaultValue,width=960,height=600,disabled=false,image,colorPresets,onChange,className,...props},ref){
  const [local,setLocal]=useState(defaultValue??empty);
  const current=value??local;
  const [past,setPast]=useState<DrawingValue[]>([]);const [future,setFuture]=useState<DrawingValue[]>([]);
- const [tool,setTool]=useState<'pencil'|'eraser'|'pan'>('pencil');const [size,setSize]=useState(4);const [color,setColor]=useState('#343140');
+ const [tool,setTool]=useState<'pencil'|'eraser'|'pan'|'line'|'fill'>('pencil');const [size,setSize]=useState(4);const [color,setColor]=useState('#343140');
  const canvas=useRef<HTMLCanvasElement>(null);const draft=useRef<DrawingValue>(current);draft.current=current;
  const active=useRef<number|'keyboard'|null>(null);const cursor=useRef<DrawingPoint>({x:width/2,y:height/2});
  const help=useId();
@@ -63,7 +67,7 @@ export const Drawing=forwardRef<DrawingHandle,DrawingProps>(function Drawing({va
  })}),[]);
  function checkpoint(){const before=draft.current;setPast(previous=>[...previous,before].slice(-50));setFuture([]);}
  function begin(point:DrawingPoint){if(tool==='pan')return;checkpoint();change({...draft.current,strokes:[...draft.current.strokes,{tool,color,size,points:[point]}]});}
- function move(point:DrawingPoint){const strokes=[...draft.current.strokes];const last=strokes[strokes.length-1];if(!last)return;strokes[strokes.length-1]={...last,points:[...last.points,point]};change({...draft.current,strokes});}
+ function move(point:DrawingPoint){const strokes=[...draft.current.strokes];const last=strokes[strokes.length-1];if(!last||last.tool==='fill')return;strokes[strokes.length-1]={...last,points:last.tool==='line'?[last.points[0],point]:[...last.points,point]};change({...draft.current,strokes});}
  function position(event:React.PointerEvent<HTMLCanvasElement>){const rect=event.currentTarget.getBoundingClientRect();return {x:Math.max(0,Math.min(w,(event.clientX-rect.left)*w/rect.width)),y:Math.max(0,Math.min(h,(event.clientY-rect.top)*h/rect.height))};}
  const pencil=<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m4 16-1 5 5-1L21 7l-4-4Z M14 6l4 4"/></svg>;
  const eraser=<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m4 13 9-10 8 7-9 11H8l-5-5Z M8 9l8 7 M12 21h9"/></svg>;
@@ -80,10 +84,10 @@ export const Drawing=forwardRef<DrawingHandle,DrawingProps>(function Drawing({va
   <span id={help} className="mx-drawing-help">Draw with a mouse, touch, or pen. Keyboard: arrows move; hold Space to draw; Shift moves faster.</span>
   {image && !imageReady && <span className="mx-drawing-image-status" role={raster?.source===image && raster.failed?'alert':'status'}>{raster?.source===image && raster.failed?'Original drawing couldn’t load. Reopen the note to retry.':'Loading drawing…'}</span>}
   <div className="mx-drawing-toolbar" role="group" aria-label="Drawing tools">
-   <div className="mx-drawing-tools"><Button size="sm" variant={tool==='pan'?'secondary':'ghost'} aria-label="Scroll canvas" title="Scroll without drawing" aria-pressed={tool==='pan'} disabled={blocked} onClick={()=>setTool('pan')}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M8 13V6a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-5a2 2 0 0 1 4 0v9c0 4-3 6-7 6-3 0-5-2-6-4l-3-5a2 2 0 0 1 3-2l3 3"/></svg></Button><Button size="sm" variant="ghost" aria-label="Undo drawing" title="Undo" disabled={blocked||!past.length} onClick={()=>{const previous=past[past.length-1];if(!previous)return;const before=draft.current;setFuture(items=>[before,...items]);setPast(items=>items.slice(0,-1));change(previous);}}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 10V4m0 6h6M4 10a8 8 0 1 1 0 7"/></svg></Button><Button size="sm" variant="ghost" aria-label="Redo drawing" title="Redo" disabled={blocked||!future.length} onClick={()=>{const next=future[0];if(!next)return;const before=draft.current;setPast(items=>[...items,before]);setFuture(items=>items.slice(1));change(next);}}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M20 10V4m0 6h-6M20 10a8 8 0 1 0 0 7"/></svg></Button><Button size="sm" variant={tool==='pencil'?'secondary':'ghost'} aria-label="Pencil" title="Pencil" aria-pressed={tool==='pencil'} disabled={blocked} onClick={()=>setTool('pencil')}>{pencil}</Button><Button size="sm" variant={tool==='eraser'?'secondary':'ghost'} aria-label="Erase" title="Erase" aria-pressed={tool==='eraser'} disabled={blocked} onClick={()=>setTool('eraser')}>{eraser}</Button><Button size="sm" variant="ghost" aria-label="Clear all" title="Clear all" disabled={blocked} onClick={()=>{checkpoint();change({...draft.current,strokes:[],imageCleared:true});}}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg></Button></div>
+   <div className="mx-drawing-tools"><Button size="sm" variant={tool==='pan'?'secondary':'ghost'} aria-label="Scroll canvas" title="Scroll without drawing" aria-pressed={tool==='pan'} disabled={blocked} onClick={()=>setTool('pan')}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M8 13V6a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-5a2 2 0 0 1 4 0v9c0 4-3 6-7 6-3 0-5-2-6-4l-3-5a2 2 0 0 1 3-2l3 3"/></svg></Button><Button size="sm" variant="ghost" aria-label="Undo drawing" title="Undo" disabled={blocked||!past.length} onClick={()=>{const previous=past[past.length-1];if(!previous)return;const before=draft.current;setFuture(items=>[before,...items]);setPast(items=>items.slice(0,-1));change(previous);}}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 10V4m0 6h6M4 10a8 8 0 1 1 0 7"/></svg></Button><Button size="sm" variant="ghost" aria-label="Redo drawing" title="Redo" disabled={blocked||!future.length} onClick={()=>{const next=future[0];if(!next)return;const before=draft.current;setPast(items=>[...items,before]);setFuture(items=>items.slice(1));change(next);}}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M20 10V4m0 6h-6M20 10a8 8 0 1 0 0 7"/></svg></Button><DropdownMenu label="Drawing tool" trigger={<Button size="sm" variant={['pencil','line','fill'].includes(tool)?'secondary':'ghost'} aria-label={tool==='line'?'Straight line':tool==='fill'?'Fill':'Pencil'} title="Choose Freehand, Straight line, or Fill" disabled={blocked}>{tool==='fill'?<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m4 10 8-8 9 9-8 8-9-9Zm0 0h17M7 3l6 6M3 19c-3 4 3 4 0 0Z"/></svg>:tool==='line'?<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m4 20 16-16"/></svg>:pencil}<DrawingChevron/></Button>} items={[{id:'pencil',label:'Freehand',onSelect:()=>setTool('pencil')},{id:'line',label:'Straight line',onSelect:()=>setTool('line')},{id:'fill',label:'Fill',onSelect:()=>setTool('fill')}]}/><Button size="sm" variant={tool==='eraser'?'secondary':'ghost'} aria-label="Erase" title="Erase" aria-pressed={tool==='eraser'} disabled={blocked} onClick={()=>setTool('eraser')}>{eraser}</Button><Button size="sm" variant="ghost" aria-label="Clear all" title="Clear all" disabled={blocked} onClick={()=>{checkpoint();change({...draft.current,strokes:[],imageCleared:true});}}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg></Button></div>
    <Slider label="Size" min={1} max={40} value={size} onChange={setSize} disabled={blocked} formatValue={value=>`${value}px`}/>
-   <div className="mx-drawing-color"><span>Color</span><ColorPicker label="Pencil color" showHexInput={false} value={color} onChange={setColor} disabled={blocked}/></div>
-   <div className="mx-drawing-color"><span>Background</span><ColorPicker label="Drawing background" showHexInput={false} value={current.background} disabled={blocked} onChange={background=>{checkpoint();change({...draft.current,background});}}/></div>
+   <DrawingColorControl label="Ink" name="Pencil color" value={color} onChange={setColor} disabled={blocked} colors={colorPresets}/>
+   <DrawingColorControl label="Paper" name="Drawing background" value={current.background} disabled={blocked} colors={colorPresets} onChange={background=>{checkpoint();change({...draft.current,background});}}/>
   </div>
  </div>;
 });

@@ -22,3 +22,8 @@ Exported PNG has the chosen background. Export does not include controls/focus.
 The component does not upload files; the consumer owns saving and storage.
 Scroll canvas: hand tool releases vertical touch scrolling over the canvas without
 adding ink. On narrow screens tools wrap into rows; color pickers stay visible.
+
+The pencil menu offers Freehand, Straight line, and Fill (connected-region bucket).
+Stroke tools now also include 'line' and 'fill'; these remain undoable commands.
+Ink and Paper open compact swatch palettes first, with a separate Custom picker.
+colorPresets?: readonly hex colors; defaults to eight warm/cool swatches plus dark ink and white.

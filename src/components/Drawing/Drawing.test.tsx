@@ -4,7 +4,7 @@ import {Drawing,type DrawingHandle} from './Drawing';
 const contexts: any[]=[];
 beforeEach(()=>{
  contexts.length=0;
- vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockImplementation(()=>{const context={clearRect:vi.fn(),fillRect:vi.fn(),drawImage:vi.fn(),beginPath:vi.fn(),arc:vi.fn(),fill:vi.fn(),moveTo:vi.fn(),lineTo:vi.fn(),stroke:vi.fn()};contexts.push(context);return context as any;});
+ vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockImplementation(()=>{const context={getImageData:vi.fn((_x:number,_y:number,width:number,height:number)=>({data:new Uint8ClampedArray(width*height*4)})),putImageData:vi.fn(),clearRect:vi.fn(),fillRect:vi.fn(),drawImage:vi.fn(),beginPath:vi.fn(),arc:vi.fn(),fill:vi.fn(),moveTo:vi.fn(),lineTo:vi.fn(),stroke:vi.fn()};contexts.push(context);return context as any;});
  vi.spyOn(HTMLCanvasElement.prototype,'toBlob').mockImplementation(callback=>callback(new Blob(['bitmap'],{type:'image/png'})));
 });
 afterEach(()=>vi.restoreAllMocks());
@@ -20,6 +20,7 @@ it('draws with the keyboard, changes tools, and exports a PNG',async()=>{
 });
 it('preserves the selected background when erasing and disables drawing',()=>{
  const onChange=vi.fn();const view=render(<Drawing onChange={onChange}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Drawing background'}));
  fireEvent.change(screen.getByLabelText('Drawing background picker'),{target:{value:'#abcdef'}});
  expect(onChange.mock.calls[onChange.mock.calls.length-1]?.[0].background).toBe('#abcdef');
  view.rerender(<Drawing disabled onChange={onChange}/>);const count=onChange.mock.calls.length;
@@ -56,7 +57,29 @@ it('lets users switch to scrolling without adding strokes, then resume drawing',
  const canvas=screen.getByRole('img',{name:'Drawing canvas'});
  expect(canvas).toHaveAttribute('data-panning','true');
  fireEvent.keyDown(canvas,{key:' '});expect(onChange).not.toHaveBeenCalled();
- fireEvent.click(screen.getByRole('button',{name:'Pencil'}));
+ fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Freehand'}));
  expect(canvas).not.toHaveAttribute('data-panning');
  fireEvent.keyDown(canvas,{key:' '});fireEvent.keyUp(canvas,{key:' '});expect(onChange).toHaveBeenCalledOnce();
+});
+it('offers the supplied palette before custom colors and selects it for ink',()=>{
+ render(<Drawing/>);fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));
+ expect(screen.getByRole('group',{name:'Ink presets'})).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Use #d53e4f'}));expect(screen.queryByRole('group',{name:'Ink presets'})).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));expect(screen.getByLabelText('Pencil color picker')).toHaveValue('#d53e4f');
+});
+it('selects straight lines and fill from the pencil menu and keeps each operation undoable',()=>{
+ const change=vi.fn();render(<Drawing onChange={change}/>);const canvas=screen.getByRole('img');
+ fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Straight line'}));
+ fireEvent.keyDown(canvas,{key:' '});fireEvent.keyDown(canvas,{key:'ArrowRight'});fireEvent.keyDown(canvas,{key:'ArrowRight'});fireEvent.keyUp(canvas,{key:' '});
+ const last=change.mock.calls[change.mock.calls.length-1][0].strokes[0];expect(last.tool).toBe('line');expect(last.points).toHaveLength(2);
+ fireEvent.click(screen.getByRole('button',{name:'Undo drawing'}));expect(change.mock.calls[change.mock.calls.length-1][0].strokes).toHaveLength(0);
+ fireEvent.click(screen.getByRole('button',{name:'Straight line'}));fireEvent.click(screen.getByRole('menuitem',{name:'Fill'}));expect(screen.getByRole('button',{name:'Fill'})).toBeInTheDocument();
+});
+
+it('fills a region as a single undoable operation',()=>{
+ const change=vi.fn();render(<Drawing width={32} height={32} onChange={change}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Fill'}));
+ fireEvent.keyDown(screen.getByRole('img'),{key:' '});fireEvent.keyUp(screen.getByRole('img'),{key:' '});
+ expect(change.mock.calls[change.mock.calls.length-1][0].strokes[0].tool).toBe('fill');expect(contexts.some(context=>context.putImageData.mock.calls.length)).toBe(true);
+ fireEvent.click(screen.getByRole('button',{name:'Undo drawing'}));expect(change.mock.calls[change.mock.calls.length-1][0].strokes).toHaveLength(0);
 });
