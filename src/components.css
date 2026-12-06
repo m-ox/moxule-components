@@ -1547,12 +1547,16 @@
 
 /* Drawing presets stay separate from the native custom-color picker. */
 .mx-drawing-color-dot { width:20px; height:20px; flex:0 0 20px; border-radius:50%; box-shadow:inset 0 0 0 1px #0002; }
+.mx-anchored-panel.mx-drawing-color-panel { width:max-content; }
 .mx-drawing-palette { display:grid; grid-template-columns:repeat(5,36px); gap:10px; padding:4px; }
 .mx-drawing-palette button { width:36px; height:36px; border:0; border-radius:50%; color:#222; display:grid; place-items:center; font-size:18px; box-shadow:inset 0 0 0 1px #0002; cursor:pointer; }
 .mx-drawing-palette button[aria-pressed="true"] { outline:2px solid var(--mx-color-text); outline-offset:3px; }
 .mx-drawing-palette button:focus-visible { outline:2px solid var(--mx-color-text); outline-offset:3px; }
-.mx-drawing-custom-color { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 4px 4px; margin-top:8px; font-size:13px; }
-.mx-drawing-custom-color .mx-color-picker-swatch { width:32px; height:32px; }
+.mx-drawing-custom-color { display:flex; align-items:center; justify-content:flex-start; gap:8px; padding:8px 4px 4px; margin-top:4px; font-size:13px; }
+.mx-drawing-custom-color .mx-color-picker[data-mx-swatch-only="true"] { grid-template-columns:36px; }
+.mx-drawing-custom-color .mx-color-picker-swatch { width:36px; height:36px; min-height:36px; border-radius:50%; }
+.mx-drawing-custom-color label { cursor:pointer; }
+.mx-drawing-custom-color > .mx-button { margin-left:auto; }
 .mx-drawing-tool-caret { font-size:10px; }
 .mx-drawing-tools > .mx-anchored-root { min-width:0; }
 .mx-drawing-tools > .mx-anchored-root > .mx-button { width:100%; gap:3px; }

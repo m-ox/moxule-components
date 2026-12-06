@@ -27,3 +27,10 @@ The pencil menu offers Freehand, Straight line, and Fill (connected-region bucke
 Stroke tools now also include 'line' and 'fill'; these remain undoable commands.
 Ink and Paper open compact swatch palettes first, with a separate Custom picker.
 colorPresets?: readonly hex colors; defaults to eight warm/cool swatches plus dark ink and white.
+
+Custom color drafts stay available after closing the palette or selecting a preset.
+Native chooser confirmation applies the color and closes the palette. Apply
+is also available when a browser does not emit a confirmation for unchanged colors.
+Pick color in the pencil menu samples the rendered canvas, including existing
+bitmap artwork and paper, then returns to Freehand. It does not add an undo step.
+Keyboard users can move with arrows and press Space to sample.

@@ -8,14 +8,23 @@ export interface ColorPickerProps extends Omit<TextInputProps, "type" | "value" 
   defaultValue?: string;
   /** Hex drafts may be incomplete; normalizeHexColor validates before application. */
   onChange?: (value: string) => void;
+  /** Native chooser confirmation, separate from live input changes. */
+  onCommit?: (value: string) => void;
   pickerLabel?: string;
   showHexInput?: boolean;
 }
 
 export const ColorPicker = forwardRef<HTMLInputElement, ColorPickerProps>(function ColorPicker({
-  value, defaultValue = "#3f618f", showHexInput = true, onChange, pickerLabel, label, description, error, reserveErrorSpace,
+  value, defaultValue = "#3f618f", showHexInput = true, onChange, onCommit, pickerLabel, label, description, error, reserveErrorSpace,
   disabled, readOnly, className, class: classProp, sx, style, ...props
 }, ref) {
+  const nativeInput=useRef<HTMLInputElement|null>(null);
+  useEffect(()=>{
+    const input=nativeInput.current;if(!input||!onCommit)return;
+    const commit=()=>onCommit(input.value);
+    input.addEventListener("change",commit);
+    return()=>input.removeEventListener("change",commit);
+  },[onCommit]);
   const errorId = `${useId()}-error`;
   const descriptionId = `${errorId}-description`;
   const hasError = error != null && error !== false && error !== "";
@@ -29,7 +38,7 @@ export const ColorPicker = forwardRef<HTMLInputElement, ColorPickerProps>(functi
   return <div className={["mx-color-picker", className, classProp].filter(Boolean).join(" ")} style={{ ...sx, ...style }} data-mx-description={showHexInput && description != null || undefined} data-mx-swatch-only={!showHexInput || undefined}>
     {showHexInput && <TextInput {...props} ref={ref} label={label} description={description} error={error} reserveErrorSpace={reserveErrorSpace}
       disabled={disabled} readOnly={readOnly} value={current} onChange={(event) => change(event.target.value)} autoCapitalize="none" spellCheck={false} />}
-    <input {...(!showHexInput ? props : {})} ref={showHexInput ? undefined : ref} type="color" className="mx-color-picker-swatch" value={swatch} disabled={disabled || readOnly}
+    <input {...(!showHexInput ? props : {})} ref={node=>{nativeInput.current=node;if(!showHexInput){if(typeof ref==="function")ref(node);else if(ref)ref.current=node;}}} type="color" className="mx-color-picker-swatch" value={swatch} disabled={disabled || readOnly}
       aria-invalid={!showHexInput && hasError || undefined} aria-describedby={!showHexInput ? [description != null ? descriptionId : undefined, hasError ? errorId : undefined, props["aria-describedby"]].filter(Boolean).join(" ") || undefined : props["aria-describedby"]}
       aria-label={pickerLabel ?? (!showHexInput ? props["aria-label"] : undefined) ?? (typeof label === "string" ? `${label} picker` : "Choose color")}
       onChange={(event) => change(event.target.value)} />

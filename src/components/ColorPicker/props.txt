@@ -27,3 +27,7 @@ Includes a theme-aware hex field, shared 12px control corners, and keyboard focu
   In this mode the ref, name and native input props target the color input itself.
   Description/error associations and reserved error space are supported in both
   modes. Theme settings use this mode next to a preset dropdown and Apply button.
+
+- onCommit(value): fires on the native color input change event when the browser
+  confirms a selection. Live input updates continue through onChange. Some browsers
+  do not confirm an unchanged value; supply an explicit Apply action where needed.

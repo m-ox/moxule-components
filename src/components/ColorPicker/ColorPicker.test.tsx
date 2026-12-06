@@ -53,3 +53,12 @@ it("supports a compact swatch-only control with a native form value and ref", ()
   expect(onChange).toHaveBeenCalledWith("#123456");
   expect(new FormData(container.querySelector("form")!).getAll("accent")).toEqual(["#123456"]);
 });
+
+it('distinguishes live native color input from confirmation',()=>{
+ const change=vi.fn(),commit=vi.fn();
+ render(<ColorPicker label="Ink" onChange={change} onCommit={commit}/>);
+ const picker=screen.getByLabelText('Ink picker');
+ fireEvent.input(picker,{target:{value:'#123456'}});
+ expect(change).toHaveBeenCalledWith('#123456');expect(commit).not.toHaveBeenCalled();
+ fireEvent.change(picker,{target:{value:'#654321'}});expect(commit).toHaveBeenCalledWith('#654321');
+});

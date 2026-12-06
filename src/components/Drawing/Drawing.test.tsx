@@ -83,3 +83,50 @@ it('fills a region as a single undoable operation',()=>{
  expect(change.mock.calls[change.mock.calls.length-1][0].strokes[0].tool).toBe('fill');expect(contexts.some(context=>context.putImageData.mock.calls.length)).toBe(true);
  fireEvent.click(screen.getByRole('button',{name:'Undo drawing'}));expect(change.mock.calls[change.mock.calls.length-1][0].strokes).toHaveLength(0);
 });
+it('keeps custom drafts while picking and closes the palette on native confirmation',()=>{
+ render(<Drawing/>);fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));
+ fireEvent.input(screen.getByLabelText('Pencil color picker'),{target:{value:'#123456'}});
+ expect(screen.getByRole('group',{name:'Ink presets'})).toBeInTheDocument();
+ fireEvent.change(screen.getByLabelText('Pencil color picker'),{target:{value:'#234567'}});
+ expect(screen.queryByRole('group',{name:'Ink presets'})).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));expect(screen.getByLabelText('Pencil color picker')).toHaveValue('#234567');
+ fireEvent.click(screen.getByRole('button',{name:'Use #d53e4f'}));
+ fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));expect(screen.getByLabelText('Pencil color picker')).toHaveValue('#234567');
+ fireEvent.click(screen.getByRole('button',{name:'Apply'}));expect(screen.queryByRole('group',{name:'Ink presets'})).not.toBeInTheDocument();
+});
+it('applies a custom paper color once after live changes',()=>{
+ const change=vi.fn();render(<Drawing onChange={change}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Drawing background'}));
+ fireEvent.input(screen.getByLabelText('Drawing background picker'),{target:{value:'#123456'}});
+ expect(change).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Apply'}));expect(change).toHaveBeenCalledOnce();
+ expect(change.mock.calls[0][0].background).toBe('#123456');
+ expect(screen.queryByRole('group',{name:'Paper presets'})).not.toBeInTheDocument();
+});
+it('samples ink without changing artwork or undo history, then returns to freehand',()=>{
+ const change=vi.fn();render(<Drawing onChange={change}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Pick color'}));
+ const sample=vi.fn().mockReturnValue({data:new Uint8ClampedArray([18,52,86,255])});
+ vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValueOnce({getImageData:sample} as any);
+ fireEvent.keyDown(screen.getByRole('img'),{key:' '});fireEvent.keyUp(screen.getByRole('img'),{key:' '});
+ expect(sample).toHaveBeenCalledWith(480,300,1,1);expect(change).not.toHaveBeenCalled();
+ expect(screen.getByRole('button',{name:'Undo drawing'})).toBeDisabled();expect(screen.getByRole('button',{name:'Pencil'})).toBeInTheDocument();
+ fireEvent.keyDown(screen.getByRole('img'),{key:' '});fireEvent.keyUp(screen.getByRole('img'),{key:' '});
+ expect(change.mock.calls[change.mock.calls.length-1]?.[0].strokes[0].color).toBe('#123456');
+});
+it('clamps pointer sampling at canvas edges without drawing a stroke',()=>{
+ const change=vi.fn();render(<Drawing width={100} height={100} onChange={change}/>);
+ const canvas=screen.getByRole('img');vi.spyOn(canvas,'getBoundingClientRect').mockReturnValue({x:0,y:0,left:0,top:0,width:100,height:100,right:100,bottom:100,toJSON:()=>({})});
+ fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Pick color'}));
+ const sample=vi.fn().mockReturnValue({data:new Uint8ClampedArray([255,128,0,255])});
+ vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValueOnce({getImageData:sample} as any);
+ fireEvent(canvas,new MouseEvent('pointerdown',{bubbles:true,button:0,clientX:100,clientY:100}));
+ expect(sample).toHaveBeenCalledWith(99,99,1,1);expect(change).not.toHaveBeenCalled();
+});
+it('handles a blocked canvas sample without losing artwork',()=>{
+ const change=vi.fn();render(<Drawing onChange={change}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Pick color'}));
+ vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValueOnce({getImageData:()=>{throw new DOMException('Blocked','SecurityError');}} as any);
+ fireEvent.keyDown(screen.getByRole('img'),{key:' '});
+ expect(screen.getByRole('status')).toHaveTextContent('Could not sample');expect(change).not.toHaveBeenCalled();
+});
