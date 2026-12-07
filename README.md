@@ -1191,3 +1191,15 @@ Use `<ImageFrame><ImagePlaceholder aspectRatio={ratio}/></ImageFrame>` for loadi
 private sources outside `Image`, swapping in the decoded image inside the same
 frame. Set `animate={false}` on `ImageFrame` for fixed-size calendar thumbnails.
 Resizing and reveals respect reduced motion.
+
+### DataGrid
+
+`DataGrid<Row>` takes a descriptive `label`, `rows`, `columns` and a
+`getRowId` callback that returns a stable key for each row. Each column has
+a unique `field`, a `headerName`, and a `renderCell(row)` callback. Supply a
+`sortValue(row)` for sortable text or number columns, or use a numeric
+timestamp to sort formatted dates. Set `align: "end"` for numeric cells.
+
+The grid handles sorting and paging in the browser. Set `pageSize` to override
+the default of 10, `loading` while fetching, and `emptyMessage` for a custom
+empty state. Wide tables scroll horizontally.

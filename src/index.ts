@@ -128,3 +128,6 @@ export type {RadiusScale} from "./system/radii";
 
 export {ImageFrame} from "./components/Image/ImageFrame";
 export type {ImageFrameProps} from "./components/Image/ImageFrame";
+
+export { DataGrid } from "./components/DataGrid/DataGrid";
+export type { DataGridColumn, DataGridProps } from "./components/DataGrid/DataGrid";

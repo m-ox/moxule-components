@@ -1,0 +1,65 @@
+.mx-data-grid {
+  color: var(--mx-color-text);
+  background: var(--mx-color-surface);
+  border-radius: var(--mx-panel-radius, 20px);
+  font-family: var(--mx-font-body, sans-serif);
+  font-size: calc(.875rem * var(--mx-font-scale, 1));
+  min-width: 0;
+}
+
+.mx-data-grid-scroll {
+  overflow-x: auto;
+  border-radius: inherit;
+}
+
+.mx-data-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.mx-data-grid th,
+.mx-data-grid td {
+  padding: .75rem 1rem;
+  text-align: start;
+}
+
+.mx-data-grid [data-align="end"] { text-align: end; }
+.mx-data-grid th { background: var(--mx-button-secondary-bg); }
+.mx-data-grid td { overflow-wrap: anywhere; }
+.mx-data-grid tbody tr:hover,
+.mx-data-grid tbody tr:focus-within {
+  background: color-mix(in srgb, var(--mx-button-secondary-bg) 40%, var(--mx-color-surface));
+}
+
+.mx-data-grid th button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-radius: var(--mx-inset-radius, 8px);
+  cursor: pointer;
+  padding: .25rem;
+  white-space: nowrap;
+}
+
+.mx-data-grid th button span { margin-inline-start: .35em; }
+
+.mx-data-grid-scroll:focus-visible,
+.mx-data-grid th button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.mx-data-grid-footer,
+.mx-data-grid-pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.mx-data-grid-footer {
+  padding: .75rem 1rem;
+  justify-content: space-between;
+}
