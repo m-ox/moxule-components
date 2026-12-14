@@ -51,21 +51,27 @@ it('undoes and redoes strokes and clear-all as separate actions',()=>{
  fireEvent.click(screen.getByRole('button',{name:'Undo drawing'}));expect(change.mock.calls[change.mock.calls.length-1][0].strokes).toHaveLength(0);
  fireEvent.click(screen.getByRole('button',{name:'Redo drawing'}));expect(change.mock.calls[change.mock.calls.length-1][0].strokes).toHaveLength(1);
 });
-it('lets users switch to scrolling without adding strokes, then resume drawing',()=>{
- const onChange=vi.fn();render(<Drawing onChange={onChange}/>);
- fireEvent.click(screen.getByRole('button',{name:'Scroll canvas'}));
- const canvas=screen.getByRole('img',{name:'Drawing canvas'});
- expect(canvas).toHaveAttribute('data-panning','true');
- fireEvent.keyDown(canvas,{key:' '});expect(onChange).not.toHaveBeenCalled();
- fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Freehand'}));
- expect(canvas).not.toHaveAttribute('data-panning');
- fireEvent.keyDown(canvas,{key:' '});fireEvent.keyUp(canvas,{key:' '});expect(onChange).toHaveBeenCalledOnce();
-});
 it('offers the supplied palette before custom colors and selects it for ink',()=>{
  render(<Drawing/>);fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));
  expect(screen.getByRole('group',{name:'Ink presets'})).toBeInTheDocument();
  fireEvent.click(screen.getByRole('button',{name:'Use #d53e4f'}));expect(screen.queryByRole('group',{name:'Ink presets'})).not.toBeInTheDocument();
  fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));expect(screen.getByLabelText('Pencil color picker')).toHaveValue('#d53e4f');
+});
+it('offers transparency as the final paper preset and exports without painting a background',async()=>{
+ const onChange=vi.fn();const ref=createRef<DrawingHandle>();render(<Drawing ref={ref} onChange={onChange}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Drawing background'}));
+ const transparent=screen.getByRole('button',{name:'Transparent'});
+ expect(screen.getByRole('group',{name:'Paper presets'}).lastElementChild).toBe(transparent);
+ fireEvent.click(transparent);
+ expect(onChange).toHaveBeenLastCalledWith({background:'transparent',strokes:[]});
+ expect(screen.getByRole('img',{name:'Drawing canvas'})).toHaveAttribute('data-transparent','true');
+ const beforeExport=contexts.length;
+ await ref.current!.toBlob();
+ expect(contexts[beforeExport].clearRect).toHaveBeenCalled();
+ expect(contexts[beforeExport].fillRect).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));
+ expect(screen.queryByRole('button',{name:'Transparent'})).not.toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:'Use #e6f598'})).not.toBeInTheDocument();
 });
 it('selects straight lines and fill from the pencil menu and keeps each operation undoable',()=>{
  const change=vi.fn();render(<Drawing onChange={change}/>);const canvas=screen.getByRole('img');
@@ -94,6 +100,19 @@ it('keeps custom drafts while picking and closes the palette on native confirmat
  fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));expect(screen.getByLabelText('Pencil color picker')).toHaveValue('#234567');
  fireEvent.click(screen.getByRole('button',{name:'Apply'}));expect(screen.queryByRole('group',{name:'Ink presets'})).not.toBeInTheDocument();
 });
+it('restores the last applied custom ink color in a new editor',()=>{
+ const inkStorageKey='test.doodle.ink';
+ try{
+  const first=render(<Drawing inkStorageKey={inkStorageKey}/>);
+  fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));
+  fireEvent.input(screen.getByLabelText('Pencil color picker'),{target:{value:'#123456'}});
+  fireEvent.click(screen.getByRole('button',{name:'Apply'}));
+  first.unmount();
+  render(<Drawing inkStorageKey={inkStorageKey}/>);
+  fireEvent.click(screen.getByRole('button',{name:'Pencil color'}));
+  expect(screen.getByLabelText('Pencil color picker')).toHaveValue('#123456');
+ }finally{localStorage.removeItem(inkStorageKey);}
+});
 it('applies a custom paper color once after live changes',()=>{
  const change=vi.fn();render(<Drawing onChange={change}/>);
  fireEvent.click(screen.getByRole('button',{name:'Drawing background'}));
@@ -105,11 +124,17 @@ it('applies a custom paper color once after live changes',()=>{
 });
 it('samples ink without changing artwork or undo history, then returns to freehand',()=>{
  const change=vi.fn();render(<Drawing onChange={change}/>);
- fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Pick color'}));
+ fireEvent.click(screen.getByRole('button',{name:'Pencil'}));
+ expect(screen.queryByRole('menuitem',{name:'Pick color'})).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole('menuitem',{name:'Freehand'}));
+ const picker=screen.getByRole('button',{name:'Pick color'});
+ fireEvent.click(picker);
+ expect(picker).toHaveAttribute('aria-pressed','true');
  const sample=vi.fn().mockReturnValue({data:new Uint8ClampedArray([18,52,86,255])});
  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValueOnce({getImageData:sample} as any);
  fireEvent.keyDown(screen.getByRole('img'),{key:' '});fireEvent.keyUp(screen.getByRole('img'),{key:' '});
  expect(sample).toHaveBeenCalledWith(480,300,1,1);expect(change).not.toHaveBeenCalled();
+ expect(picker).toHaveAttribute('aria-pressed','false');
  expect(screen.getByRole('button',{name:'Undo drawing'})).toBeDisabled();expect(screen.getByRole('button',{name:'Pencil'})).toBeInTheDocument();
  fireEvent.keyDown(screen.getByRole('img'),{key:' '});fireEvent.keyUp(screen.getByRole('img'),{key:' '});
  expect(change.mock.calls[change.mock.calls.length-1]?.[0].strokes[0].color).toBe('#123456');
@@ -117,7 +142,7 @@ it('samples ink without changing artwork or undo history, then returns to freeha
 it('clamps pointer sampling at canvas edges without drawing a stroke',()=>{
  const change=vi.fn();render(<Drawing width={100} height={100} onChange={change}/>);
  const canvas=screen.getByRole('img');vi.spyOn(canvas,'getBoundingClientRect').mockReturnValue({x:0,y:0,left:0,top:0,width:100,height:100,right:100,bottom:100,toJSON:()=>({})});
- fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Pick color'}));
+ fireEvent.click(screen.getByRole('button',{name:'Pick color'}));
  const sample=vi.fn().mockReturnValue({data:new Uint8ClampedArray([255,128,0,255])});
  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValueOnce({getImageData:sample} as any);
  fireEvent(canvas,new MouseEvent('pointerdown',{bubbles:true,button:0,clientX:100,clientY:100}));
@@ -125,7 +150,7 @@ it('clamps pointer sampling at canvas edges without drawing a stroke',()=>{
 });
 it('handles a blocked canvas sample without losing artwork',()=>{
  const change=vi.fn();render(<Drawing onChange={change}/>);
- fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Pick color'}));
+ fireEvent.click(screen.getByRole('button',{name:'Pick color'}));
  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValueOnce({getImageData:()=>{throw new DOMException('Blocked','SecurityError');}} as any);
  fireEvent.keyDown(screen.getByRole('img'),{key:' '});
  expect(screen.getByRole('status')).toHaveTextContent('Could not sample');expect(change).not.toHaveBeenCalled();

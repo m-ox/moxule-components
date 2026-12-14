@@ -4,7 +4,7 @@ Simple drawing surface with a bottom toolbar: pencil, eraser, size (1–40px),
 pencil color, background, undo/redo, and Clear all. Reuses Button, Slider, and ColorPicker. Supports
 mouse, pen, touch, and keyboard (arrows move; hold Space to draw).
 
-value/defaultValue: DrawingValue { background: hex color, strokes: DrawingStroke[], imageCleared?: boolean }.
+value/defaultValue: DrawingValue { background: hex color or transparent, strokes: DrawingStroke[], imageCleared?: boolean }.
 Clear all removes strokes and any imported bitmap, retaining the chosen background.
 onChange(value): reports the whole drawing document after a stroke/background edit.
 DrawingStroke: { tool: 'pencil'|'eraser', color, size, points: {x,y}[] }.
@@ -20,17 +20,17 @@ The background remains intact when erasing and can change after drawing.
 Tool colors and the chosen canvas background are independent of the UI theme.
 Exported PNG has the chosen background. Export does not include controls/focus.
 The component does not upload files; the consumer owns saving and storage.
-Scroll canvas: hand tool releases vertical touch scrolling over the canvas without
-adding ink. On narrow screens tools wrap into rows; color pickers stay visible.
+On narrow screens tools wrap into rows and color pickers stay visible.
 
 The pencil menu offers Freehand, Straight line, and Fill (connected-region bucket).
 Stroke tools now also include 'line' and 'fill'; these remain undoable commands.
 Ink and Paper open compact swatch palettes first, with a separate Custom picker.
-colorPresets?: readonly hex colors; defaults to eight warm/cool swatches plus dark ink and white.
+colorPresets?: readonly hex colors; defaults to seven warm/cool swatches plus dark ink and white. Paper adds Transparent as its last option.
+inkStorageKey?: browser storage key used to restore the last applied ink color.
 
 Custom color drafts stay available after closing the palette or selecting a preset.
 Native chooser confirmation applies the color and closes the palette. Apply
 is also available when a browser does not emit a confirmation for unchanged colors.
-Pick color in the pencil menu samples the rendered canvas, including existing
+The Pick color toolbar button samples the rendered canvas, including existing
 bitmap artwork and paper, then returns to Freehand. It does not add an undo step.
 Keyboard users can move with arrows and press Space to sample.

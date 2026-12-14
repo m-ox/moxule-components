@@ -1164,8 +1164,8 @@ Calendar highlights Saturday and Sunday with a subtle muted fill by default. Use
 MarkdownEditor supports optional `textAlign="left" | "center"` and `onTextAlignChange` for whole-document presentation controls. Alignment is reported separately and never inserts HTML or rewrites Markdown.
 
 On small screens Drawing wraps its tools, size slider and color controls into
-separate rows. The Scroll canvas hand tool allows vertical touch scrolling over
-the canvas without adding strokes; choose Pencil or Erase to resume drawing.
+separate rows. The Pick color button samples ink from the canvas and returns to
+freehand drawing.
 
 ### Shared corner radii
 

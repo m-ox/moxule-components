@@ -1,4 +1,10 @@
 import {floodFill} from './floodFill';
+it('fills transparent paper with black while treating an opaque black stroke as a boundary',()=>{
+ const data=new Uint8ClampedArray(12);
+ data[7]=255;
+ floodFill(data,3,1,0,0,'#000000','transparent');
+ expect(Array.from(data)).toEqual([0,0,0,255,0,0,0,255,0,0,0,0]);
+});
 it('fills a connected area without crossing a boundary or making untouched paper opaque',()=>{
  const data=new Uint8ClampedArray(5*3*4);for(let y=0;y<3;y++){const offset=(y*5+2)*4;data[offset+3]=255;}
  floodFill(data,5,3,0,1,'#d53e4f','#ffffff');
