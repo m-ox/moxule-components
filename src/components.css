@@ -1459,6 +1459,16 @@
 .mx-drawing-toolbar { font-size: calc(.875rem * var(--mx-font-scale, 1)); font-weight: 500; line-height: 1.2; }
 .mx-drawing-toolbar :is(.mx-text-input-label, .mx-slider-value, .mx-drawing-color) { font-size: inherit; font-weight: inherit; line-height: inherit; margin: 0; }
 .mx-drawing-toolbar .mx-slider-row { align-items: center; gap: 8px; }
+.mx-drawing-tools .mx-drawing-pencil-menu,
+.mx-drawing-toolbar > .mx-text-input-field {
+  border:1px solid var(--mx-button-ghost-border, #cbd5e1);
+  border-radius:var(--mx-control-radius, 12px);
+}
+.mx-drawing-toolbar > .mx-text-input-field {
+  min-height:36px;
+  padding:0 8px;
+}
+.mx-drawing-toolbar .mx-slider { height:34px; }
 .mx-drawing-image-status { display: block; padding: 8px 12px; color: var(--mx-color-text); font-size: calc(.875rem * var(--mx-font-scale, 1)); }
 
 /* Keep labels inset while the preview fills the lower day cell edge to edge. */

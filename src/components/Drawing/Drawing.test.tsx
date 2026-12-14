@@ -82,6 +82,24 @@ it('selects straight lines and fill from the pencil menu and keeps each operatio
  fireEvent.click(screen.getByRole('button',{name:'Straight line'}));fireEvent.click(screen.getByRole('menuitem',{name:'Fill'}));expect(screen.getByRole('button',{name:'Fill'})).toBeInTheDocument();
 });
 
+it('draws a circle from the center to the current drag point and undoes it in one step',()=>{
+ const change=vi.fn();render(<Drawing onChange={change}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Pencil'}));
+ fireEvent.click(screen.getByRole('menuitem',{name:'Circle'}));
+ const canvas=screen.getByRole('img',{name:'Drawing canvas'});
+ vi.spyOn(canvas,'getBoundingClientRect').mockReturnValue({x:0,y:0,left:0,top:0,width:960,height:600,right:960,bottom:600,toJSON:()=>({})});
+ canvas.setPointerCapture=vi.fn();
+ canvas.hasPointerCapture=vi.fn().mockReturnValue(false);
+ fireEvent(canvas,new MouseEvent('pointerdown',{bubbles:true,button:0,clientX:100,clientY:100}));
+ fireEvent(canvas,new MouseEvent('pointermove',{bubbles:true,clientX:108,clientY:100}));
+ fireEvent(canvas,new MouseEvent('pointerup',{bubbles:true,clientX:112,clientY:105}));
+ expect(change).toHaveBeenLastCalledWith({background:'#ffffff',strokes:[{
+  tool:'circle',color:'#343140',size:4,points:[{x:100,y:100},{x:112,y:105}],
+ }]});
+ expect(contexts.some(context=>context.arc.mock.calls.some((call:number[])=>call[0]===100&&call[1]===100&&call[2]===13))).toBe(true);
+ fireEvent.click(screen.getByRole('button',{name:'Undo drawing'}));
+ expect(change).toHaveBeenLastCalledWith({background:'#ffffff',strokes:[]});
+});
 it('fills a region as a single undoable operation',()=>{
  const change=vi.fn();render(<Drawing width={32} height={32} onChange={change}/>);
  fireEvent.click(screen.getByRole('button',{name:'Pencil'}));fireEvent.click(screen.getByRole('menuitem',{name:'Fill'}));

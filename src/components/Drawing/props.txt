@@ -22,8 +22,8 @@ Exported PNG has the chosen background. Export does not include controls/focus.
 The component does not upload files; the consumer owns saving and storage.
 On narrow screens tools wrap into rows and color pickers stay visible.
 
-The pencil menu offers Freehand, Straight line, and Fill (connected-region bucket).
-Stroke tools now also include 'line' and 'fill'; these remain undoable commands.
+The pencil menu offers Freehand, Straight line, Circle, and Fill (connected-region bucket). Drag from the center to set a circle’s radius.
+Stroke tools now also include 'line', 'circle', and 'fill'; these remain undoable commands.
 Ink and Paper open compact swatch palettes first, with a separate Custom picker.
 colorPresets?: readonly hex colors; defaults to seven warm/cool swatches plus dark ink and white. Paper adds Transparent as its last option.
 inkStorageKey?: browser storage key used to restore the last applied ink color.
