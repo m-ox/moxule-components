@@ -1,0 +1,13 @@
+SectionNav Props
+
+Links between the sections of a page, as one rounded bar with a sliding highlight. On a narrow screen it
+shows a few at a time with an arrow to the rest.
+
+- label (required): accessible name for the navigation.
+- items (required): readonly list of { id, label, href }.
+- current: id of the section being shown; the bar opens on its group.
+- onNavigate(item, event): called on click; preventDefault to route it yourself.
+- renderLink(item, props): render a router's link instead of <a>; spread all of props onto it.
+- perPage: links per group on a narrow screen (default 3).
+- compactQuery: media query for a narrow screen (default "(max-width: 650px)").
+- Native div attributes, className and style apply to the root.

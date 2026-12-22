@@ -18,6 +18,8 @@ export type { AvatarGroupProps, AvatarGroupItem } from "./components/AvatarGroup
 export type { ColorPickerProps } from "./components/ColorPicker/ColorPicker";
 export { Tabs } from "./components/Tabs/Tabs";
 export type { TabsProps, TabItem } from "./components/Tabs/Tabs";
+export { SectionNav } from "./components/SectionNav/SectionNav";
+export type { SectionNavProps, SectionNavItem, SectionNavLinkProps } from "./components/SectionNav/SectionNav";
 export { LoadingIndicator } from "./components/LoadingIndicator/LoadingIndicator";
 export type { LoadingIndicatorProps } from "./components/LoadingIndicator/LoadingIndicator";
 export { Popover } from "./components/Popover/Popover";

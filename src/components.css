@@ -1582,3 +1582,21 @@
 }
 
 .mx-drawing-chevron { display:block; flex-shrink:0; align-self:center; }
+
+.mx-section-nav { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+.mx-section-nav-list { position: relative; display: flex; flex: 1; gap: 2px; min-width: 0; padding: 4px; overflow-x: auto; border-radius: var(--mx-control-radius, 12px); background: var(--mx-color-surface); }
+.mx-section-nav-item { display: flex; flex: 1 0 auto; }
+.mx-section-nav-item > .mx-section-nav-link { position: relative; z-index: 1; display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: .35rem; min-height: 40px; padding: 8px 12px; border-radius: var(--mx-inset-radius, 8px); color: var(--mx-color-text); text-decoration: none; white-space: nowrap; transition: color 160ms ease-out, background-color 160ms ease-out; }
+.mx-section-nav-link:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.mx-section-nav-link:not([aria-current]):hover { background: var(--mx-control-bg); }
+.mx-section-nav-item > .mx-section-nav-link[aria-current="page"] { color: var(--mx-button-secondary-text); }
+.mx-section-nav-list:not([data-indicator]) .mx-section-nav-link[aria-current="page"] { background: var(--mx-button-secondary-bg); }
+.mx-section-nav-list[data-indicator]::before { content: ""; position: absolute; top: 0; left: 0; width: var(--mx-section-width); height: var(--mx-section-height); transform: translate(var(--mx-section-left), var(--mx-section-top)); border-radius: var(--mx-inset-radius, 8px); background: var(--mx-button-secondary-bg); pointer-events: none; transition: transform 200ms ease-out, width 200ms ease-out; }
+.mx-section-nav-arrow { display: flex; flex: 0 0 40px; align-items: center; justify-content: center; border: 0; border-radius: var(--mx-control-radius, 12px); background: var(--mx-control-bg); color: var(--mx-color-text); cursor: pointer; }
+@media (max-width: 650px) {
+  .mx-section-nav-item { flex: 1 1 auto; min-width: 0; }
+  .mx-section-nav-item > .mx-section-nav-link { min-width: 0; padding-inline: 5px; font-size: calc(13px * var(--mx-font-scale, 1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-section-nav-item > .mx-section-nav-link, .mx-section-nav-list::before { transition: none; }
+}

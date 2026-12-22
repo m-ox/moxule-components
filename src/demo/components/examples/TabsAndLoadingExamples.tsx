@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, Header, LoadingIndicator, Tabs, Text } from "../../../index";
+import { Button, Card, Header, LoadingIndicator, SectionNav, Tabs, Text } from "../../../index";
 
 export function TabsExample() {
   return <Card className="mx-demo-card" aria-labelledby="tabs-demo-title">
@@ -9,6 +9,16 @@ export function TabsExample() {
       { id: "overview", label: "Overview", content: <Text variant="sm">Everything you need, in a small space.</Text> },
       { id: "details", label: "Details", content: <Text variant="sm">Use the arrow keys to switch tabs. Your theme follows along.</Text> }
     ]} />
+  </Card>;
+}
+
+export function SectionNavExample() {
+  const [current, setCurrent] = useState("account");
+  return <Card className="mx-demo-card" aria-labelledby="section-nav-demo-title">
+    <Header id="section-nav-demo-title" variant="h2" className="mx-demo-control-title">Section navigation</Header>
+    <Text variant="sm">Links between a page's sections. Phones see three at a time.</Text>
+    <SectionNav label="Example sections" current={current} onNavigate={(item, event) => { event.preventDefault(); setCurrent(item.id); }}
+      items={["account", "appearance", "security", "billing", "help"].map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1), href: `#${id}` }))} />
   </Card>;
 }
 

@@ -62,7 +62,7 @@ dialogs alone; Escape closes the menu and returns focus to the avatar.
 | --- | --- |
 | `/creative-components` | Font styles, theme selection, ColorPicker, Avatar, AvatarGroup, Badge, LinkPreview |
 | `/form-components` | Text/password/currency inputs, TextArea, Combobox, multi-select, Slider, choices, and a complete form |
-| `/interaction-components` | Drawer, Modal, Popover, Accordion, DropdownMenu, Tabs |
+| `/interaction-components` | Drawer, Modal, Popover, Accordion, DropdownMenu, Tabs, SectionNav |
 | `/calendar-components` | Calendar month grid, daily agenda, and DateTime with time-zone controls |
 | `/feedback-components` | Nudge, Banner, LoadingIndicator |
 | `/layout-components` | Spacer and the linked app sitemap |
